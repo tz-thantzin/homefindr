@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-// ─────────────────────────────────────────────
-// Supported locales
-// ─────────────────────────────────────────────
+import 'storage_provider.dart';
+
 const List<Locale> kSupportedLocales = [
   Locale('en'),
   Locale('th'),
@@ -12,39 +11,31 @@ const List<Locale> kSupportedLocales = [
   Locale('my'),
 ];
 
-const Map<String, Locale> kCodeToLocale = {
-  'EN': Locale('en'),
-  'TH': Locale('th'),
-  'ZH': Locale('zh'),
-  'JA': Locale('ja'),
-  'MY': Locale('my'),
+/// Each in its own words, for someone who cannot read the page they are on.
+const Map<String, String> kLanguageNames = {
+  'en': 'English',
+  'th': 'ไทย',
+  'zh': '中文',
+  'ja': '日本語',
+  'my': 'မြန်မာ',
 };
 
-const Map<String, String> kLocaleToCode = {
-  'en': 'EN',
-  'th': 'TH',
-  'zh': 'ZH',
-  'ja': 'JA',
-  'my': 'MY',
-};
-
-// ─────────────────────────────────────────────
-// Riverpod provider — watched by MaterialApp
-// ─────────────────────────────────────────────
 class LocaleNotifier extends Notifier<Locale> {
+  static const String _key = 'language';
+
   @override
-  Locale build() => const Locale('en'); // default
-
-  void setLocale(Locale locale) => state = locale;
-
-  void setByCode(String code) {
-    final locale = kCodeToLocale[code];
-    if (locale != null) state = locale;
+  Locale build() {
+    final chosen = ref.read(storageProvider).getString(_key);
+    return kSupportedLocales.firstWhere(
+      (locale) => locale.languageCode == chosen,
+      orElse: () => kSupportedLocales.first,
+    );
   }
 
-  String get currentCode => kLocaleToCode[state.languageCode] ?? 'EN';
+  void setLocale(Locale locale) {
+    state = locale;
+    ref.read(storageProvider).setString(_key, locale.languageCode);
+  }
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
-  LocaleNotifier.new,
-);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);

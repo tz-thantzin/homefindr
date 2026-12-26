@@ -85,12 +85,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -98,38 +99,8 @@ abstract class AppLocalizations {
     Locale('ja'),
     Locale('my'),
     Locale('th'),
-    Locale('zh')
+    Locale('zh'),
   ];
-
-  /// No description provided for @the_best_way_to.
-  ///
-  /// In en, this message translates to:
-  /// **'THE BEST WAY TO'**
-  String get the_best_way_to;
-
-  /// No description provided for @find_dream_home.
-  ///
-  /// In en, this message translates to:
-  /// **'Find Your Dream Home'**
-  String get find_dream_home;
-
-  /// No description provided for @more_than_apartments.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ve more than 745,000 apartments, place & plot.'**
-  String get more_than_apartments;
-
-  /// No description provided for @nav_home.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get nav_home;
-
-  /// No description provided for @nav_buy.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy'**
-  String get nav_buy;
 
   /// No description provided for @nav_rent.
   ///
@@ -137,11 +108,17 @@ abstract class AppLocalizations {
   /// **'Rent'**
   String get nav_rent;
 
-  /// No description provided for @nav_sell.
+  /// No description provided for @nav_buy.
   ///
   /// In en, this message translates to:
-  /// **'Sell'**
-  String get nav_sell;
+  /// **'Buy'**
+  String get nav_buy;
+
+  /// No description provided for @nav_projects.
+  ///
+  /// In en, this message translates to:
+  /// **'New projects'**
+  String get nav_projects;
 
   /// No description provided for @nav_contact.
   ///
@@ -149,1253 +126,1895 @@ abstract class AppLocalizations {
   /// **'Contact'**
   String get nav_contact;
 
-  /// No description provided for @nav_login_register.
+  /// No description provided for @nav_saved.
   ///
   /// In en, this message translates to:
-  /// **'Login / Register'**
-  String get nav_login_register;
+  /// **'Saved homes'**
+  String get nav_saved;
 
-  /// No description provided for @nav_contact_us.
+  /// No description provided for @site_promise.
   ///
   /// In en, this message translates to:
-  /// **'Contact Us'**
-  String get nav_contact_us;
+  /// **'If it\'s here, you can still have it.'**
+  String get site_promise;
 
-  /// No description provided for @nav_language.
+  /// No description provided for @site_rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents confirm each home at least every 14 days. When they don\'t, it leaves search until they do.'**
+  String get site_rule;
+
+  /// No description provided for @site_sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Design preview. Every home, building and price here is invented.'**
+  String get site_sample;
+
+  /// No description provided for @site_station_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Station positions © OpenStreetMap contributors.'**
+  String get site_station_source;
+
+  /// No description provided for @site_explore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get site_explore;
+
+  /// No description provided for @site_copyright.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 {brand}. All rights reserved.'**
+  String site_copyright(String brand);
+
+  /// No description provided for @site_language.
   ///
   /// In en, this message translates to:
   /// **'Language'**
-  String get nav_language;
+  String get site_language;
 
-  /// No description provided for @nav_browse_by_type.
+  /// No description provided for @site_change_city.
   ///
   /// In en, this message translates to:
-  /// **'Browse by type'**
-  String get nav_browse_by_type;
+  /// **'{city}. Change city'**
+  String site_change_city(String city);
 
-  /// No description provided for @nav_view_all.
+  /// No description provided for @failure_title.
   ///
   /// In en, this message translates to:
-  /// **'View all'**
-  String get nav_view_all;
+  /// **'This page did not load'**
+  String get failure_title;
 
-  /// No description provided for @nav_menu_apartments.
+  /// No description provided for @failure_advice.
   ///
   /// In en, this message translates to:
-  /// **'Apartments'**
-  String get nav_menu_apartments;
+  /// **'The fault is ours. Trying again often works.'**
+  String get failure_advice;
 
-  /// No description provided for @nav_menu_apartments_sub.
+  /// No description provided for @failure_retry.
   ///
   /// In en, this message translates to:
-  /// **'City living redefined'**
-  String get nav_menu_apartments_sub;
+  /// **'Try again'**
+  String get failure_retry;
 
-  /// No description provided for @nav_menu_villas.
+  /// No description provided for @not_found_title.
   ///
   /// In en, this message translates to:
-  /// **'Villas'**
-  String get nav_menu_villas;
+  /// **'There is no page at this address'**
+  String get not_found_title;
 
-  /// No description provided for @nav_menu_villas_sub.
+  /// No description provided for @not_found_advice.
   ///
   /// In en, this message translates to:
-  /// **'Luxury & space'**
-  String get nav_menu_villas_sub;
+  /// **'The link may be old or mistyped.'**
+  String get not_found_advice;
 
-  /// No description provided for @nav_menu_studios.
+  /// No description provided for @not_found_home.
   ///
   /// In en, this message translates to:
-  /// **'Studios'**
-  String get nav_menu_studios;
+  /// **'Go to the home page'**
+  String get not_found_home;
 
-  /// No description provided for @nav_menu_studios_sub.
+  /// No description provided for @a_month.
   ///
   /// In en, this message translates to:
-  /// **'Compact & smart'**
-  String get nav_menu_studios_sub;
+  /// **'a month'**
+  String get a_month;
 
-  /// No description provided for @nav_menu_offices.
+  /// No description provided for @listing_lead.
   ///
   /// In en, this message translates to:
-  /// **'Offices'**
-  String get nav_menu_offices;
+  /// **'{bedrooms, plural, =0 {Studio} one {{bedrooms} bedroom} other {{bedrooms} bedrooms}}, {size} sqm {deal, select, rent {to rent} other {for sale}} {where, select, station {near} other {in}} {place}'**
+  String listing_lead(int bedrooms, String size, String deal, String where, String place);
 
-  /// No description provided for @nav_menu_offices_sub.
+  /// No description provided for @price_per_sqm.
   ///
   /// In en, this message translates to:
-  /// **'Work in style'**
-  String get nav_menu_offices_sub;
+  /// **'{price} per sqm'**
+  String price_per_sqm(String price);
 
-  /// No description provided for @nav_menu_townhouses.
+  /// No description provided for @deposit_months.
   ///
   /// In en, this message translates to:
-  /// **'Townhouses'**
-  String get nav_menu_townhouses;
+  /// **'Deposit, {months, plural, one {{months} month} other {{months} months}}'**
+  String deposit_months(int months);
 
-  /// No description provided for @nav_menu_townhouses_sub.
+  /// No description provided for @advance_months.
   ///
   /// In en, this message translates to:
-  /// **'Best of both worlds'**
-  String get nav_menu_townhouses_sub;
+  /// **'Advance rent, {months, plural, one {{months} month} other {{months} months}}'**
+  String advance_months(int months);
 
-  /// No description provided for @nav_menu_rent_apartments.
+  /// No description provided for @agent_fee.
   ///
   /// In en, this message translates to:
-  /// **'Rent Apartments'**
-  String get nav_menu_rent_apartments;
+  /// **'Agent fee'**
+  String get agent_fee;
 
-  /// No description provided for @nav_menu_rent_apartments_sub.
+  /// No description provided for @no_agent_fee.
   ///
   /// In en, this message translates to:
-  /// **'Short & long term'**
-  String get nav_menu_rent_apartments_sub;
+  /// **'None'**
+  String get no_agent_fee;
 
-  /// No description provided for @nav_menu_rent_villas.
+  /// No description provided for @move_in_total.
   ///
   /// In en, this message translates to:
-  /// **'Rent Villas'**
-  String get nav_menu_rent_villas;
+  /// **'To move in'**
+  String get move_in_total;
 
-  /// No description provided for @nav_menu_rent_villas_sub.
+  /// No description provided for @deposit_returns.
   ///
   /// In en, this message translates to:
-  /// **'Premium rentals'**
-  String get nav_menu_rent_villas_sub;
+  /// **'The deposit comes back when you leave, less any damage.'**
+  String get deposit_returns;
 
-  /// No description provided for @nav_menu_rent_studios.
+  /// No description provided for @booking_deposit.
   ///
   /// In en, this message translates to:
-  /// **'Rent Studios'**
-  String get nav_menu_rent_studios;
+  /// **'Deposit to reserve'**
+  String get booking_deposit;
 
-  /// No description provided for @nav_menu_rent_studios_sub.
+  /// No description provided for @down_payment.
   ///
   /// In en, this message translates to:
-  /// **'Affordable options'**
-  String get nav_menu_rent_studios_sub;
+  /// **'Down payment, {percent}%'**
+  String down_payment(int percent);
 
-  /// No description provided for @nav_menu_rent_offices.
+  /// No description provided for @down_payment_usual.
   ///
   /// In en, this message translates to:
-  /// **'Rent Offices'**
-  String get nav_menu_rent_offices;
+  /// **'Down payment, if {percent}%'**
+  String down_payment_usual(int percent);
 
-  /// No description provided for @nav_menu_rent_offices_sub.
+  /// No description provided for @full_price.
   ///
   /// In en, this message translates to:
-  /// **'Flexible workspaces'**
-  String get nav_menu_rent_offices_sub;
+  /// **'Full price'**
+  String get full_price;
 
-  /// No description provided for @nav_menu_rent_townhouses.
+  /// No description provided for @monthly_loan.
   ///
   /// In en, this message translates to:
-  /// **'Rent Townhouses'**
-  String get nav_menu_rent_townhouses;
+  /// **'Each month, about'**
+  String get monthly_loan;
 
-  /// No description provided for @nav_menu_rent_townhouses_sub.
+  /// No description provided for @monthly_loan_how.
   ///
   /// In en, this message translates to:
-  /// **'Family-friendly'**
-  String get nav_menu_rent_townhouses_sub;
+  /// **'With a loan over {years} years at {rate}%.'**
+  String monthly_loan_how(int years, String rate);
 
-  /// No description provided for @search_tab_all.
+  /// No description provided for @ask_agent_short.
   ///
   /// In en, this message translates to:
-  /// **'All'**
-  String get search_tab_all;
+  /// **'Ask the agent'**
+  String get ask_agent_short;
 
-  /// No description provided for @search_tab_for_sale.
+  /// No description provided for @terms_rent.
   ///
   /// In en, this message translates to:
-  /// **'For Sale'**
-  String get search_tab_for_sale;
+  /// **'{deposit, plural, =0 {No deposit} one {{deposit} month deposit} other {{deposit} months deposit}}, {advance, plural, one {{advance} month} other {{advance} months}} advance'**
+  String terms_rent(int deposit, int advance);
 
-  /// No description provided for @search_tab_for_rent.
+  /// No description provided for @terms_loan.
   ///
   /// In en, this message translates to:
-  /// **'For Rent'**
-  String get search_tab_for_rent;
+  /// **'{percent}% down, about {monthly} a month'**
+  String terms_loan(int percent, String monthly);
 
-  /// No description provided for @search_hint_enter_address_neighborhood.
+  /// No description provided for @size.
   ///
   /// In en, this message translates to:
-  /// **'Enter address, neighborhood, city, or ZIP code'**
-  String get search_hint_enter_address_neighborhood;
+  /// **'Size'**
+  String get size;
 
-  /// No description provided for @search_any_type.
+  /// No description provided for @size_value.
   ///
   /// In en, this message translates to:
-  /// **'Any Type'**
-  String get search_any_type;
+  /// **'{size} sqm'**
+  String size_value(String size);
 
-  /// No description provided for @search_hint_refine.
-  ///
-  /// In en, this message translates to:
-  /// **'Refine search...'**
-  String get search_hint_refine;
-
-  /// No description provided for @search_hint_properties.
-  ///
-  /// In en, this message translates to:
-  /// **'Search properties...'**
-  String get search_hint_properties;
-
-  /// No description provided for @search_results_all_properties.
-  ///
-  /// In en, this message translates to:
-  /// **'All Properties'**
-  String get search_results_all_properties;
-
-  /// No description provided for @search_results_for_query.
-  ///
-  /// In en, this message translates to:
-  /// **'Results for \"{query}\"'**
-  String search_results_for_query(String query);
-
-  /// No description provided for @search_results_found_single.
-  ///
-  /// In en, this message translates to:
-  /// **'1 property found'**
-  String get search_results_found_single;
-
-  /// No description provided for @search_results_found_plural.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} properties found'**
-  String search_results_found_plural(int count);
-
-  /// No description provided for @search_no_results.
-  ///
-  /// In en, this message translates to:
-  /// **'No properties found'**
-  String get search_no_results;
-
-  /// No description provided for @search_no_results_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Try adjusting your search filters'**
-  String get search_no_results_subtitle;
-
-  /// No description provided for @search_no_results_filters.
-  ///
-  /// In en, this message translates to:
-  /// **'No properties match your filters'**
-  String get search_no_results_filters;
-
-  /// No description provided for @search_filter_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get search_filter_title;
-
-  /// No description provided for @search_filter_reset_all.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset all'**
-  String get search_filter_reset_all;
-
-  /// No description provided for @search_filter_reset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get search_filter_reset;
-
-  /// No description provided for @search_filter_sort_by.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort By'**
-  String get search_filter_sort_by;
-
-  /// No description provided for @search_filter_status.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get search_filter_status;
-
-  /// No description provided for @search_filter_type.
-  ///
-  /// In en, this message translates to:
-  /// **'Property Type'**
-  String get search_filter_type;
-
-  /// No description provided for @search_filter_min_beds.
-  ///
-  /// In en, this message translates to:
-  /// **'Min. Bedrooms'**
-  String get search_filter_min_beds;
-
-  /// No description provided for @search_filter_beds.
+  /// No description provided for @bedrooms.
   ///
   /// In en, this message translates to:
   /// **'Bedrooms'**
-  String get search_filter_beds;
+  String get bedrooms;
 
-  /// No description provided for @search_filter_all_status.
+  /// No description provided for @bedrooms_value.
   ///
   /// In en, this message translates to:
-  /// **'All'**
-  String get search_filter_all_status;
+  /// **'{count, plural, =0 {Studio} other {{count}}}'**
+  String bedrooms_value(int count);
 
-  /// No description provided for @search_filter_sold.
+  /// No description provided for @bathrooms.
   ///
   /// In en, this message translates to:
-  /// **'Sold'**
-  String get search_filter_sold;
+  /// **'Bathrooms'**
+  String get bathrooms;
 
-  /// No description provided for @search_filter_any.
+  /// No description provided for @floor.
   ///
   /// In en, this message translates to:
-  /// **'Any'**
-  String get search_filter_any;
+  /// **'Floor'**
+  String get floor;
 
-  /// No description provided for @search_filter_sort.
+  /// No description provided for @floor_value.
   ///
   /// In en, this message translates to:
-  /// **'Sort'**
-  String get search_filter_sort;
+  /// **'{floor} of {total}'**
+  String floor_value(int floor, int total);
 
-  /// No description provided for @search_filter_all_types.
+  /// No description provided for @floor_unknown.
   ///
   /// In en, this message translates to:
-  /// **'All Types'**
-  String get search_filter_all_types;
+  /// **'Ask the agent'**
+  String get floor_unknown;
 
-  /// No description provided for @search_sort_newest.
+  /// No description provided for @furnishing.
   ///
   /// In en, this message translates to:
-  /// **'Newest First'**
-  String get search_sort_newest;
+  /// **'Furnishing'**
+  String get furnishing;
 
-  /// No description provided for @search_sort_price_low.
+  /// No description provided for @pets.
   ///
   /// In en, this message translates to:
-  /// **'Price: Low to High'**
-  String get search_sort_price_low;
+  /// **'Pets'**
+  String get pets;
 
-  /// No description provided for @search_sort_price_high.
+  /// No description provided for @pets_yes.
   ///
   /// In en, this message translates to:
-  /// **'Price: High to Low'**
-  String get search_sort_price_high;
+  /// **'Allowed'**
+  String get pets_yes;
 
-  /// No description provided for @search_sort_newest_short.
+  /// No description provided for @pets_no.
   ///
   /// In en, this message translates to:
-  /// **'Newest'**
-  String get search_sort_newest_short;
+  /// **'Not allowed'**
+  String get pets_no;
 
-  /// No description provided for @search_sort_price_low_short.
+  /// No description provided for @built.
   ///
   /// In en, this message translates to:
-  /// **'Price ↑'**
-  String get search_sort_price_low_short;
+  /// **'Built'**
+  String get built;
 
-  /// No description provided for @search_sort_price_high_short.
+  /// No description provided for @lease.
   ///
   /// In en, this message translates to:
-  /// **'Price ↓'**
-  String get search_sort_price_high_short;
+  /// **'Shortest lease'**
+  String get lease;
 
-  /// No description provided for @search_advanced.
+  /// No description provided for @lease_value.
   ///
   /// In en, this message translates to:
-  /// **'Advanced Search →'**
-  String get search_advanced;
+  /// **'{months} months'**
+  String lease_value(int months);
 
-  /// No description provided for @search_properties_count.
+  /// No description provided for @quota.
   ///
   /// In en, this message translates to:
-  /// **'{count} properties'**
-  String search_properties_count(int count);
+  /// **'Ownership quota'**
+  String get quota;
 
-  /// No description provided for @property_discover_our_latest.
+  /// No description provided for @facing.
   ///
   /// In en, this message translates to:
-  /// **'Discover Our Latest Properties'**
-  String get property_discover_our_latest;
+  /// **'Main window faces'**
+  String get facing;
 
-  /// No description provided for @property_explore_newest_listing.
+  /// No description provided for @nearest_stations.
   ///
   /// In en, this message translates to:
-  /// **'Explore the newest listings in your favorite neighborhoods.'**
-  String get property_explore_newest_listing;
+  /// **'Nearest stations'**
+  String get nearest_stations;
 
-  /// No description provided for @property_view_all_properties_btn.
+  /// No description provided for @nearest_shopping_center.
   ///
   /// In en, this message translates to:
-  /// **'View All Properties'**
-  String get property_view_all_properties_btn;
+  /// **'Nearest shopping center'**
+  String get nearest_shopping_center;
 
-  /// No description provided for @property_type_section_title.
+  /// No description provided for @metres_value.
   ///
   /// In en, this message translates to:
-  /// **'Explore Property Types'**
-  String get property_type_section_title;
+  /// **'{metres} m'**
+  String metres_value(int metres);
 
-  /// No description provided for @property_type_section_subtitle.
+  /// No description provided for @straight_line.
   ///
   /// In en, this message translates to:
-  /// **'Find your dream home by browsing through various categories.'**
-  String get property_type_section_subtitle;
+  /// **'Measured in a straight line. The walk is longer.'**
+  String get straight_line;
 
-  /// No description provided for @property_type_section_apartment.
+  /// No description provided for @similar_homes.
   ///
   /// In en, this message translates to:
-  /// **'Apartment'**
-  String get property_type_section_apartment;
+  /// **'Similar homes nearby'**
+  String get similar_homes;
 
-  /// No description provided for @property_type_section_villa.
+  /// No description provided for @chat_on_line.
   ///
   /// In en, this message translates to:
-  /// **'Villa'**
-  String get property_type_section_villa;
+  /// **'Chat on LINE'**
+  String get chat_on_line;
 
-  /// No description provided for @property_type_section_studio.
+  /// No description provided for @line_id.
   ///
   /// In en, this message translates to:
-  /// **'Studio'**
-  String get property_type_section_studio;
+  /// **'LINE ID'**
+  String get line_id;
 
-  /// No description provided for @property_type_section_office.
+  /// No description provided for @send_enquiry.
   ///
   /// In en, this message translates to:
-  /// **'Office'**
-  String get property_type_section_office;
+  /// **'Send enquiry'**
+  String get send_enquiry;
 
-  /// No description provided for @property_type_section_townhouse.
+  /// No description provided for @bedrooms_short.
   ///
   /// In en, this message translates to:
-  /// **'Townhouse'**
-  String get property_type_section_townhouse;
+  /// **'{count, plural, =0 {Studio} one {{count} bed} other {{count} beds}}'**
+  String bedrooms_short(int count);
 
-  /// No description provided for @property_type_section_properties_suffix.
+  /// No description provided for @bathrooms_short.
   ///
   /// In en, this message translates to:
-  /// **'Properties'**
-  String get property_type_section_properties_suffix;
+  /// **'{count, plural, one {{count} bath} other {{count} baths}}'**
+  String bathrooms_short(int count);
 
-  /// No description provided for @property_card_featured.
+  /// No description provided for @floor_short.
   ///
   /// In en, this message translates to:
-  /// **'Featured'**
-  String get property_card_featured;
+  /// **'Floor {floor}'**
+  String floor_short(int floor);
 
-  /// No description provided for @property_detail_about.
+  /// No description provided for @to_station.
   ///
   /// In en, this message translates to:
-  /// **'About this property'**
-  String get property_detail_about;
+  /// **'{metres} m to {station}'**
+  String to_station(int metres, String station);
 
-  /// No description provided for @property_detail_features_amenities.
+  /// No description provided for @all_photos.
   ///
   /// In en, this message translates to:
-  /// **'Features & Amenities'**
-  String get property_detail_features_amenities;
+  /// **'{count, plural, one {See the photo} other {See all {count} photos}}'**
+  String all_photos(int count);
 
-  /// No description provided for @property_detail_location.
+  /// No description provided for @close_photos.
   ///
   /// In en, this message translates to:
-  /// **'Location'**
-  String get property_detail_location;
+  /// **'Close photos'**
+  String get close_photos;
 
-  /// No description provided for @property_detail_similar.
+  /// No description provided for @photo_of.
   ///
   /// In en, this message translates to:
-  /// **'Similar Properties'**
-  String get property_detail_similar;
+  /// **'{number} of {total}'**
+  String photo_of(int number, int total);
 
-  /// No description provided for @property_detail_loading.
+  /// No description provided for @verified.
   ///
   /// In en, this message translates to:
-  /// **'Loading property...'**
-  String get property_detail_loading;
+  /// **'Identity checked'**
+  String get verified;
 
-  /// No description provided for @property_detail_listed_price.
+  /// No description provided for @speaks.
   ///
   /// In en, this message translates to:
-  /// **'Listed Price'**
-  String get property_detail_listed_price;
+  /// **'Speaks {languages}'**
+  String speaks(String languages);
 
-  /// No description provided for @property_detail_send_message.
+  /// No description provided for @in_building.
   ///
   /// In en, this message translates to:
-  /// **'Send a Message'**
-  String get property_detail_send_message;
+  /// **'In the building'**
+  String get in_building;
 
-  /// No description provided for @property_detail_interested_in.
+  /// No description provided for @above_floors.
   ///
   /// In en, this message translates to:
-  /// **'Interested in \"{title}\"'**
-  String property_detail_interested_in(String title);
+  /// **'{below} floors below, {above} above'**
+  String above_floors(int below, int above);
 
-  /// No description provided for @property_detail_call_agent.
+  /// No description provided for @see_building.
   ///
   /// In en, this message translates to:
-  /// **'Call Agent'**
-  String get property_detail_call_agent;
+  /// **'See all homes in {building}'**
+  String see_building(String building);
 
-  /// No description provided for @property_detail_agent_name.
+  /// No description provided for @loan_title.
   ///
   /// In en, this message translates to:
-  /// **'Sarah Johnson'**
-  String get property_detail_agent_name;
+  /// **'What a loan would cost'**
+  String get loan_title;
 
-  /// No description provided for @property_detail_agent_title.
+  /// No description provided for @loan_down.
   ///
   /// In en, this message translates to:
-  /// **'Licensed Agent'**
-  String get property_detail_agent_title;
+  /// **'Down payment'**
+  String get loan_down;
 
-  /// No description provided for @property_detail_agent_online.
+  /// No description provided for @loan_down_value.
   ///
   /// In en, this message translates to:
-  /// **'Online'**
-  String get property_detail_agent_online;
+  /// **'{percent}% ({amount})'**
+  String loan_down_value(int percent, String amount);
 
-  /// No description provided for @property_detail_description_body.
+  /// No description provided for @loan_years.
   ///
   /// In en, this message translates to:
-  /// **'This stunning {type} is located in the heart of {location}. Featuring {beds} bedrooms and {baths} bathrooms across {sqft} sq ft of thoughtfully designed living space. The property boasts modern finishes, open-plan living areas, and premium fixtures throughout. Natural light floods every room, and the layout has been designed for both comfort and style. Close to top schools, shopping, dining, and excellent transport links. A rare opportunity not to be missed.'**
-  String property_detail_description_body(String type, String location, int beds, int baths, int sqft);
+  /// **'Loan length'**
+  String get loan_years;
 
-  /// No description provided for @property_detail_feature_ac.
+  /// No description provided for @loan_years_value.
   ///
   /// In en, this message translates to:
-  /// **'Air Conditioning'**
-  String get property_detail_feature_ac;
+  /// **'{count} years'**
+  String loan_years_value(int count);
 
-  /// No description provided for @property_detail_feature_parking.
+  /// No description provided for @loan_rate.
   ///
   /// In en, this message translates to:
-  /// **'Private Parking'**
-  String get property_detail_feature_parking;
+  /// **'Interest rate'**
+  String get loan_rate;
 
-  /// No description provided for @property_detail_feature_pool.
+  /// No description provided for @loan_rate_value.
   ///
   /// In en, this message translates to:
-  /// **'Swimming Pool'**
-  String get property_detail_feature_pool;
+  /// **'{rate}% a year'**
+  String loan_rate_value(String rate);
 
-  /// No description provided for @property_detail_feature_security.
+  /// No description provided for @loan_borrowed.
   ///
   /// In en, this message translates to:
-  /// **'24/7 Security'**
-  String get property_detail_feature_security;
+  /// **'Borrowed'**
+  String get loan_borrowed;
 
-  /// No description provided for @property_detail_feature_gym.
+  /// No description provided for @loan_interest.
   ///
   /// In en, this message translates to:
-  /// **'Gym Access'**
-  String get property_detail_feature_gym;
+  /// **'Total interest'**
+  String get loan_interest;
 
-  /// No description provided for @property_detail_feature_wifi.
+  /// No description provided for @loan_estimate.
   ///
   /// In en, this message translates to:
-  /// **'High-Speed WiFi'**
-  String get property_detail_feature_wifi;
+  /// **'An estimate with a fixed rate. Your bank sets the real rate, fees and limits.'**
+  String get loan_estimate;
 
-  /// No description provided for @property_detail_feature_elevator.
+  /// No description provided for @confirmed_days.
   ///
   /// In en, this message translates to:
-  /// **'Elevator'**
-  String get property_detail_feature_elevator;
+  /// **'{days, plural, =0 {Confirmed today} =1 {Confirmed yesterday} other {Confirmed {days} days ago}}'**
+  String confirmed_days(int days);
 
-  /// No description provided for @property_detail_feature_balcony.
+  /// No description provided for @no_photo.
   ///
   /// In en, this message translates to:
-  /// **'Balcony'**
-  String get property_detail_feature_balcony;
+  /// **'No photo yet'**
+  String get no_photo;
 
-  /// No description provided for @property_detail_feature_laundry.
+  /// No description provided for @next_photo.
   ///
   /// In en, this message translates to:
-  /// **'In-unit Laundry'**
-  String get property_detail_feature_laundry;
+  /// **'Next photo'**
+  String get next_photo;
 
-  /// No description provided for @property_detail_feature_pets.
+  /// No description provided for @previous_photo.
   ///
   /// In en, this message translates to:
-  /// **'Pet Friendly'**
-  String get property_detail_feature_pets;
+  /// **'Previous photo'**
+  String get previous_photo;
 
-  /// No description provided for @property_detail_hint_name.
+  /// No description provided for @independent_agent.
   ///
   /// In en, this message translates to:
-  /// **'Your Name'**
-  String get property_detail_hint_name;
+  /// **'Independent agent'**
+  String get independent_agent;
 
-  /// No description provided for @property_detail_hint_email.
+  /// No description provided for @in_district.
   ///
   /// In en, this message translates to:
-  /// **'Email Address'**
-  String get property_detail_hint_email;
+  /// **'{district}, {city}'**
+  String in_district(String district, String city);
 
-  /// No description provided for @property_detail_hint_message.
+  /// No description provided for @place.
   ///
   /// In en, this message translates to:
-  /// **'Your Message'**
-  String get property_detail_hint_message;
+  /// **'Where'**
+  String get place;
 
-  /// No description provided for @property_detail_beds.
+  /// No description provided for @no_place.
   ///
   /// In en, this message translates to:
-  /// **'Beds'**
-  String get property_detail_beds;
+  /// **'Nothing matches. Try a district or station.'**
+  String get no_place;
 
-  /// No description provided for @property_detail_baths.
-  ///
-  /// In en, this message translates to:
-  /// **'Baths'**
-  String get property_detail_baths;
-
-  /// No description provided for @property_detail_sqft.
-  ///
-  /// In en, this message translates to:
-  /// **'sq ft'**
-  String get property_detail_sqft;
-
-  /// No description provided for @property_detail_send_btn.
-  ///
-  /// In en, this message translates to:
-  /// **'Send Message'**
-  String get property_detail_send_btn;
-
-  /// No description provided for @buy_screen_status.
-  ///
-  /// In en, this message translates to:
-  /// **'For Sale'**
-  String get buy_screen_status;
-
-  /// No description provided for @buy_hero_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Find Your Dream Home'**
-  String get buy_hero_title;
-
-  /// No description provided for @buy_hero_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Explore hundreds of properties for sale across prime locations.'**
-  String get buy_hero_subtitle;
-
-  /// No description provided for @rent_screen_status.
-  ///
-  /// In en, this message translates to:
-  /// **'For Rent'**
-  String get rent_screen_status;
-
-  /// No description provided for @rent_hero_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Perfect Rental'**
-  String get rent_hero_title;
-
-  /// No description provided for @rent_hero_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Discover flexible rental options in the best neighborhoods.'**
-  String get rent_hero_subtitle;
-
-  /// No description provided for @listing_stat_properties_label.
-  ///
-  /// In en, this message translates to:
-  /// **'Properties'**
-  String get listing_stat_properties_label;
-
-  /// No description provided for @listing_stat_cities_label.
-  ///
-  /// In en, this message translates to:
-  /// **'Cities'**
-  String get listing_stat_cities_label;
-
-  /// No description provided for @listing_stat_clients_label.
-  ///
-  /// In en, this message translates to:
-  /// **'Happy Clients'**
-  String get listing_stat_clients_label;
-
-  /// No description provided for @listing_stat_properties_value.
-  ///
-  /// In en, this message translates to:
-  /// **'300+'**
-  String get listing_stat_properties_value;
-
-  /// No description provided for @listing_stat_cities_value.
-  ///
-  /// In en, this message translates to:
-  /// **'5'**
-  String get listing_stat_cities_value;
-
-  /// No description provided for @listing_stat_clients_value.
-  ///
-  /// In en, this message translates to:
-  /// **'10K+'**
-  String get listing_stat_clients_value;
-
-  /// No description provided for @contact_breadcrumb_home.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get contact_breadcrumb_home;
-
-  /// No description provided for @contact_breadcrumb_contact.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact Us'**
-  String get contact_breadcrumb_contact;
-
-  /// No description provided for @contact_hero_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Get In Touch'**
-  String get contact_hero_title;
-
-  /// No description provided for @contact_hero_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Our team of experts is here to help you find the perfect property.\nReach out and we\'ll get back to you within 24 hours.'**
-  String get contact_hero_subtitle;
-
-  /// No description provided for @contact_form_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Send Us a Message'**
-  String get contact_form_title;
-
-  /// No description provided for @contact_form_subtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill in the form and we\'ll be in touch shortly.'**
-  String get contact_form_subtitle;
-
-  /// No description provided for @contact_form_interested_in.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m interested in:'**
-  String get contact_form_interested_in;
-
-  /// No description provided for @contact_inquiry_buy.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy'**
-  String get contact_inquiry_buy;
-
-  /// No description provided for @contact_inquiry_rent.
+  /// No description provided for @deal_rent.
   ///
   /// In en, this message translates to:
   /// **'Rent'**
-  String get contact_inquiry_rent;
+  String get deal_rent;
 
-  /// No description provided for @contact_inquiry_sell.
+  /// No description provided for @deal_sale.
   ///
   /// In en, this message translates to:
-  /// **'Sell'**
-  String get contact_inquiry_sell;
+  /// **'Buy'**
+  String get deal_sale;
 
-  /// No description provided for @contact_inquiry_general.
+  /// No description provided for @any.
   ///
   /// In en, this message translates to:
-  /// **'General Inquiry'**
-  String get contact_inquiry_general;
+  /// **'Any'**
+  String get any;
 
-  /// No description provided for @contact_name.
+  /// No description provided for @budget.
   ///
   /// In en, this message translates to:
-  /// **'Full Name'**
-  String get contact_name;
+  /// **'Budget'**
+  String get budget;
 
-  /// No description provided for @contact_name_hint.
+  /// No description provided for @up_to.
   ///
   /// In en, this message translates to:
-  /// **'John Smith'**
-  String get contact_name_hint;
+  /// **'Up to {price}'**
+  String up_to(String price);
 
-  /// No description provided for @contact_email.
+  /// No description provided for @any_price.
   ///
   /// In en, this message translates to:
-  /// **'Email Address'**
-  String get contact_email;
+  /// **'Any price'**
+  String get any_price;
 
-  /// No description provided for @contact_email_hint.
+  /// No description provided for @show_results.
   ///
   /// In en, this message translates to:
-  /// **'john@example.com'**
-  String get contact_email_hint;
+  /// **'{count, plural, one {Show {count} home} other {Show {count} homes}}'**
+  String show_results(int count);
 
-  /// No description provided for @contact_phone.
+  /// No description provided for @homes_found.
   ///
   /// In en, this message translates to:
-  /// **'Phone Number'**
-  String get contact_phone;
+  /// **'{count, plural, =0 {No homes match} one {{count} home, confirmed available} other {{count} homes, all confirmed available}}'**
+  String homes_found(int count);
 
-  /// No description provided for @contact_phone_hint.
+  /// No description provided for @anywhere.
   ///
   /// In en, this message translates to:
-  /// **'+66 123 456 789'**
-  String get contact_phone_hint;
+  /// **'Anywhere in {city}'**
+  String anywhere(String city);
 
-  /// No description provided for @contact_subject.
+  /// No description provided for @bedrooms_option.
   ///
   /// In en, this message translates to:
-  /// **'Subject'**
-  String get contact_subject;
+  /// **'{count, plural, =0 {Studio} =1 {1 bedroom} =2 {2 bedrooms} other {3 or more}}'**
+  String bedrooms_option(int count);
 
-  /// No description provided for @contact_subject_hint.
+  /// No description provided for @sort_by.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 3-bedroom apartment'**
-  String get contact_subject_hint;
+  /// **'Sort by'**
+  String get sort_by;
 
-  /// No description provided for @contact_message.
+  /// No description provided for @sort_confirmed.
   ///
   /// In en, this message translates to:
-  /// **'Message'**
-  String get contact_message;
+  /// **'Confirmed most recently'**
+  String get sort_confirmed;
 
-  /// No description provided for @contact_message_hint.
+  /// No description provided for @sort_price_low.
   ///
   /// In en, this message translates to:
-  /// **'Tell us more about what you\'re looking for...'**
-  String get contact_message_hint;
+  /// **'Lowest price first'**
+  String get sort_price_low;
 
-  /// No description provided for @contact_send.
+  /// No description provided for @sort_price_high.
   ///
   /// In en, this message translates to:
-  /// **'Send Message'**
-  String get contact_send;
+  /// **'Highest price first'**
+  String get sort_price_high;
 
-  /// No description provided for @contact_success_title.
+  /// No description provided for @sort_size.
   ///
   /// In en, this message translates to:
-  /// **'Message Sent!'**
-  String get contact_success_title;
+  /// **'Largest first'**
+  String get sort_size;
 
-  /// No description provided for @contact_success_subtitle.
+  /// No description provided for @empty_title.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll get back to you within 24 hours.'**
-  String get contact_success_subtitle;
+  /// **'No homes match all of that'**
+  String get empty_title;
 
-  /// No description provided for @contact_validation_required.
+  /// No description provided for @empty_advice.
   ///
   /// In en, this message translates to:
-  /// **'This field is required'**
-  String get contact_validation_required;
+  /// **'Nothing that fits every filter is confirmed here right now.'**
+  String get empty_advice;
 
-  /// No description provided for @contact_validation_email_required.
+  /// No description provided for @empty_action.
   ///
   /// In en, this message translates to:
-  /// **'Email is required'**
-  String get contact_validation_email_required;
+  /// **'Remove all other filters'**
+  String get empty_action;
 
-  /// No description provided for @contact_validation_email_invalid.
+  /// No description provided for @empty_under.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid email'**
-  String get contact_validation_email_invalid;
+  /// **'No homes up to {price} here'**
+  String empty_under(String price);
 
-  /// No description provided for @contact_info_title.
+  /// No description provided for @empty_lowest.
   ///
   /// In en, this message translates to:
-  /// **'Contact Information'**
-  String get contact_info_title;
+  /// **'The lowest price that matches the rest of your search is {price}.'**
+  String empty_lowest(String price);
 
-  /// No description provided for @contact_address.
+  /// No description provided for @raise_budget.
   ///
   /// In en, this message translates to:
-  /// **'Bangkok, Thailand'**
-  String get contact_address;
+  /// **'Raise the budget to {price}'**
+  String raise_budget(String price);
 
-  /// No description provided for @contact_phone_number.
+  /// No description provided for @map_label.
   ///
   /// In en, this message translates to:
-  /// **'+95 123-123-123'**
-  String get contact_phone_number;
+  /// **'Map of matching homes'**
+  String get map_label;
 
-  /// No description provided for @contact_email_address.
+  /// No description provided for @pin_label.
   ///
   /// In en, this message translates to:
-  /// **'support@homez.com'**
-  String get contact_email_address;
+  /// **'{building}, {count, plural, one {{count} home} other {{count} homes}}'**
+  String pin_label(String building, int count);
 
-  /// No description provided for @contact_office_hours.
+  /// No description provided for @next_homes.
   ///
   /// In en, this message translates to:
-  /// **'Mon–Sat: 9:00 AM – 6:00 PM'**
-  String get contact_office_hours;
+  /// **'Next 20 homes'**
+  String get next_homes;
 
-  /// No description provided for @contact_info_address_label.
+  /// No description provided for @show_list.
   ///
   /// In en, this message translates to:
-  /// **'Address'**
-  String get contact_info_address_label;
+  /// **'List'**
+  String get show_list;
 
-  /// No description provided for @contact_info_phone_label.
+  /// No description provided for @show_map.
   ///
   /// In en, this message translates to:
-  /// **'Phone'**
-  String get contact_info_phone_label;
+  /// **'Map'**
+  String get show_map;
 
-  /// No description provided for @contact_info_email_label.
+  /// No description provided for @search_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'{deal, select, rent {Homes to rent} other {Homes for sale}} {where, select, station {{stops, plural, =0 {near} one {within {stops} stop of} other {within {stops} stops of}} {place}} line {on the {place}} mall {near {place}} anywhere {in {city}} other {in {place}}}'**
+  String search_heading(String deal, String where, int stops, String place, String city);
+
+  /// No description provided for @place_example.
+  ///
+  /// In en, this message translates to:
+  /// **'District, station, mall or building'**
+  String get place_example;
+
+  /// No description provided for @place_example_no_trains.
+  ///
+  /// In en, this message translates to:
+  /// **'District, mall or building'**
+  String get place_example_no_trains;
+
+  /// No description provided for @buildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Buildings'**
+  String get buildings;
+
+  /// No description provided for @place_with_stops.
+  ///
+  /// In en, this message translates to:
+  /// **'{place}, {stops, plural, one {{stops} stop} other {{stops} stops}}'**
+  String place_with_stops(String place, int stops);
+
+  /// No description provided for @budget_rent.
+  ///
+  /// In en, this message translates to:
+  /// **'Most you would pay a month'**
+  String get budget_rent;
+
+  /// No description provided for @budget_sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Most you would pay'**
+  String get budget_sale;
+
+  /// No description provided for @more_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get more_filters;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @more_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {None} other {{count} in use}}'**
+  String more_used(int count);
+
+  /// No description provided for @show_nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing fits yet. See what is close'**
+  String get show_nearby;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @commute.
+  ///
+  /// In en, this message translates to:
+  /// **'How far you would ride'**
+  String get commute;
+
+  /// No description provided for @stops_option.
+  ///
+  /// In en, this message translates to:
+  /// **'{stops, plural, =0 {At the station} one {{stops} stop} other {{stops} stops}}'**
+  String stops_option(int stops);
+
+  /// No description provided for @clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all filters'**
+  String get clear_filters;
+
+  /// No description provided for @remove_filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter: {name}'**
+  String remove_filter(String name);
+
+  /// No description provided for @districts.
+  ///
+  /// In en, this message translates to:
+  /// **'Districts'**
+  String get districts;
+
+  /// No description provided for @shopping_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping centers'**
+  String get shopping_centers;
+
+  /// No description provided for @whole_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole {line}'**
+  String whole_line(String line);
+
+  /// No description provided for @updating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get updating;
+
+  /// No description provided for @extra_name_min_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get extra_name_min_size;
+
+  /// No description provided for @extra_name_min_bathrooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathrooms'**
+  String get extra_name_min_bathrooms;
+
+  /// No description provided for @extra_name_furnishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Furnishing'**
+  String get extra_name_furnishing;
+
+  /// No description provided for @extra_name_min_floor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get extra_name_min_floor;
+
+  /// No description provided for @extra_name_pets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get extra_name_pets;
+
+  /// No description provided for @extra_name_max_lease.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest lease'**
+  String get extra_name_max_lease;
+
+  /// No description provided for @extra_name_quota.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership quota'**
+  String get extra_name_quota;
+
+  /// No description provided for @extra_name_built_after.
+  ///
+  /// In en, this message translates to:
+  /// **'Building age'**
+  String get extra_name_built_after;
+
+  /// No description provided for @extra_name_max_metres.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance to the station'**
+  String get extra_name_max_metres;
+
+  /// No description provided for @extra_min_size.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} sqm or more'**
+  String extra_min_size(String value);
+
+  /// No description provided for @extra_min_bathrooms.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} bathrooms or more'**
+  String extra_min_bathrooms(String value);
+
+  /// No description provided for @extra_furnishing.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, furnished {Furnished} partly {Partly furnished} other {Unfurnished}}'**
+  String extra_furnishing(String value);
+
+  /// No description provided for @extra_min_floor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor {value} or higher'**
+  String extra_min_floor(String value);
+
+  /// No description provided for @extra_pets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets allowed'**
+  String get extra_pets;
+
+  /// No description provided for @extra_max_lease.
+  ///
+  /// In en, this message translates to:
+  /// **'From {value} months'**
+  String extra_max_lease(String value);
+
+  /// No description provided for @extra_quota.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, foreign {Foreign quota} other {Thai quota}}'**
+  String extra_quota(String value);
+
+  /// No description provided for @extra_built_after.
+  ///
+  /// In en, this message translates to:
+  /// **'Built in {value} or later'**
+  String extra_built_after(String value);
+
+  /// No description provided for @extra_max_metres.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {value} m to the station'**
+  String extra_max_metres(String value);
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @line_about.
+  ///
+  /// In en, this message translates to:
+  /// **'LINE: ask about {home}'**
+  String line_about(String home);
+
+  /// No description provided for @home_headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a home in {city} that is really available'**
+  String home_headline(String city);
+
+  /// No description provided for @home_promise.
+  ///
+  /// In en, this message translates to:
+  /// **'Every home here was confirmed by its agent in the last 14 days.'**
+  String get home_promise;
+
+  /// No description provided for @next_home.
+  ///
+  /// In en, this message translates to:
+  /// **'Next home'**
+  String get next_home;
+
+  /// No description provided for @latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Just confirmed'**
+  String get latest;
+
+  /// No description provided for @commute_title.
+  ///
+  /// In en, this message translates to:
+  /// **'How far will you ride?'**
+  String get commute_title;
+
+  /// No description provided for @commute_how.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the station you travel to every day. We count the homes within reach.'**
+  String get commute_how;
+
+  /// No description provided for @commute_from.
+  ///
+  /// In en, this message translates to:
+  /// **'Your station'**
+  String get commute_from;
+
+  /// No description provided for @commute_ride.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest ride'**
+  String get commute_ride;
+
+  /// No description provided for @commute_stops.
+  ///
+  /// In en, this message translates to:
+  /// **'{stops, plural, =0 {walk from the station} one {{stops} stop} other {{stops} stops}}'**
+  String commute_stops(int stops);
+
+  /// No description provided for @homes_to_rent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {home to rent} other {homes to rent}}'**
+  String homes_to_rent(int count);
+
+  /// No description provided for @homes_to_buy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {home for sale} other {homes for sale}}'**
+  String homes_to_buy(int count);
+
+  /// No description provided for @commute_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show these homes'**
+  String get commute_show;
+
+  /// No description provided for @busiest_buildings.
+  ///
+  /// In en, this message translates to:
+  /// **'Buildings with the most homes'**
+  String get busiest_buildings;
+
+  /// No description provided for @building_place.
+  ///
+  /// In en, this message translates to:
+  /// **'{floors} floors, {where, select, station {near} other {in}} {place}'**
+  String building_place(int floors, String where, String place);
+
+  /// No description provided for @homes_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} home} other {{count} homes}}'**
+  String homes_count(int count);
+
+  /// No description provided for @building_from.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent from {price}'**
+  String building_from(String price);
+
+  /// No description provided for @see_all_homes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {See {count} home} other {See all {count} homes}}'**
+  String see_all_homes(int count);
+
+  /// No description provided for @popular_stations.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular stations'**
+  String get popular_stations;
+
+  /// No description provided for @popular_districts.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular districts'**
+  String get popular_districts;
+
+  /// No description provided for @browse_districts.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by district'**
+  String get browse_districts;
+
+  /// No description provided for @from_price.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String from_price(String price);
+
+  /// No description provided for @popular_searches.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular searches'**
+  String get popular_searches;
+
+  /// No description provided for @by_station.
+  ///
+  /// In en, this message translates to:
+  /// **'By station'**
+  String get by_station;
+
+  /// No description provided for @by_budget.
+  ///
+  /// In en, this message translates to:
+  /// **'By budget'**
+  String get by_budget;
+
+  /// No description provided for @by_bedrooms.
+  ///
+  /// In en, this message translates to:
+  /// **'By bedrooms'**
+  String get by_bedrooms;
+
+  /// No description provided for @by_district.
+  ///
+  /// In en, this message translates to:
+  /// **'By district'**
+  String get by_district;
+
+  /// No description provided for @facilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get facilities;
+
+  /// No description provided for @projects_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New projects in {city}'**
+  String projects_title(String city);
+
+  /// No description provided for @projects_how.
+  ///
+  /// In en, this message translates to:
+  /// **'New condos and houses, sold by their developers. Our team confirms each project at least every 30 days.'**
+  String get projects_how;
+
+  /// No description provided for @project_from.
+  ///
+  /// In en, this message translates to:
+  /// **'From {price}'**
+  String project_from(String price);
+
+  /// No description provided for @project_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to move in'**
+  String get project_ready;
+
+  /// No description provided for @project_ready_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready in {month}'**
+  String project_ready_in(String month);
+
+  /// No description provided for @project_still_built.
+  ///
+  /// In en, this message translates to:
+  /// **'Still being built'**
+  String get project_still_built;
+
+  /// No description provided for @project_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get project_type;
+
+  /// No description provided for @project_ready_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get project_ready_name;
+
+  /// No description provided for @projects_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No new projects in {city} right now'**
+  String projects_empty(String city);
+
+  /// No description provided for @see_all_projects.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {See {count} project} other {See all {count} projects}}'**
+  String see_all_projects(int count);
+
+  /// No description provided for @project_lead.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} {where, select, station {near} other {in}} {place}'**
+  String project_lead(String kind, String where, String place);
+
+  /// No description provided for @project_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0 {Confirmed on sale today} =1 {Confirmed on sale yesterday} other {Confirmed on sale {days} days ago}}'**
+  String project_confirmed(int days);
+
+  /// No description provided for @project_developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get project_developer;
+
+  /// No description provided for @project_bedrooms_same.
+  ///
+  /// In en, this message translates to:
+  /// **'{fewest, plural, =0 {Studio} one {{fewest} bedroom} other {{fewest} bedrooms}}'**
+  String project_bedrooms_same(int fewest);
+
+  /// No description provided for @project_bedrooms_range.
+  ///
+  /// In en, this message translates to:
+  /// **'{fewest, plural, =0 {Studio} other {{fewest}}} to {most, plural, one {{most} bedroom} other {{most} bedrooms}}'**
+  String project_bedrooms_range(int fewest, int most);
+
+  /// No description provided for @project_size_range.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} sqm'**
+  String project_size_range(String from, String to);
+
+  /// No description provided for @project_homes.
+  ///
+  /// In en, this message translates to:
+  /// **'Homes in the project'**
+  String get project_homes;
+
+  /// No description provided for @project_floors.
+  ///
+  /// In en, this message translates to:
+  /// **'Floors'**
+  String get project_floors;
+
+  /// No description provided for @project_district.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get project_district;
+
+  /// No description provided for @project_foreigners.
+  ///
+  /// In en, this message translates to:
+  /// **'Foreign buyers'**
+  String get project_foreigners;
+
+  /// No description provided for @project_foreigners_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Can buy here'**
+  String get project_foreigners_yes;
+
+  /// No description provided for @project_about.
+  ///
+  /// In en, this message translates to:
+  /// **'About the project'**
+  String get project_about;
+
+  /// No description provided for @project_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'How you pay'**
+  String get project_plan;
+
+  /// No description provided for @project_plan_how.
+  ///
+  /// In en, this message translates to:
+  /// **'For the cheapest home. The booking fee is usually part of the price. The developer sets the final terms.'**
+  String get project_plan_how;
+
+  /// No description provided for @project_booking.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking fee'**
+  String get project_booking;
+
+  /// No description provided for @project_down.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment, {percent}%'**
+  String project_down(int percent);
+
+  /// No description provided for @project_rest.
+  ///
+  /// In en, this message translates to:
+  /// **'When you move in, {percent}%'**
+  String project_rest(int percent);
+
+  /// No description provided for @project_rest_how.
+  ///
+  /// In en, this message translates to:
+  /// **'From your savings or with a loan from a bank.'**
+  String get project_rest_how;
+
+  /// No description provided for @project_later.
+  ///
+  /// In en, this message translates to:
+  /// **'After moving in, {percent}%'**
+  String project_later(int percent);
+
+  /// No description provided for @project_later_free.
+  ///
+  /// In en, this message translates to:
+  /// **'To the developer over {months} months, about {amount} a month without interest.'**
+  String project_later_free(int months, String amount);
+
+  /// No description provided for @project_later_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'To the developer over {months} months, with {rate}% interest a year.'**
+  String project_later_rate(int months, String rate);
+
+  /// No description provided for @project_later_open.
+  ///
+  /// In en, this message translates to:
+  /// **'To the developer over {months} months. Ask us about the interest.'**
+  String project_later_open(int months);
+
+  /// No description provided for @project_ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this project'**
+  String get project_ask;
+
+  /// No description provided for @project_others.
+  ///
+  /// In en, this message translates to:
+  /// **'More new projects in {city}'**
+  String project_others(String city);
+
+  /// No description provided for @nav_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get nav_account;
+
+  /// No description provided for @nav_compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare homes'**
+  String get nav_compare;
+
+  /// No description provided for @nav_agents.
+  ///
+  /// In en, this message translates to:
+  /// **'For agents'**
+  String get nav_agents;
+
+  /// No description provided for @site_powered_by.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by {name}'**
+  String site_powered_by(String name);
+
+  /// No description provided for @site_policies.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read:'**
+  String get site_policies;
+
+  /// No description provided for @site_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice'**
+  String get site_notice;
+
+  /// No description provided for @page_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed: {date}'**
+  String page_changed(String date);
+
+  /// No description provided for @page_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'First version. A lawyer has not checked this page yet.'**
+  String get page_draft;
+
+  /// No description provided for @account_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get account_title;
+
+  /// No description provided for @signed_in_as.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String signed_in_as(String email);
+
+  /// No description provided for @sign_in_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get sign_in_title;
+
+  /// No description provided for @sign_in_how.
+  ///
+  /// In en, this message translates to:
+  /// **'Save homes and searches. We email you a code, so there is no password.'**
+  String get sign_in_how;
+
+  /// No description provided for @account_email.
   ///
   /// In en, this message translates to:
   /// **'Email'**
-  String get contact_info_email_label;
+  String get account_email;
 
-  /// No description provided for @contact_info_hours_label.
+  /// No description provided for @send_code.
   ///
   /// In en, this message translates to:
-  /// **'Hours'**
-  String get contact_info_hours_label;
+  /// **'Email me a code'**
+  String get send_code;
 
-  /// No description provided for @contact_agent_title.
+  /// No description provided for @sending_code.
   ///
   /// In en, this message translates to:
-  /// **'Talk to an Agent'**
-  String get contact_agent_title;
+  /// **'Sending…'**
+  String get sending_code;
 
-  /// No description provided for @contact_agent_available.
+  /// No description provided for @account_privacy.
   ///
   /// In en, this message translates to:
-  /// **'Available now'**
-  String get contact_agent_available;
+  /// **'We keep your email address, what you save and the messages you send. You can download or delete all of it.'**
+  String get account_privacy;
 
-  /// No description provided for @contact_card_response_title.
+  /// No description provided for @code_sent.
   ///
   /// In en, this message translates to:
-  /// **'Fast Response'**
-  String get contact_card_response_title;
+  /// **'We sent a code to {email}. It works for one hour.'**
+  String code_sent(String email);
 
-  /// No description provided for @contact_card_response_desc.
+  /// No description provided for @sign_in_code.
   ///
   /// In en, this message translates to:
-  /// **'We reply within 24 hours on business days'**
-  String get contact_card_response_desc;
+  /// **'Six-digit code'**
+  String get sign_in_code;
 
-  /// No description provided for @contact_card_licensed_title.
+  /// No description provided for @sign_in.
   ///
   /// In en, this message translates to:
-  /// **'Licensed Agents'**
-  String get contact_card_licensed_title;
+  /// **'Sign in'**
+  String get sign_in;
 
-  /// No description provided for @contact_card_licensed_desc.
+  /// No description provided for @signing_in.
   ///
   /// In en, this message translates to:
-  /// **'All our agents are fully certified'**
-  String get contact_card_licensed_desc;
+  /// **'Signing in…'**
+  String get signing_in;
 
-  /// No description provided for @contact_card_fees_title.
+  /// No description provided for @other_email.
   ///
   /// In en, this message translates to:
-  /// **'No Hidden Fees'**
-  String get contact_card_fees_title;
+  /// **'Use another email address'**
+  String get other_email;
 
-  /// No description provided for @contact_card_fees_desc.
+  /// No description provided for @sign_out.
   ///
   /// In en, this message translates to:
-  /// **'Transparent pricing, always'**
-  String get contact_card_fees_desc;
+  /// **'Sign out'**
+  String get sign_out;
 
-  /// No description provided for @contact_card_support_title.
+  /// No description provided for @saved_homes_empty.
   ///
   /// In en, this message translates to:
-  /// **'24/7 Support'**
-  String get contact_card_support_title;
+  /// **'Press the heart on a home to keep it here.'**
+  String get saved_homes_empty;
 
-  /// No description provided for @contact_card_support_desc.
+  /// No description provided for @saved_homes_hidden.
   ///
   /// In en, this message translates to:
-  /// **'Round-the-clock assistance available'**
-  String get contact_card_support_desc;
+  /// **'{count, plural, one {{count} saved home is hidden until its agent confirms it again.} other {{count} saved homes are hidden until their agents confirm them again.}}'**
+  String saved_homes_hidden(int count);
 
-  /// No description provided for @contact_faq_title.
+  /// No description provided for @find_homes.
   ///
   /// In en, this message translates to:
-  /// **'Frequently Asked Questions'**
-  String get contact_faq_title;
+  /// **'Find homes'**
+  String get find_homes;
 
-  /// No description provided for @contact_faq_subtitle.
+  /// No description provided for @saved_searches.
   ///
   /// In en, this message translates to:
-  /// **'Quick answers to common questions.'**
-  String get contact_faq_subtitle;
+  /// **'Saved searches'**
+  String get saved_searches;
 
-  /// No description provided for @contact_faq_q1.
+  /// No description provided for @saved_searches_empty.
   ///
   /// In en, this message translates to:
-  /// **'How do I schedule a property viewing?'**
-  String get contact_faq_q1;
+  /// **'Save a search to come back to it, or to hear about new homes.'**
+  String get saved_searches_empty;
 
-  /// No description provided for @contact_faq_a1.
+  /// No description provided for @email_new_homes.
   ///
   /// In en, this message translates to:
-  /// **'You can schedule a viewing by contacting us via the form above or by calling our office. We\'ll arrange a time that works for you.'**
-  String get contact_faq_a1;
+  /// **'Email me new homes'**
+  String get email_new_homes;
 
-  /// No description provided for @contact_faq_q2.
+  /// No description provided for @remove.
   ///
   /// In en, this message translates to:
-  /// **'What documents do I need to buy a property?'**
-  String get contact_faq_q2;
+  /// **'Remove'**
+  String get remove;
 
-  /// No description provided for @contact_faq_a2.
+  /// No description provided for @remove_named.
   ///
   /// In en, this message translates to:
-  /// **'Typically you\'ll need proof of identity, proof of funds or mortgage agreement, and a signed offer letter. Our agents will guide you through the full process.'**
-  String get contact_faq_a2;
+  /// **'Remove: {name}'**
+  String remove_named(String name);
 
-  /// No description provided for @contact_faq_q3.
+  /// No description provided for @sent_enquiries.
   ///
   /// In en, this message translates to:
-  /// **'Do you charge a fee for rental inquiries?'**
-  String get contact_faq_q3;
+  /// **'Messages you sent'**
+  String get sent_enquiries;
 
-  /// No description provided for @contact_faq_a3.
+  /// No description provided for @sent_enquiries_empty.
   ///
   /// In en, this message translates to:
-  /// **'No. Our rental search service is completely free for tenants. Fees are charged to landlords only.'**
-  String get contact_faq_a3;
+  /// **'Messages you send to agents while signed in appear here.'**
+  String get sent_enquiries_empty;
 
-  /// No description provided for @contact_faq_q4.
+  /// No description provided for @home_hidden.
   ///
   /// In en, this message translates to:
-  /// **'How long does the buying process take?'**
-  String get contact_faq_q4;
+  /// **'A home that is not shown now'**
+  String get home_hidden;
 
-  /// No description provided for @contact_faq_a4.
+  /// No description provided for @account_data.
   ///
   /// In en, this message translates to:
-  /// **'The timeline varies, but from offer acceptance to key handover typically takes 4–8 weeks, depending on financing and legal checks.'**
-  String get contact_faq_a4;
+  /// **'Your data'**
+  String get account_data;
 
-  /// No description provided for @contact_faq_q5.
+  /// No description provided for @account_data_how.
   ///
   /// In en, this message translates to:
-  /// **'Can I list my property with Homez?'**
-  String get contact_faq_q5;
+  /// **'Download everything we keep about you, or delete it all.'**
+  String get account_data_how;
 
-  /// No description provided for @contact_faq_a5.
+  /// No description provided for @download_data.
   ///
   /// In en, this message translates to:
-  /// **'Absolutely. Contact us to discuss listing options. We offer professional photography, pricing advice, and a wide buyer/renter network.'**
-  String get contact_faq_a5;
+  /// **'Download my data'**
+  String get download_data;
 
-  /// No description provided for @subscription_section_title.
+  /// No description provided for @delete_account.
   ///
   /// In en, this message translates to:
-  /// **'Choose Your Plan'**
-  String get subscription_section_title;
+  /// **'Delete my account'**
+  String get delete_account;
 
-  /// No description provided for @subscription_section_subtitle.
+  /// No description provided for @narrower_bedrooms.
   ///
   /// In en, this message translates to:
-  /// **'Flexible plans for every stage of your business growth.'**
-  String get subscription_section_subtitle;
+  /// **'{count, plural, =0 {Studio} =1 {1 bedroom} =2 {2 bedrooms} other {3 or more bedrooms}}'**
+  String narrower_bedrooms(int count);
 
-  /// No description provided for @subscription_section_monthly.
+  /// No description provided for @with_bedrooms.
   ///
   /// In en, this message translates to:
-  /// **'Monthly'**
-  String get subscription_section_monthly;
+  /// **'{heading}: {count, plural, =0 {studios} =1 {1 bedroom} =2 {2 bedrooms} other {3 or more bedrooms}}'**
+  String with_bedrooms(String heading, int count);
 
-  /// No description provided for @subscription_section_yearly.
+  /// No description provided for @with_budget.
   ///
   /// In en, this message translates to:
-  /// **'Yearly'**
-  String get subscription_section_yearly;
+  /// **'{heading}, up to {price}'**
+  String with_budget(String heading, String price);
 
-  /// No description provided for @subscription_section_most_popular.
+  /// No description provided for @narrower_searches.
   ///
   /// In en, this message translates to:
-  /// **'MOST POPULAR'**
-  String get subscription_section_most_popular;
+  /// **'More searches for {place}'**
+  String narrower_searches(String place);
 
-  /// No description provided for @subscription_section_per_month.
+  /// No description provided for @widen_stops.
   ///
   /// In en, this message translates to:
-  /// **'/mo'**
-  String get subscription_section_per_month;
+  /// **'{stops, plural, one {Look within {stops} stop} other {Look within {stops} stops}}'**
+  String widen_stops(int stops);
 
-  /// No description provided for @subscription_section_get_started.
+  /// No description provided for @save_search.
   ///
   /// In en, this message translates to:
-  /// **'Get Started'**
-  String get subscription_section_get_started;
+  /// **'Save this search'**
+  String get save_search;
 
-  /// No description provided for @subscription_section_basic_title.
+  /// No description provided for @email_me.
   ///
   /// In en, this message translates to:
-  /// **'Basic'**
-  String get subscription_section_basic_title;
+  /// **'Email me when a new home matches. I can stop this at any time.'**
+  String get email_me;
 
-  /// No description provided for @subscription_section_basic_feature_1.
+  /// No description provided for @search_saved.
   ///
   /// In en, this message translates to:
-  /// **'5 Projects'**
-  String get subscription_section_basic_feature_1;
+  /// **'Search saved'**
+  String get search_saved;
 
-  /// No description provided for @subscription_section_basic_feature_2.
+  /// No description provided for @see_saved_searches.
   ///
   /// In en, this message translates to:
-  /// **'Basic Analytics'**
-  String get subscription_section_basic_feature_2;
+  /// **'See your saved searches'**
+  String get see_saved_searches;
 
-  /// No description provided for @subscription_section_basic_feature_3.
+  /// No description provided for @searches_full.
   ///
   /// In en, this message translates to:
-  /// **'Community Support'**
-  String get subscription_section_basic_feature_3;
+  /// **'You have 30 saved searches. Remove one first.'**
+  String get searches_full;
 
-  /// No description provided for @subscription_section_business_title.
+  /// No description provided for @save_failed.
   ///
   /// In en, this message translates to:
-  /// **'Business'**
-  String get subscription_section_business_title;
+  /// **'The search was not saved. Try again in a minute.'**
+  String get save_failed;
 
-  /// No description provided for @subscription_section_business_feature_1.
+  /// No description provided for @compare.
   ///
   /// In en, this message translates to:
-  /// **'Unlimited Projects'**
-  String get subscription_section_business_feature_1;
+  /// **'Compare'**
+  String get compare;
 
-  /// No description provided for @subscription_section_business_feature_2.
+  /// No description provided for @compare_full.
   ///
   /// In en, this message translates to:
-  /// **'Advanced AI'**
-  String get subscription_section_business_feature_2;
+  /// **'You can compare three homes at a time'**
+  String get compare_full;
 
-  /// No description provided for @subscription_section_business_feature_3.
+  /// No description provided for @compare_tray.
   ///
   /// In en, this message translates to:
-  /// **'Priority Support'**
-  String get subscription_section_business_feature_3;
+  /// **'Homes to compare'**
+  String get compare_tray;
 
-  /// No description provided for @subscription_section_business_feature_4.
+  /// No description provided for @compare_homes.
   ///
   /// In en, this message translates to:
-  /// **'Custom Branding'**
-  String get subscription_section_business_feature_4;
+  /// **'{count, plural, one {Compare {count} home} other {Compare {count} homes}}'**
+  String compare_homes(int count);
 
-  /// No description provided for @subscription_section_pro_title.
+  /// No description provided for @compare_clear.
   ///
   /// In en, this message translates to:
-  /// **'Pro'**
-  String get subscription_section_pro_title;
+  /// **'Clear'**
+  String get compare_clear;
 
-  /// No description provided for @subscription_section_pro_feature_1.
+  /// No description provided for @compare_title.
   ///
   /// In en, this message translates to:
-  /// **'White Label'**
-  String get subscription_section_pro_feature_1;
+  /// **'Compare homes'**
+  String get compare_title;
 
-  /// No description provided for @subscription_section_pro_feature_2.
+  /// No description provided for @compare_empty.
   ///
   /// In en, this message translates to:
-  /// **'API Access'**
-  String get subscription_section_pro_feature_2;
+  /// **'Tick Compare on up to three homes, and they appear here side by side.'**
+  String get compare_empty;
 
-  /// No description provided for @subscription_section_pro_feature_3.
+  /// No description provided for @compare_price.
   ///
   /// In en, this message translates to:
-  /// **'Dedicated Manager'**
-  String get subscription_section_pro_feature_3;
+  /// **'Price'**
+  String get compare_price;
 
-  /// No description provided for @subscription_section_pro_feature_4.
+  /// No description provided for @compare_per_sqm.
   ///
   /// In en, this message translates to:
-  /// **'SLA Guarantee'**
-  String get subscription_section_pro_feature_4;
+  /// **'Price per sqm'**
+  String get compare_per_sqm;
 
-  /// No description provided for @footer_description.
+  /// No description provided for @compare_station.
   ///
   /// In en, this message translates to:
-  /// **'We are a leading real estate agency helping thousands of people find their dream homes. Our expertise spans across major cities globally.'**
-  String get footer_description;
+  /// **'Nearest station'**
+  String get compare_station;
 
-  /// No description provided for @footer_newsletter_title.
+  /// No description provided for @compare_best.
   ///
   /// In en, this message translates to:
-  /// **'Subscribe to our newsletter'**
-  String get footer_newsletter_title;
+  /// **'Lowest'**
+  String get compare_best;
 
-  /// No description provided for @footer_newsletter_hint.
+  /// No description provided for @compare_remove.
   ///
   /// In en, this message translates to:
-  /// **'Your Email'**
-  String get footer_newsletter_hint;
+  /// **'Remove {home}'**
+  String compare_remove(String home);
 
-  /// No description provided for @footer_quick_links.
+  /// No description provided for @compare_advance.
   ///
   /// In en, this message translates to:
-  /// **'Quick Links'**
-  String get footer_quick_links;
+  /// **'Advance rent'**
+  String get compare_advance;
 
-  /// No description provided for @footer_support.
+  /// No description provided for @compare_deposit.
   ///
   /// In en, this message translates to:
-  /// **'Support'**
-  String get footer_support;
+  /// **'Deposit'**
+  String get compare_deposit;
 
-  /// No description provided for @footer_contact_us.
+  /// No description provided for @loan_change.
   ///
   /// In en, this message translates to:
-  /// **'Contact Us'**
-  String get footer_contact_us;
+  /// **'Change the loan'**
+  String get loan_change;
 
-  /// No description provided for @footer_rights_reserved.
+  /// No description provided for @place_away.
   ///
   /// In en, this message translates to:
-  /// **'© 2026 Homez. All rights reserved.'**
-  String get footer_rights_reserved;
+  /// **'{place}, {metres} m'**
+  String place_away(String place, int metres);
 
-  /// No description provided for @footer_help_center.
+  /// No description provided for @something_wrong.
   ///
   /// In en, this message translates to:
-  /// **'Help Center'**
-  String get footer_help_center;
+  /// **'Something wrong with this page?'**
+  String get something_wrong;
 
-  /// No description provided for @footer_privacy_policy.
+  /// No description provided for @commute_whole.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
-  String get footer_privacy_policy;
+  /// **'Show every line'**
+  String get commute_whole;
 
-  /// No description provided for @footer_terms_service.
+  /// No description provided for @commute_closer.
   ///
   /// In en, this message translates to:
-  /// **'Terms of Service'**
-  String get footer_terms_service;
+  /// **'Look closer'**
+  String get commute_closer;
 
-  /// No description provided for @footer_faq.
+  /// No description provided for @train_lines.
   ///
   /// In en, this message translates to:
-  /// **'FAQ'**
-  String get footer_faq;
+  /// **'Train lines'**
+  String get train_lines;
 
-  /// No description provided for @footer_monday_friday.
+  /// No description provided for @building_lead.
   ///
   /// In en, this message translates to:
-  /// **'Mon - Sat: 9:00 AM - 6:00 PM'**
-  String get footer_monday_friday;
+  /// **'{where, select, station {{metres} m from} other {In}} {place}, {floors} floors, built in {year}'**
+  String building_lead(String where, int metres, String place, int floors, String year);
 
-  /// No description provided for @page_not_found.
+  /// No description provided for @rent_range.
   ///
   /// In en, this message translates to:
-  /// **'Page Not Found'**
-  String get page_not_found;
+  /// **'Rent'**
+  String get rent_range;
 
-  /// No description provided for @the_page_you_are_looking_for_does_not_exist.
+  /// No description provided for @sale_range.
   ///
   /// In en, this message translates to:
-  /// **'The page you\'re looking for doesn\'t exist or has been moved.'**
-  String get the_page_you_are_looking_for_does_not_exist;
+  /// **'Sale price'**
+  String get sale_range;
 
-  /// No description provided for @go_back_home.
+  /// No description provided for @price_range.
   ///
   /// In en, this message translates to:
-  /// **'Go Back Home'**
-  String get go_back_home;
+  /// **'{from} to {to}'**
+  String price_range(String from, String to);
+
+  /// No description provided for @none_to_rent.
+  ///
+  /// In en, this message translates to:
+  /// **'None to rent now'**
+  String get none_to_rent;
+
+  /// No description provided for @none_for_sale.
+  ///
+  /// In en, this message translates to:
+  /// **'None for sale now'**
+  String get none_for_sale;
+
+  /// No description provided for @lift_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the lift'**
+  String get lift_title;
+
+  /// No description provided for @lift_how.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the lift, or use the arrow keys. Lit floors have a home available.'**
+  String get lift_how;
+
+  /// No description provided for @floor_homes.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor {floor}, {count, plural, =0 {no homes available} one {{count} home available} other {{count} homes available}}'**
+  String floor_homes(int floor, int count);
+
+  /// No description provided for @building_all_homes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No homes available now} one {{count} home available} other {All {count} homes available}}'**
+  String building_all_homes(int count);
+
+  /// No description provided for @building_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Other buildings around {place} may have one.'**
+  String building_empty(String place);
+
+  /// No description provided for @homes_nearby.
+  ///
+  /// In en, this message translates to:
+  /// **'See homes {where, select, station {near} other {in}} {place}'**
+  String homes_nearby(String where, String place);
+
+  /// No description provided for @to_buy.
+  ///
+  /// In en, this message translates to:
+  /// **'to buy'**
+  String get to_buy;
+
+  /// No description provided for @floor_on_request.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor on request'**
+  String get floor_on_request;
+
+  /// No description provided for @lit_floors.
+  ///
+  /// In en, this message translates to:
+  /// **'Floors with homes'**
+  String get lit_floors;
+
+  /// No description provided for @go_to_floor.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to floor {floor}'**
+  String go_to_floor(int floor);
+
+  /// No description provided for @projects_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the filters'**
+  String get projects_clear;
+
+  /// No description provided for @projects_empty_search.
+  ///
+  /// In en, this message translates to:
+  /// **'No project in {city} fits these filters'**
+  String projects_empty_search(String city);
+
+  /// No description provided for @projects_elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'New projects in other cities'**
+  String get projects_elsewhere;
+
+  /// No description provided for @furnishing_value.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, furnished {Furnished} partly {Partly furnished} other {Unfurnished}}'**
+  String furnishing_value(String value);
+
+  /// No description provided for @quota_value.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, foreign {Foreign} other {Thai}}'**
+  String quota_value(String value);
+
+  /// No description provided for @facing_value.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, n {North} ne {North-east} e {East} se {South-east} s {South} sw {South-west} w {West} other {North-west}}'**
+  String facing_value(String value);
+
+  /// No description provided for @listing_gone.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, rented {This home has been rented.} sold {This home has been sold.} other {The agent has not confirmed this home in the last 14 days.}}'**
+  String listing_gone(String reason);
+
+  /// No description provided for @listing_gone_short.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, rented {Rented} sold {Sold} other {Not confirmed lately}}'**
+  String listing_gone_short(String reason);
+
+  /// No description provided for @facility.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, lift {Lift} pool {Pool} gym {Gym} parking {Parking} security {Security staff} shuttle {Free shuttle bus} other {Other}}'**
+  String facility(String value);
+
+  /// No description provided for @project_kind.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, condo {Condo} house {Houses} other {Townhouses}}'**
+  String project_kind(String value);
+
+  /// No description provided for @sign_in_problem.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, email {Write an email address, like name@example.com.} robot {We could not check that you are a person. Wait a moment, then try again.} often {Too many tries in the last hour. Try again a little later.} wrong {That code is wrong or out of date. Check the latest email.} other {That did not work. The fault is ours. Try again in a minute.}}'**
+  String sign_in_problem(String reason);
+
+  /// No description provided for @country_name.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, mm {Myanmar} other {Thailand}}'**
+  String country_name(String code);
+
+  /// No description provided for @language_name.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, th {Thai} en {English} my {Burmese} zh {Chinese} ja {Japanese} other {Other}}'**
+  String language_name(String code);
+
+  /// No description provided for @zoom_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoom_in;
+
+  /// No description provided for @zoom_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoom_out;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -1407,28 +2026,32 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'ja', 'my', 'th', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ja', 'my', 'th', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'ja': return AppLocalizationsJa();
-    case 'my': return AppLocalizationsMy();
-    case 'th': return AppLocalizationsTh();
-    case 'zh': return AppLocalizationsZh();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'my':
+      return AppLocalizationsMy();
+    case 'th':
+      return AppLocalizationsTh();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

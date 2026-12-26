@@ -1,1083 +1,327 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:responsive_builder/responsive_builder.dart';
 
-import '../../../../core/constants/constant_colors.dart';
-import '../../../../core/constants/constant_sizes.dart';
-import '../../../../core/extensions/context_ex.dart';
-import '../../../../core/router/app_router.dart';
-import '../../../../domain/models/property.dart';
+import '../../../core/constants/constant_motion.dart';
+import '../../../core/constants/constant_sizes.dart';
+import '../../../core/extensions/context_ex.dart';
+import '../../../core/extensions/theme_ex.dart';
+import '../../../core/providers/place_providers.dart';
+import '../../../core/providers/property_providers.dart';
+import '../../../core/router/app_router.dart';
+import '../../../core/utils/money.dart';
+import '../../../domain/models/building.dart';
+import '../../../domain/models/city.dart';
+import '../../../domain/models/property.dart';
+import '../../../domain/models/property_filters.dart';
+import '../../extensions/enquiry.dart';
+import '../../extensions/property_text.dart';
 import '../../view_models/property_view_model.dart';
-import '../../widgets/common/animated_slide_button.dart';
-import '../../widgets/common/nav_logo.dart';
-import '../../widgets/footer/footer_section.dart';
-import '../../widgets/hero/desktop_nav_bar.dart';
-import '../../widgets/hero/mobile_drawer.dart';
+import '../../widgets/common/app_button.dart';
+import '../../widgets/common/breadcrumbs.dart';
+import '../../widgets/common/page_parts.dart';
+import '../../widgets/common/pressable.dart';
+import '../../widgets/common/section_title.dart';
+import '../../widgets/common/sliver_with_sidebar.dart';
+import '../../widgets/layout/site_scaffold.dart';
+import '../../widgets/page_not_found.dart';
+import '../../widgets/property/building_elevation.dart';
+import '../../widgets/property/fact_panel.dart';
+import '../../widgets/property/loan_calculator.dart';
+import '../../widgets/property/photo_mosaic.dart';
+import '../../widgets/property/price_panel.dart';
+import '../../widgets/property/property_badges.dart';
 import '../../widgets/property/property_card.dart';
 
-// ─────────────────────────────────────────────
-// Property Detail Screen
-// ─────────────────────────────────────────────
-class PropertyDetailScreen extends ConsumerWidget {
-  final String propertyId;
+/// Everything about one home. A home that is gone keeps its page and says so.
+class PropertyDetailsScreen extends ConsumerStatefulWidget {
+  const PropertyDetailsScreen({super.key, required this.slug});
 
-  const PropertyDetailScreen({super.key, required this.propertyId});
+  final String slug;
+
+  @override
+  ConsumerState<PropertyDetailsScreen> createState() => _PropertyDetailsScreenState();
+}
+
+class _PropertyDetailsScreenState extends ConsumerState<PropertyDetailsScreen> {
+  static const double _panelWidth = 368;
+
+  final GlobalKey _loan = GlobalKey();
+
+  void _showLoan() => Scrollable.ensureVisible(
+    _loan.currentContext!,
+    alignment: 0.1,
+    duration: context.prefersReducedMotion ? Duration.zero : kMotionTravel,
+    curve: kMotionCurve,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final slug = widget.slug;
+    final result = ref.watch(propertyProvider(slug));
+    if (result.hasValue && result.value == null) return const PageNotFound();
+
+    final property = result.value;
+    final cityResult = property == null ? null : ref.watch(cityProvider(property.building.cityId));
+    final city = cityResult?.value;
+
+    if (property == null || city == null) {
+      final hasFailed = [result, ?cityResult].any((value) => value.hasError && !value.isLoading);
+      return SiteScaffold(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Gutter(
+              vertical: s48,
+              child: hasFailed
+                  ? Notice.failure(
+                      context,
+                      onRetry: () => ref
+                        ..invalidate(propertyProvider(slug))
+                        ..invalidate(citiesProvider),
+                    )
+                  : const Skeleton(height: 480, radius: kRadiusSheet),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final isGone = property.goneReason(DateTime.now()) != null;
+    final lineId = property.lineId;
+    final words = context.localization;
+    final panel = PricePanel(property: property, city: city, onChangeLoan: _showLoan);
+    final about = SliverToBoxAdapter(
+      child: _About(property: property, city: city, panel: panel, loanKey: _loan),
+    );
+    return SiteScaffold(
+      cityId: city.id,
+      bottomBar: context.isDesktop || isGone
+          ? null
+          : PriceBar(
+              price: formatMoney(property.price, city.currency),
+              period: property.isRent ? words.a_month : null,
+              leading: lineId == null || context.isMobile && context.screenWidth < 360
+                  ? null
+                  : LineButton(
+                      lineId: lineId,
+                      label: context.isMobile ? '' : words.chat_on_line,
+                      about: words.line_about(context.nameOf(property.building)),
+                    ),
+              onEnquire: () => enquireAboutProperty(property, context.languageCode),
+            ),
+      slivers: [
+        SliverToBoxAdapter(
+          child: _Path(property: property, city: city),
+        ),
+        SliverToBoxAdapter(child: PhotoMosaic(photos: property.photos)),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(context.gutter, s28, context.gutter, s56),
+          sliver: context.isDesktop
+              ? SliverWithSidebar(
+                  sidebarWidth: _panelWidth,
+                  gap: s40,
+                  stickyTop: s24,
+                  sidebar: panel,
+                  sliver: about,
+                )
+              : about,
+        ),
+        SliverToBoxAdapter(child: _SimilarHomes(slug: slug)),
+      ],
+    );
+  }
+}
+
+class _Path extends StatelessWidget {
+  const _Path({required this.property, required this.city});
+
+  final Property property;
+  final City city;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.localization;
+    final building = property.building;
+    final everything = PropertyFilters(cityId: city.id, deal: property.deal);
+    return Breadcrumbs(
+      steps: [
+        (label: context.cityName(city), onTap: () => context.go(RoutePath.home(city.id))),
+        (
+          label: property.isRent ? words.nav_rent : words.nav_buy,
+          onTap: () => context.go(RoutePath.searchFor(everything)),
+        ),
+        (
+          label: words.nameAround(building, city),
+          onTap: () =>
+              context.go(RoutePath.searchFor(everything.copyWith(near: placeAround(building)))),
+        ),
+      ],
+      current: context.nameOf(building),
+    );
+  }
+}
+
+class _About extends StatelessWidget {
+  const _About({
+    required this.property,
+    required this.city,
+    required this.panel,
+    required this.loanKey,
+  });
+
+  final Property property;
+  final City city;
+
+  /// Stands beside this on a desktop, and in it on anything smaller.
+  final Widget panel;
+  final GlobalKey loanKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.localization;
+    final loan = property.goneReason(DateTime.now()) == null ? words.loanFor(property, city) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(context.nameOf(property.building), style: context.displayText),
+        ),
+        const SizedBox(height: s6),
+        Text(words.leadOf(property, city), style: context.titleText.muted),
+        const SizedBox(height: s28),
+        if (!context.isDesktop) ...[panel, const SizedBox(height: s32)],
+        FactPanel(facts: words.factsOf(property)),
+        const SizedBox(height: s48),
+        _Surroundings(property: property),
+        if (loan != null) ...[
+          const SizedBox(height: s48),
+          LoanCalculator(key: loanKey, loan: loan, currency: city.currency),
+        ],
+        const SizedBox(height: s32),
+        TextLink(
+          words.something_wrong,
+          isUnderlined: true,
+          style: context.bodyText,
+          onTap: () => reportProperty(property, context.languageCode),
+        ),
+      ],
+    );
+  }
+}
+
+/// The building with a light in the right floor, and what is around it.
+class _Surroundings extends ConsumerWidget {
+  const _Surroundings({required this.property});
+
+  final Property property;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final propertiesAsync = ref.watch(propertiesViewModel);
-
-    return propertiesAsync.when(
-      loading: () => const _DetailLoadingScreen(),
-      error: (e, _) => _DetailErrorScreen(error: e.toString()),
-      data: (properties) {
-        final property = properties.firstWhere((p) => p.id == propertyId, orElse: () => properties.first);
-        final similar = properties.where((p) => p.type == property.type && p.id != property.id).take(3).toList();
-
-        return _DetailContent(property: property, similar: similar);
-      },
+    final Building(:cityId, :position, :shoppingCenter, :metresToShoppingCenter) =
+        property.building;
+    final map = ref.watch(cityMapProvider(cityId)).value;
+    final inside = _InBuilding(property: property);
+    final around = NearbyPlaces(
+      stations: map == null ? const [] : nearestStations(map, position),
+      shoppingCenter: shoppingCenter == null || metresToShoppingCenter == null
+          ? null
+          : (name: shoppingCenter, metres: metresToShoppingCenter),
     );
-  }
-}
 
-// ─────────────────────────────────────────────
-// Main Detail Content
-// ─────────────────────────────────────────────
-class _DetailContent extends StatefulWidget {
-  final Property property;
-  final List<Property> similar;
-
-  const _DetailContent({required this.property, required this.similar});
-
-  @override
-  State<_DetailContent> createState() => _DetailContentState();
-}
-
-class _DetailContentState extends State<_DetailContent> {
-  int _selectedImage = 0;
-  bool _isFavorited = false;
-
-  List<String> get _gallery => [
-    widget.property.imageUrl,
-    'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1600570997533-f14d7a120083?auto=format&fit=crop&w=1200&q=80',
-    'https://images.unsplash.com/photo-1600607687940-4e5a99427ae5?auto=format&fit=crop&w=1200&q=80',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      drawer: context.isDesktop ? null : const MobileDrawer(),
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(100),
-        child: ScreenTypeLayout.builder(
-          desktop: (_) => const DesktopNavBar(),
-          mobile: (_) => const _MobileScrollNavBar(),
-        ),
-      ),
-      body: SingleChildScrollView(
-        primary: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _HeroGallery(
-              gallery: _gallery,
-              selectedIndex: _selectedImage,
-              onSelect: (i) => setState(() => _selectedImage = i),
-              property: widget.property,
-              isFavorited: _isFavorited,
-              onFavorite: () => setState(() => _isFavorited = !_isFavorited),
-            ),
-
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: kMaxContentWidth),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: context.isDesktop ? s40 : s20, vertical: s40),
-                  child: ScreenTypeLayout.builder(
-                    desktop: (_) => _buildDesktopBody(context),
-                    mobile: (_) => _buildMobileBody(context),
-                  ),
-                ),
-              ),
-            ),
-
-            if (widget.similar.isNotEmpty) _SimilarSection(similar: widget.similar),
-
-            const FooterSection(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDesktopBody(BuildContext context) {
+    if (context.isMobile) return Column(spacing: s40, children: [inside, around]);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: s40,
       children: [
-        Expanded(flex: 3, child: _DetailsColumn(property: widget.property)),
-        const SizedBox(width: s40),
-        SizedBox(width: 340, child: _ContactAgentCard(property: widget.property)),
-      ],
-    );
-  }
-
-  Widget _buildMobileBody(BuildContext context) {
-    return Column(
-      children: [
-        _DetailsColumn(property: widget.property),
-        const SizedBox(height: s32),
-        _ContactAgentCard(property: widget.property),
+        Expanded(child: inside),
+        Expanded(child: around),
       ],
     );
   }
 }
 
-// ─────────────────────────────────────────────
-// Hero Gallery
-// ─────────────────────────────────────────────
-class _HeroGallery extends StatelessWidget {
-  final List<String> gallery;
-  final int selectedIndex;
-  final ValueChanged<int> onSelect;
+class _InBuilding extends StatelessWidget {
+  const _InBuilding({required this.property});
+
   final Property property;
-  final bool isFavorited;
-  final VoidCallback onFavorite;
-
-  const _HeroGallery({
-    required this.gallery,
-    required this.selectedIndex,
-    required this.onSelect,
-    required this.property,
-    required this.isFavorited,
-    required this.onFavorite,
-  });
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = context.isMobile;
-
-    return SizedBox(
-      height: isMobile ? 280 : 520,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Hero(
-              tag: 'property_image_${property.id}',
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 500),
-                child: CachedNetworkImage(
-                  key: ValueKey(selectedIndex),
-                  imageUrl: gallery[selectedIndex],
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  placeholder: (_, _) => Container(color: kDarkShimmer1),
-                ),
-              ),
-            ),
-          ),
-
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              height: 180,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [kTransparent, kBlack.withValues(alpha: 0.65)],
-                ),
-              ),
-            ),
-          ),
-
-          Positioned(
-            top: 110,
-            left: s20,
-            child: _CircleIconBtn(
-              icon: Icons.arrow_back_ios_new_rounded,
-              onTap: () => context.pop(),
-            ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.3),
-          ),
-
-          Positioned(
-            top: 110,
-            right: s20,
-            child: Row(
-              children: [
-                _CircleIconBtn(icon: Icons.share_outlined, onTap: null)
-                    .animate()
-                    .fadeIn(delay: 100.ms, duration: 400.ms),
-                const SizedBox(width: s10),
-                _CircleIconBtn(
-                  icon: isFavorited ? Icons.favorite : Icons.favorite_border,
-                  iconColor: isFavorited ? Colors.red : null,
-                  onTap: onFavorite,
-                ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
-              ],
-            ),
-          ),
-
-          Positioned(
-            bottom: s20,
-            left: s20,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _StatusBadge(status: property.status),
-                const SizedBox(height: s8),
-                Text(
-                  property.price,
-                  style: const TextStyle(
-                    color: kWhite,
-                    fontSize: tx32,
-                    fontWeight: FontWeight.w800,
-                    shadows: [Shadow(color: Colors.black45, blurRadius: 8)],
-                  ),
-                ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.3),
-              ],
-            ),
-          ),
-
-          if (!isMobile)
-            Positioned(
-              bottom: s16,
-              right: s20,
-              child: _ThumbnailStrip(gallery: gallery, selectedIndex: selectedIndex, onSelect: onSelect),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ThumbnailStrip extends StatelessWidget {
-  final List<String> gallery;
-  final int selectedIndex;
-  final ValueChanged<int> onSelect;
-
-  const _ThumbnailStrip({required this.gallery, required this.selectedIndex, required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
+    final words = context.localization;
+    final building = property.building;
+    final floor = property.floor;
     return Row(
-      children: gallery.asMap().entries.map((e) {
-        final isSelected = e.key == selectedIndex;
-        return GestureDetector(
-          onTap: () => onSelect(e.key),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            margin: const EdgeInsets.only(left: s8),
-            width: isSelected ? 72 : 60,
-            height: isSelected ? 52 : 44,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(s8),
-              border: Border.all(color: isSelected ? kPrimary : kTransparent, width: 2.5),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(s6),
-              child: ColorFiltered(
-                colorFilter: isSelected
-                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-                    : const ColorFilter.mode(Colors.black45, BlendMode.darken),
-                child: CachedNetworkImage(imageUrl: e.value, fit: BoxFit.cover),
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-// Details Column (left side)
-// ─────────────────────────────────────────────
-class _DetailsColumn extends StatelessWidget {
-  final Property property;
-
-  const _DetailsColumn({required this.property});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: s24,
       children: [
-        Row(
-          children: [
-            GestureDetector(
-              onTap: () => context.goNamed(RouteName.home),
-              child: Text(
-                context.localization.contact_breadcrumb_home,
-                style: const TextStyle(color: kPrimary, fontSize: tx14, fontWeight: FontWeight.w500),
-              ),
-            ),
-            const Icon(Icons.chevron_right, size: s16, color: kMuted),
-            Text(
-              _typeLabel(context, property.type),
-              style: const TextStyle(color: kMuted, fontSize: tx14),
-            ),
-            const Icon(Icons.chevron_right, size: s16, color: kMuted),
-            Expanded(
-              child: Text(
-                property.title,
-                style: const TextStyle(color: kMuted, fontSize: tx14),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ).animate().fadeIn(duration: 400.ms),
-
-        const SizedBox(height: s20),
-
-        Text(
-          property.title,
-          style: const TextStyle(fontSize: tx32, fontWeight: FontWeight.w800, color: kCream, height: 1.2),
-        ).animate().fadeIn(delay: 100.ms, duration: 500.ms).slideY(begin: 0.2),
-
-        const SizedBox(height: s12),
-
-        Row(
-          children: [
-            const Icon(Icons.location_on_outlined, color: kPrimary, size: s18),
-            const SizedBox(width: s6),
-            Text(property.location, style: const TextStyle(color: kMuted, fontSize: tx16)),
-          ],
-        ).animate().fadeIn(delay: 150.ms, duration: 500.ms),
-
-        const SizedBox(height: s24),
-
-        _StatsRow(property: property).animate().fadeIn(delay: 200.ms, duration: 500.ms).slideY(begin: 0.15),
-
-        const SizedBox(height: s32),
-        const Divider(color: kBorderDark),
-        const SizedBox(height: s32),
-
-        Text(
-          context.localization.property_detail_about,
-          style: const TextStyle(fontSize: tx22, fontWeight: FontWeight.w700, color: kCream),
-        ).animate().fadeIn(delay: 250.ms),
-
-        const SizedBox(height: s16),
-
-        Text(
-          context.localization.property_detail_description_body(
-            _typeLabel(context, property.type).toLowerCase(),
-            property.location,
-            property.beds,
-            property.baths,
-            property.sqft,
+        SizedBox(
+          width: 108,
+          height: 240,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: BuildingElevation(building: building, currentFloor: floor),
           ),
-          style: const TextStyle(fontSize: tx16, color: kMuted, height: 1.75),
-        ).animate().fadeIn(delay: 300.ms, duration: 500.ms),
-
-        const SizedBox(height: s32),
-        const Divider(color: kBorderDark),
-        const SizedBox(height: s32),
-
-        Text(
-          context.localization.property_detail_features_amenities,
-          style: const TextStyle(fontSize: tx22, fontWeight: FontWeight.w700, color: kCream),
-        ).animate().fadeIn(delay: 350.ms),
-
-        const SizedBox(height: s20),
-
-        _FeaturesGrid().animate().fadeIn(delay: 400.ms, duration: 500.ms),
-
-        const SizedBox(height: s32),
-        const Divider(color: kBorderDark),
-        const SizedBox(height: s32),
-
-        Text(
-          context.localization.property_detail_location,
-          style: const TextStyle(fontSize: tx22, fontWeight: FontWeight.w700, color: kCream),
-        ).animate().fadeIn(delay: 450.ms),
-
-        const SizedBox(height: s16),
-
-        _MapPlaceholder(location: property.location).animate().fadeIn(delay: 500.ms, duration: 600.ms),
-
-        const SizedBox(height: s40),
-      ],
-    );
-  }
-
-  String _typeLabel(BuildContext context, PropertyType type) => switch (type) {
-    PropertyType.apartment => context.localization.property_type_section_apartment,
-    PropertyType.villa     => context.localization.property_type_section_villa,
-    PropertyType.studio    => context.localization.property_type_section_studio,
-    PropertyType.office    => context.localization.property_type_section_office,
-    PropertyType.townhouse => context.localization.property_type_section_townhouse,
-  };
-}
-
-class _StatsRow extends StatelessWidget {
-  final Property property;
-
-  const _StatsRow({required this.property});
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: s16,
-      runSpacing: s12,
-      children: [
-        _StatChip(
-          icon: Icons.king_bed_outlined,
-          label: '${property.beds} ${context.localization.property_detail_beds}',
         ),
-        _StatChip(
-          icon: Icons.bathtub_outlined,
-          label: '${property.baths} ${context.localization.property_detail_baths}',
-        ),
-        _StatChip(icon: Icons.square_foot, label: '${property.sqft} ${context.localization.property_detail_sqft}'),
-        _StatChip(
-          icon: Icons.category_outlined,
-          label: property.type.name[0].toUpperCase() + property.type.name.substring(1),
-        ),
-        _StatChip(icon: Icons.sell_outlined, label: property.status, highlight: true),
-      ],
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool highlight;
-
-  const _StatChip({required this.icon, required this.label, this.highlight = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: s16, vertical: s10),
-      decoration: BoxDecoration(
-        color: highlight ? kPrimary.withValues(alpha: 0.08) : kSurface,
-        borderRadius: BorderRadius.circular(s8),
-        border: Border.all(color: highlight ? kPrimary.withValues(alpha: 0.3) : kBorderDark),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: s16, color: highlight ? kPrimary : kMuted),
-          const SizedBox(width: s8),
-          Text(
-            label,
-            style: TextStyle(fontSize: tx14, fontWeight: FontWeight.w600, color: highlight ? kPrimary : kCream),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FeaturesGrid extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final features = [
-      {'icon': Icons.ac_unit, 'label': context.localization.property_detail_feature_ac},
-      {'icon': Icons.local_parking, 'label': context.localization.property_detail_feature_parking},
-      {'icon': Icons.pool, 'label': context.localization.property_detail_feature_pool},
-      {'icon': Icons.security, 'label': context.localization.property_detail_feature_security},
-      {'icon': Icons.fitness_center, 'label': context.localization.property_detail_feature_gym},
-      {'icon': Icons.wifi, 'label': context.localization.property_detail_feature_wifi},
-      {'icon': Icons.elevator, 'label': context.localization.property_detail_feature_elevator},
-      {'icon': Icons.balcony, 'label': context.localization.property_detail_feature_balcony},
-      {'icon': Icons.local_laundry_service, 'label': context.localization.property_detail_feature_laundry},
-      {'icon': Icons.pets, 'label': context.localization.property_detail_feature_pets},
-    ];
-    return Wrap(
-      spacing: s12,
-      runSpacing: s12,
-      children: features.asMap().entries.map((e) {
-        return _FeatureChip(
-          icon: e.value['icon'] as IconData,
-          label: e.value['label'] as String,
-          index: e.key,
-        );
-      }).toList(),
-    );
-  }
-}
-
-class _FeatureChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final int index;
-
-  const _FeatureChip({required this.icon, required this.label, required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-          width: 160,
-          padding: const EdgeInsets.symmetric(horizontal: s14, vertical: s10),
-          decoration: BoxDecoration(
-            border: Border.all(color: kBorderDark),
-            borderRadius: BorderRadius.circular(s8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: s16, color: kPrimary),
-              const SizedBox(width: s8),
-              Flexible(
-                child: Text(label, style: const TextStyle(fontSize: tx12, fontWeight: FontWeight.w500, color: kMuted)),
-              ),
-            ],
-          ),
-        )
-        .animate()
-        .fadeIn(delay: Duration(milliseconds: index * 50), duration: 350.ms)
-        .scale(begin: const Offset(0.92, 0.92));
-  }
-}
-
-class _MapPlaceholder extends StatelessWidget {
-  final String location;
-
-  const _MapPlaceholder({required this.location});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 260,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: kSurface,
-        borderRadius: BorderRadius.circular(s16),
-        border: Border.all(color: kBorderDark),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(painter: const _MapGridPainter(), child: const SizedBox.expand()),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(s14),
-                decoration: BoxDecoration(
-                  color: kPrimary,
-                  shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: kPrimary.withValues(alpha: 0.4), blurRadius: 20, spreadRadius: 4)],
-                ),
-                child: const Icon(Icons.location_on, color: kWhite, size: s28),
-              ),
-              const SizedBox(height: s12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: s16, vertical: s8),
-                decoration: BoxDecoration(
-                  color: kSurface,
-                  borderRadius: BorderRadius.circular(s20),
-                  boxShadow: [BoxShadow(color: kBlack.withValues(alpha: 0.3), blurRadius: 10)],
-                ),
-                child: Text(
-                  location,
-                  style: const TextStyle(fontSize: tx14, fontWeight: FontWeight.w600, color: kCream),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MapGridPainter extends CustomPainter {
-  const _MapGridPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = kBorderDark.withValues(alpha: 0.5)
-      ..strokeWidth = 1;
-
-    for (double x = 0; x < size.width; x += 40) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (double y = 0; y < size.height; y += 40) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-
-    final roadPaint = Paint()
-      ..color = kSurface
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(0, size.height * 0.45), Offset(size.width, size.height * 0.45), roadPaint);
-    canvas.drawLine(Offset(size.width * 0.5, 0), Offset(size.width * 0.5, size.height), roadPaint);
-    canvas.drawLine(Offset(0, size.height * 0.75), Offset(size.width * 0.6, size.height * 0.75), roadPaint);
-  }
-
-  @override
-  bool shouldRepaint(_) => false;
-}
-
-// ─────────────────────────────────────────────
-// Contact Agent Card (right sidebar)
-// ─────────────────────────────────────────────
-class _ContactAgentCard extends StatefulWidget {
-  final Property property;
-
-  const _ContactAgentCard({required this.property});
-
-  @override
-  State<_ContactAgentCard> createState() => _ContactAgentCardState();
-}
-
-class _ContactAgentCardState extends State<_ContactAgentCard> {
-  final _nameCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  final _msgCtrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _emailCtrl.dispose();
-    _msgCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(s28),
-      decoration: BoxDecoration(
-        color: kSurface,
-        borderRadius: BorderRadius.circular(s16),
-        border: Border.all(color: kBorderDark),
-        boxShadow: [BoxShadow(color: kBlack.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 8))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _AgentInfoRow(
-            name: context.localization.property_detail_agent_name,
-            title: context.localization.property_detail_agent_title,
-            onlineLabel: context.localization.property_detail_agent_online,
-          ),
-
-          const SizedBox(height: s20),
-          const Divider(color: kBorderDark),
-          const SizedBox(height: s20),
-
-          Text(
-            context.localization.property_detail_send_message,
-            style: const TextStyle(fontSize: tx18, fontWeight: FontWeight.w700, color: kCream),
-          ),
-          const SizedBox(height: s4),
-          Text(
-            context.localization.property_detail_interested_in(widget.property.title),
-            style: const TextStyle(fontSize: tx12, color: kMuted),
-            overflow: TextOverflow.ellipsis,
-          ),
-
-          const SizedBox(height: s20),
-
-          _InputField(
-            controller: _nameCtrl,
-            hint: context.localization.property_detail_hint_name,
-            icon: Icons.person_outline,
-          ),
-          const SizedBox(height: s12),
-          _InputField(
-            controller: _emailCtrl,
-            hint: context.localization.property_detail_hint_email,
-            icon: Icons.email_outlined,
-          ),
-          const SizedBox(height: s12),
-          _InputField(
-            controller: _msgCtrl,
-            hint: context.localization.property_detail_hint_message,
-            icon: Icons.message_outlined,
-            maxLines: 4,
-          ),
-
-          const SizedBox(height: s20),
-
-          SizedBox(
-            width: double.infinity,
-            child: AnimatedSlideButton(
-              title: context.localization.property_detail_send_btn,
-              width: double.infinity,
-              height: s50,
-              icon: Icons.send,
-              buttonColor: kPrimary,
-              borderColor: kPrimary,
-              onHoverColor: kSecondary,
-              onPressed: () {},
-            ),
-          ),
-
-          const SizedBox(height: s12),
-
-          SizedBox(
-            width: double.infinity,
-            height: s48,
-            child: OutlinedButton.icon(
-              onPressed: null,
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: kBorderDark),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-              ),
-              icon: const Icon(Icons.phone_outlined, size: s16, color: kMuted),
-              label: Text(
-                context.localization.property_detail_call_agent,
-                style: const TextStyle(color: kCream, fontWeight: FontWeight.w600, fontSize: tx14),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: s20),
-          const Divider(color: kBorderDark),
-          const SizedBox(height: s16),
-
-          _ListedPriceRow(
-            label: context.localization.property_detail_listed_price,
-            price: widget.property.price,
-          ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 400.ms, duration: 600.ms).slideX(begin: 0.1, end: 0, curve: Curves.easeOutCubic);
-  }
-}
-
-// ─────────────────────────────────────────────
-// Agent card sub-widgets
-// ─────────────────────────────────────────────
-class _AgentInfoRow extends StatelessWidget {
-  final String name;
-  final String title;
-  final String onlineLabel;
-
-  const _AgentInfoRow({required this.name, required this.title, required this.onlineLabel});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 26,
-          backgroundColor: kPrimary.withValues(alpha: 0.12),
-          child: const Icon(Icons.person, color: kPrimary, size: s28),
-        ),
-        const SizedBox(width: s14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: const TextStyle(fontSize: tx16, fontWeight: FontWeight.w700, color: kCream)),
-              Text(title, style: const TextStyle(fontSize: tx12, color: kMuted)),
+              SectionTitle(words.in_building),
+              const SizedBox(height: s8),
+              if (floor != null)
+                Text(
+                  words.above_floors(floor - 1, building.floors - floor),
+                  style: context.bodyText,
+                ),
+              if (building.facilities.isNotEmpty) ...[
+                const SizedBox(height: s8),
+                Text(
+                  building.facilities.map(words.facility).join(', '),
+                  style: context.bodyText.muted,
+                ),
+              ],
+              const SizedBox(height: s20),
+              AppButton(
+                label: words.see_building(context.nameOf(building)),
+                look: ButtonLook.outline,
+                onPressed: () => context.go(RoutePath.building(building.id, floor: floor)),
+              ),
             ],
           ),
         ),
-        _OnlineBadge(label: onlineLabel),
       ],
     );
   }
 }
 
-class _OnlineBadge extends StatelessWidget {
-  final String label;
+class _SimilarHomes extends ConsumerWidget {
+  const _SimilarHomes({required this.slug});
 
-  const _OnlineBadge({required this.label});
+  static const double _cardWidth = 288;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s4),
-      decoration: BoxDecoration(
-        color: Colors.green.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(s20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 6, height: 6, decoration: const BoxDecoration(color: Colors.green, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          Text(label, style: const TextStyle(fontSize: 10, color: Colors.green, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-
-class _ListedPriceRow extends StatelessWidget {
-  final String label;
-  final String price;
-
-  const _ListedPriceRow({required this.label, required this.price});
+  final String slug;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: const TextStyle(fontSize: tx14, color: kMuted)),
-        Text(price, style: const TextStyle(fontSize: tx18, fontWeight: FontWeight.w800, color: kPrimary)),
-      ],
-    );
-  }
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final homes = ref.watch(similarPropertiesProvider(slug)).value ?? const [];
+    if (homes.isEmpty) return const SizedBox.shrink();
 
-class _InputField extends StatelessWidget {
-  final TextEditingController controller;
-  final String hint;
-  final IconData icon;
-  final int maxLines;
-
-  const _InputField({required this.controller, required this.hint, required this.icon, this.maxLines = 1});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: kCanvas,
-        borderRadius: BorderRadius.circular(s8),
-        border: Border.all(color: kBorderDark),
-      ),
-      child: TextField(
-        controller: controller,
-        maxLines: maxLines,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: const TextStyle(color: kMuted, fontSize: tx14),
-          prefixIcon: maxLines == 1 ? Icon(icon, size: s16, color: kMuted) : null,
-          contentPadding: EdgeInsets.symmetric(horizontal: maxLines > 1 ? s16 : 0, vertical: s14),
-          border: InputBorder.none,
-        ),
-        style: const TextStyle(fontSize: tx14, color: kCream),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-// Similar Properties Section
-// ─────────────────────────────────────────────
-class _SimilarSection extends StatelessWidget {
-  final List<Property> similar;
-
-  const _SimilarSection({required this.similar});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: kCanvas,
-      padding: const EdgeInsets.symmetric(vertical: s60),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: kMaxContentWidth),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: s20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.localization.property_detail_similar,
-                  style: const TextStyle(fontSize: tx28, fontWeight: FontWeight.w800, color: kCream),
-                ).animate().fadeIn(duration: 500.ms),
-                const SizedBox(height: s32),
-                ScreenTypeLayout.builder(desktop: (_) => _buildRow(context), mobile: (_) => _buildColumn(context)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRow(BuildContext context) {
-    return Row(
-      children: similar.asMap().entries.map((e) {
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(left: e.key == 0 ? 0 : s16),
-            child: GestureDetector(
-              onTap: () => context.goNamed(RouteName.propertyDetail, pathParameters: {'id': e.value.id}),
-              child: PropertyCard(
-                    imageUrl: e.value.imageUrl,
-                    title: e.value.title,
-                    location: e.value.location,
-                    price: e.value.price,
-                    status: e.value.status,
-                    beds: e.value.beds,
-                    baths: e.value.baths,
-                    sqft: e.value.sqft,
-                  )
-                  .animate()
-                  .fadeIn(delay: Duration(milliseconds: e.key * 150), duration: 600.ms)
-                  .slideY(begin: 0.2),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildColumn(BuildContext context) {
     return Column(
-      children: similar.asMap().entries.map((e) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: s16),
-          child: GestureDetector(
-            onTap: () => context.goNamed(RouteName.propertyDetail, pathParameters: {'id': e.value.id}),
-            child: PropertyCard(
-              imageUrl: e.value.imageUrl,
-              title: e.value.title,
-              location: e.value.location,
-              price: e.value.price,
-              status: e.value.status,
-              beds: e.value.beds,
-              baths: e.value.baths,
-              sqft: e.value.sqft,
-            ).animate().fadeIn(delay: Duration(milliseconds: e.key * 150), duration: 600.ms),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-// Shared helpers
-// ─────────────────────────────────────────────
-class _StatusBadge extends StatelessWidget {
-  final String status;
-
-  const _StatusBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
-      'For Rent' => kBadgeRent,
-      'Sold'     => kBadgeSold,
-      _          => kPrimary,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: s12, vertical: s6),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(s4)),
-      child: Text(
-        status,
-        style: const TextStyle(color: kWhite, fontSize: tx12, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-class _CircleIconBtn extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback? onTap;
-  final Color? iconColor;
-
-  const _CircleIconBtn({required this.icon, required this.onTap, this.iconColor});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: kWhite.withValues(alpha: 0.9),
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: kBlack.withValues(alpha: 0.15), blurRadius: 10)],
-        ),
-        child: Icon(icon, size: s18, color: iconColor ?? kSecondary),
-      ),
-    );
-  }
-}
-
-class _DetailLoadingScreen extends StatelessWidget {
-  const _DetailLoadingScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(),
+        const SizedBox(height: s48),
+        Gutter(child: SectionTitle(context.localization.similar_homes)),
+        const SizedBox(height: s20),
+        SwipeRow(
+          itemWidth: _cardWidth,
           children: [
-            const CircularProgressIndicator(color: kPrimary),
-            const SizedBox(height: s16),
-            Text(
-              context.localization.property_detail_loading,
-              style: const TextStyle(color: kMuted, fontSize: tx14),
-            ),
+            for (final home in homes) PropertyCard(key: ValueKey(home.id), property: home),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _DetailErrorScreen extends StatelessWidget {
-  final String error;
-
-  const _DetailErrorScreen({required this.error});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(body: Center(child: Text(error)));
-  }
-}
-
-class _MobileScrollNavBar extends StatefulWidget {
-  const _MobileScrollNavBar();
-
-  @override
-  State<_MobileScrollNavBar> createState() => _MobileScrollNavBarState();
-}
-
-class _MobileScrollNavBarState extends State<_MobileScrollNavBar> {
-  bool _isScrolled = false;
-  ScrollController? _scrollController;
-
-  void _onScroll() {
-    final scrolled = (_scrollController?.offset ?? 0) > 50;
-    if (scrolled != _isScrolled) setState(() => _isScrolled = scrolled);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _scrollController?.removeListener(_onScroll);
-    _scrollController = PrimaryScrollController.maybeOf(context);
-    _scrollController?.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scrollController?.removeListener(_onScroll);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      color: _isScrolled ? kSecondary.withValues(alpha: 0.97) : kBlack.withValues(alpha: 0.2),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const NavLogo(),
-          IconButton(
-            icon: const Icon(Icons.menu, color: kWhite, size: 26),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ],
-      ),
+        const SizedBox(height: s56),
+      ],
     );
   }
 }

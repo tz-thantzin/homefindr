@@ -62,15 +62,20 @@ const double tx80 = 80.0;
 const double tx96 = 96.0;
 const double tx100 = 100.0;
 
-
 /// ---------------- Layout Constants ----------------
 /// kMaxContentWidth defines the maximum width the content will take on Desktop
 /// screens to ensure it doesn't stretch too far on ultra-wide monitors.
 const double kMaxContentWidth = 1200.0;
 
-/// Navigation heights
-const double kNavHeightDesktop = 100.0;
-const double kNavHeightMobile = 70.0;
+/// ---------------- Radius Constants ----------------
+const double kRadiusPhoto = 6.0;
+const double kRadiusControl = 10.0;
+const double kRadiusSheet = 20.0;
 
-/// Specific component widths
-const double kSearchCardWidth = 850.0;
+/// ---------------- Control Heights ----------------
+/// The least a finger needs.
+const double kTouchTarget = 44.0;
+const double kButtonHeight = 52.0;
+const double kFieldHeight = 56.0;
+
+const double kHeaderHeight = 64.0;

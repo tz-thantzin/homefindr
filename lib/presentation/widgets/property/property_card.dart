@@ -1,303 +1,185 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/constant_colors.dart';
 import '../../../core/constants/constant_sizes.dart';
 import '../../../core/extensions/context_ex.dart';
 import '../../../core/extensions/theme_ex.dart';
+import '../../../core/providers/place_providers.dart';
+import '../../../core/router/app_router.dart';
+import '../../../core/utils/money.dart';
+import '../../../domain/models/city.dart';
+import '../../../domain/models/property.dart';
+import '../../extensions/property_text.dart';
+import '../common/app_glyph.dart';
+import '../common/page_parts.dart';
+import '../common/pressable.dart';
+import 'compare_toggle.dart';
+import 'photo_strip.dart';
+import 'property_badges.dart';
 
-class PropertyCard extends StatefulWidget {
-  final String imageUrl;
-  final String title;
-  final String location;
-  final String price;
-  final String status;
-  final int beds;
-  final int baths;
-  final int sqft;
-  final bool isFeatured;
+enum PropertyCardLayout {
+  /// Photo on top, for a grid.
+  tall,
 
-  const PropertyCard({
-    super.key,
-    required this.imageUrl,
-    required this.title,
-    required this.location,
-    required this.price,
-    required this.status,
-    required this.beds,
-    required this.baths,
-    required this.sqft,
-    this.isFeatured = false,
-  });
-
-  @override
-  State<PropertyCard> createState() => _PropertyCardState();
+  /// Photo on the left, for a list.
+  wide,
 }
 
-class _PropertyCardState extends State<PropertyCard> {
-  bool _isHovered = false;
+class PropertyCard extends ConsumerWidget {
+  const PropertyCard({super.key, required this.property, this.layout = PropertyCardLayout.tall});
+
+  static const double _photoRatio = 4 / 3;
+  static const double _wideMinHeight = 240;
+
+  final Property property;
+  final PropertyCardLayout layout;
 
   @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: AnimatedContainer(
-        duration: 300.ms,
-        curve: Curves.easeOutCubic,
-        transform: _isHovered
-            ? Matrix4.translationValues(0, -8, 0)
-            : Matrix4.identity(),
-        decoration: BoxDecoration(
-          color: kSurface,
-          borderRadius: BorderRadius.circular(s4),
-          border: Border.all(
-            color: _isHovered ? kPrimary.withValues(alpha: 0.5) : kBorderDark,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: _isHovered
-                  ? kPrimary.withValues(alpha: 0.12)
-                  : kBlack.withValues(alpha: 0.3),
-              blurRadius: _isHovered ? 32 : 16,
-              offset: Offset(0, _isHovered ? 16 : 8),
-            ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final city = ref.watch(cityProvider(property.building.cityId)).value;
+    if (city == null) return const Skeleton(height: 420);
+
+    void open() => context.go(RoutePath.property(property.slug));
+    final photo = _CardPhoto(property: property, onTap: open);
+    final facts = _CardFacts(property: property, city: city, onTap: open);
+
+    return switch (layout) {
+      PropertyCardLayout.tall => Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(aspectRatio: _photoRatio, child: photo),
+            Expanded(child: facts),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Image ──
-            Stack(
+      ),
+      PropertyCardLayout.wide => Panel(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _wideMinHeight),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(s4)),
-                  child: CachedNetworkImage(
-                    imageUrl: widget.imageUrl,
-                    height: 240,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(
-                      color: kCanvas,
-                      height: 240,
-                      child: Center(
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: kBorderDark,
-                            borderRadius: BorderRadius.circular(s4),
-                          ),
-                          child: const Icon(Icons.home_outlined, color: kMuted, size: 24),
-                        ),
-                      ),
-                    ),
-                    errorWidget: (_, _, _) => Container(
-                      color: kCanvas,
-                      height: 240,
-                      child: const Center(
-                        child: Icon(Icons.image_not_supported_outlined, size: 40, color: kBorderDark),
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Dark scrim on image for readability
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 80,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          kBlack.withValues(alpha: 0.55),
-                          kTransparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Status badge
-                Positioned(
-                  top: s12,
-                  left: s12,
-                  child: Row(
-                    children: [
-                      _StatusBadge(status: widget.status),
-                      if (widget.isFeatured) ...[
-                        const SizedBox(width: s6),
-                        _FeaturedBadge(),
-                      ],
-                    ],
-                  ),
-                ),
-
-                // Favorite button
-                Positioned(
-                  top: s10,
-                  right: s10,
-                  child: AnimatedContainer(
-                    duration: 200.ms,
-                    padding: const EdgeInsets.all(s8),
-                    decoration: BoxDecoration(
-                      color: kBlack.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(s4),
-                      border: Border.all(color: kWhite.withValues(alpha: 0.1)),
-                    ),
-                    child: const Icon(Icons.favorite_border, size: s16, color: kCream),
-                  ),
-                ),
+                Expanded(flex: 5, child: photo),
+                Expanded(flex: 6, child: facts),
               ],
             ),
-
-            // ── Details ──
-            Padding(
-              padding: const EdgeInsets.all(s20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: tx18,
-                      fontWeight: semiBold,
-                      color: kCream,
-                      height: 1.3,
-                    ),
-                  ),
-
-                  const SizedBox(height: s8),
-
-                  Row(
-                    children: [
-                      Icon(Icons.location_on_outlined, size: s14, color: kPrimary.withValues(alpha: 0.8)),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          widget.location,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.dmSans(color: kMuted, fontSize: tx13),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: s16),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      _StatChip(icon: Icons.king_bed_outlined, value: '${widget.beds}', label: context.localization.property_detail_beds),
-                      const SizedBox(width: s16),
-                      _StatChip(icon: Icons.bathtub_outlined, value: '${widget.baths}', label: context.localization.property_detail_baths),
-                      const SizedBox(width: s16),
-                      _StatChip(icon: Icons.square_foot, value: '${widget.sqft}', label: 'sqft'),
-                    ],
-                  ),
-
-                  const SizedBox(height: s16),
-                  Container(height: 1, color: kDividerDark),
-                  const SizedBox(height: s16),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.price,
-                            style: GoogleFonts.playfairDisplay(
-                              fontSize: tx20,
-                              fontWeight: bold,
-                              color: kPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(s8),
-                        decoration: BoxDecoration(
-                          color: kCanvas,
-                          borderRadius: BorderRadius.circular(s4),
-                          border: Border.all(color: kBorderDark),
-                        ),
-                        child: const Icon(Icons.share_outlined, size: s16, color: kMuted),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final String status;
-  const _StatusBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, text) = switch (status) {
-      'For Sale' => (kPrimary, _localizedStatus(context, status)),
-      'For Rent' => (kBadgeRent, _localizedStatus(context, status)),
-      'Sold'     => (kBadgeSold, _localizedStatus(context, status)),
-      _          => (kBorderDark, status),
     };
+  }
+}
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: s10, vertical: s5),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(s2),
-      ),
-      child: Text(
-        text,
-        style: GoogleFonts.dmSans(
-          color: kCream,
-          fontSize: tx11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
+class _CardPhoto extends StatelessWidget {
+  const _CardPhoto({required this.property, required this.onTap});
+
+  final Property property;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.localization;
+    final gone = property.goneReason(DateTime.now());
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: PhotoStrip(photos: property.photos, onTap: onTap),
         ),
-      ),
+        Positioned(
+          top: s12,
+          left: s12,
+          right: kTouchTarget + s16,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: IgnorePointer(
+              child: gone == null
+                  ? ConfirmedBadge(words.confirmed(property))
+                  : PaperBadge(words.listing_gone_short(gone.name)),
+            ),
+          ),
+        ),
+        Positioned(
+          top: s8,
+          right: s8,
+          child: SaveButton(propertyId: property.id),
+        ),
+      ],
     );
   }
 }
 
-class _FeaturedBadge extends StatelessWidget {
+class _CardFacts extends StatelessWidget {
+  const _CardFacts({required this.property, required this.city, required this.onTap});
+
+  final Property property;
+  final City city;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s5),
-      decoration: BoxDecoration(
-        color: kBlack.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(s2),
-        border: Border.all(color: kPrimary.withValues(alpha: 0.6)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    final words = context.localization;
+    final name = context.nameOf(property.building);
+    final terms = words.termsOf(property, city);
+    final lineId = property.goneReason(DateTime.now()) == null ? property.lineId : null;
+
+    final description = Pressable(
+      onTap: onTap,
+      isLink: true,
+      builder: (context, isHovered) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.star, size: 10, color: kPrimary),
-          const SizedBox(width: 4),
+          PriceText(
+            formatMoney(property.price, city.currency),
+            period: property.isRent ? words.a_month : null,
+          ),
+          Text(words.pricePerSqm(property, city), style: context.smallText.muted),
+          if (terms != null)
+            Padding(
+              padding: const EdgeInsets.only(top: s4),
+              child: Text(terms, style: context.smallText),
+            ),
+          const SizedBox(height: s10),
           Text(
-            context.localization.property_card_featured,
-            style: GoogleFonts.dmSans(color: kPrimary, fontSize: tx11, fontWeight: FontWeight.w700),
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.strongText.copyWith(
+              fontSize: tx18,
+              decoration: isHovered ? TextDecoration.underline : null,
+              decorationColor: kBronze,
+              decorationThickness: 2,
+            ),
+          ),
+          Text(words.placeOf(property.building, city), style: context.bodyText.muted),
+          const SizedBox(height: s12),
+          _FactIcons(property: property),
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(s16, s16, s16, s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: description),
+          const SizedBox(height: s12),
+          const Divider(),
+          const SizedBox(height: s8),
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: CompareToggle(property: property),
+                ),
+              ),
+              if (lineId != null)
+                LineButton(lineId: lineId, label: 'LINE', about: words.line_about(name)),
+            ],
           ),
         ],
       ),
@@ -305,32 +187,27 @@ class _FeaturedBadge extends StatelessWidget {
   }
 }
 
-class _StatChip extends StatelessWidget {
-  final IconData icon;
-  final String value;
-  final String label;
+class _FactIcons extends StatelessWidget {
+  const _FactIcons({required this.property});
 
-  const _StatChip({required this.icon, required this.value, required this.label});
+  final Property property;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: s16,
+      runSpacing: s4,
       children: [
-        Icon(icon, size: s14, color: kMuted),
-        const SizedBox(width: 4),
-        Text(
-          '$value $label',
-          style: GoogleFonts.dmSans(fontSize: tx13, color: kMuted),
-        ),
+        for (final (:glyph, :text) in context.localization.shortFacts(property))
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: s6,
+            children: [
+              GlyphIcon(glyph, height: s18, color: kNavyMuted),
+              Text(text, style: context.bodyText),
+            ],
+          ),
       ],
     );
   }
 }
-
-String _localizedStatus(BuildContext context, String status) => switch (status) {
-  'For Sale' => context.localization.search_tab_for_sale,
-  'For Rent' => context.localization.search_tab_for_rent,
-  'Sold'     => context.localization.search_filter_sold,
-  _          => status,
-};

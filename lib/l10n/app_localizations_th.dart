@@ -9,660 +9,1385 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
-  String get the_best_way_to => 'วิธีที่ดีที่สุดในการ';
-
-  @override
-  String get find_dream_home => 'ค้นหาบ้านในฝันของคุณ';
-
-  @override
-  String get more_than_apartments => 'เรามีอพาร์ตเมนต์ สถานที่ และที่ดินมากกว่า 745,000 แห่ง';
-
-  @override
-  String get nav_home => 'หน้าแรก';
+  String get nav_rent => 'เช่า';
 
   @override
   String get nav_buy => 'ซื้อ';
 
   @override
-  String get nav_rent => 'เช่า';
+  String get nav_projects => 'โครงการใหม่';
 
   @override
-  String get nav_sell => 'ขาย';
+  String get nav_contact => 'ติดต่อเรา';
 
   @override
-  String get nav_contact => 'ติดต่อ';
+  String get nav_saved => 'ห้องที่บันทึกไว้';
 
   @override
-  String get nav_login_register => 'เข้าสู่ระบบ / สมัครสมาชิก';
+  String get site_promise => 'ถ้าเห็นในนี้ แปลว่ายังว่าง';
 
   @override
-  String get nav_contact_us => 'ติดต่อเรา';
+  String get site_rule =>
+      'เอเจนต์ต้องยืนยันทุกห้องอย่างน้อยทุก 14 วัน ถ้าไม่ยืนยัน ประกาศจะหายจากการค้นหาจนกว่าจะยืนยันใหม่';
 
   @override
-  String get nav_language => 'ภาษา';
+  String get site_sample => 'หน้าตัวอย่างการออกแบบ บ้าน อาคาร และราคาทั้งหมดเป็นข้อมูลสมมติ';
 
   @override
-  String get nav_browse_by_type => 'เลือกตามประเภท';
+  String get site_station_source => 'ตำแหน่งสถานี © ผู้ร่วมสร้าง OpenStreetMap';
 
   @override
-  String get nav_view_all => 'ดูทั้งหมด';
+  String get site_explore => 'สำรวจ';
 
   @override
-  String get nav_menu_apartments => 'อพาร์ตเมนต์';
-
-  @override
-  String get nav_menu_apartments_sub => 'การใช้ชีวิตในเมืองที่ดีกว่า';
-
-  @override
-  String get nav_menu_villas => 'วิลล่า';
-
-  @override
-  String get nav_menu_villas_sub => 'หรูหราและกว้างขวาง';
-
-  @override
-  String get nav_menu_studios => 'สตูดิโอ';
-
-  @override
-  String get nav_menu_studios_sub => 'กะทัดรัดและทันสมัย';
-
-  @override
-  String get nav_menu_offices => 'สำนักงาน';
-
-  @override
-  String get nav_menu_offices_sub => 'ทำงานอย่างมีสไตล์';
-
-  @override
-  String get nav_menu_townhouses => 'ทาวน์เฮ้าส์';
-
-  @override
-  String get nav_menu_townhouses_sub => 'ดีที่สุดของทั้งสองโลก';
-
-  @override
-  String get nav_menu_rent_apartments => 'เช่าอพาร์ตเมนต์';
-
-  @override
-  String get nav_menu_rent_apartments_sub => 'ระยะสั้นและระยะยาว';
-
-  @override
-  String get nav_menu_rent_villas => 'เช่าวิลล่า';
-
-  @override
-  String get nav_menu_rent_villas_sub => 'การเช่าระดับพรีเมียม';
-
-  @override
-  String get nav_menu_rent_studios => 'เช่าสตูดิโอ';
-
-  @override
-  String get nav_menu_rent_studios_sub => 'ราคาที่เข้าถึงได้';
-
-  @override
-  String get nav_menu_rent_offices => 'เช่าสำนักงาน';
-
-  @override
-  String get nav_menu_rent_offices_sub => 'พื้นที่ทำงานที่ยืดหยุ่น';
-
-  @override
-  String get nav_menu_rent_townhouses => 'เช่าทาวน์เฮ้าส์';
-
-  @override
-  String get nav_menu_rent_townhouses_sub => 'เหมาะสำหรับครอบครัว';
-
-  @override
-  String get search_tab_all => 'ทั้งหมด';
-
-  @override
-  String get search_tab_for_sale => 'ขาย';
-
-  @override
-  String get search_tab_for_rent => 'เช่า';
-
-  @override
-  String get search_hint_enter_address_neighborhood => 'กรอกที่อยู่ ย่าน เมือง หรือรหัสไปรษณีย์';
-
-  @override
-  String get search_any_type => 'ทุกประเภท';
-
-  @override
-  String get search_hint_refine => 'ค้นหาเพิ่มเติม...';
-
-  @override
-  String get search_hint_properties => 'ค้นหาอสังหาริมทรัพย์...';
-
-  @override
-  String get search_results_all_properties => 'อสังหาริมทรัพย์ทั้งหมด';
-
-  @override
-  String search_results_for_query(String query) {
-    return 'ผลลัพธ์สำหรับ \"$query\"';
+  String site_copyright(String brand) {
+    return '© 2026 $brand สงวนลิขสิทธิ์';
   }
 
   @override
-  String get search_results_found_single => 'พบ 1 รายการ';
+  String get site_language => 'ภาษา';
 
   @override
-  String search_results_found_plural(int count) {
-    return 'พบ $count รายการ';
+  String site_change_city(String city) {
+    return '$city เปลี่ยนเมือง';
   }
 
   @override
-  String get search_no_results => 'ไม่พบอสังหาริมทรัพย์';
+  String get failure_title => 'เปิดหน้านี้ไม่สำเร็จ';
 
   @override
-  String get search_no_results_subtitle => 'ลองปรับตัวกรองการค้นหา';
+  String get failure_advice => 'ปัญหาอยู่ที่ระบบของเรา ลองใหม่อีกครั้งมักจะได้';
 
   @override
-  String get search_no_results_filters => 'ไม่มีรายการที่ตรงกับตัวกรองของคุณ';
+  String get failure_retry => 'ลองใหม่';
 
   @override
-  String get search_filter_title => 'ตัวกรอง';
+  String get not_found_title => 'ไม่พบหน้านี้';
 
   @override
-  String get search_filter_reset_all => 'รีเซ็ตทั้งหมด';
+  String get not_found_advice => 'ลิงก์อาจเก่าหรือพิมพ์ผิด';
 
   @override
-  String get search_filter_reset => 'รีเซ็ต';
+  String get not_found_home => 'ไปที่หน้าแรก';
 
   @override
-  String get search_filter_sort_by => 'เรียงตาม';
+  String get a_month => 'ต่อเดือน';
 
   @override
-  String get search_filter_status => 'สถานะ';
-
-  @override
-  String get search_filter_type => 'ประเภทอสังหาริมทรัพย์';
-
-  @override
-  String get search_filter_min_beds => 'จำนวนห้องนอนขั้นต่ำ';
-
-  @override
-  String get search_filter_beds => 'ห้องนอน';
-
-  @override
-  String get search_filter_all_status => 'ทั้งหมด';
-
-  @override
-  String get search_filter_sold => 'ขายแล้ว';
-
-  @override
-  String get search_filter_any => 'ทั้งหมด';
-
-  @override
-  String get search_filter_sort => 'เรียง';
-
-  @override
-  String get search_filter_all_types => 'ทุกประเภท';
-
-  @override
-  String get search_sort_newest => 'ใหม่ล่าสุด';
-
-  @override
-  String get search_sort_price_low => 'ราคา: ต่ำ–สูง';
-
-  @override
-  String get search_sort_price_high => 'ราคา: สูง–ต่ำ';
-
-  @override
-  String get search_sort_newest_short => 'ใหม่สุด';
-
-  @override
-  String get search_sort_price_low_short => 'ราคา ↑';
-
-  @override
-  String get search_sort_price_high_short => 'ราคา ↓';
-
-  @override
-  String get search_advanced => 'ค้นหาขั้นสูง →';
-
-  @override
-  String search_properties_count(int count) {
-    return '$count รายการ';
+  String listing_lead(int bedrooms, String size, String deal, String where, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bedrooms,
+      locale: localeName,
+      other: '$bedrooms ห้องนอน',
+      zero: 'สตูดิโอ',
+    );
+    String _temp1 = intl.Intl.selectLogic(deal, {'rent': 'ให้เช่า', 'other': 'ขาย'});
+    String _temp2 = intl.Intl.selectLogic(where, {'station': 'ใกล้', 'other': 'ใน'});
+    return '$_temp0 $size ตร.ม. $_temp1 $_temp2$place';
   }
 
   @override
-  String get property_discover_our_latest => 'ค้นพบอสังหาริมทรัพย์ล่าสุดของเรา';
-
-  @override
-  String get property_explore_newest_listing => 'สำรวจรายการใหม่ล่าสุดในย่านที่คุณชื่นชอบ';
-
-  @override
-  String get property_view_all_properties_btn => 'ดูอสังหาริมทรัพย์ทั้งหมด';
-
-  @override
-  String get property_type_section_title => 'สำรวจประเภทอสังหาริมทรัพย์';
-
-  @override
-  String get property_type_section_subtitle => 'ค้นหาบ้านในฝันของคุณโดยเลือกจากหมวดหมู่ต่างๆ';
-
-  @override
-  String get property_type_section_apartment => 'อพาร์ตเมนต์';
-
-  @override
-  String get property_type_section_villa => 'วิลล่า';
-
-  @override
-  String get property_type_section_studio => 'สตูดิโอ';
-
-  @override
-  String get property_type_section_office => 'สำนักงาน';
-
-  @override
-  String get property_type_section_townhouse => 'ทาวน์เฮ้าส์';
-
-  @override
-  String get property_type_section_properties_suffix => 'รายการ';
-
-  @override
-  String get property_card_featured => 'แนะนำ';
-
-  @override
-  String get property_detail_about => 'เกี่ยวกับอสังหาริมทรัพย์นี้';
-
-  @override
-  String get property_detail_features_amenities => 'คุณสมบัติและสิ่งอำนวยความสะดวก';
-
-  @override
-  String get property_detail_location => 'ที่ตั้ง';
-
-  @override
-  String get property_detail_similar => 'อสังหาริมทรัพย์ที่คล้ายกัน';
-
-  @override
-  String get property_detail_loading => 'กำลังโหลด...';
-
-  @override
-  String get property_detail_listed_price => 'ราคาประกาศ';
-
-  @override
-  String get property_detail_send_message => 'ส่งข้อความ';
-
-  @override
-  String property_detail_interested_in(String title) {
-    return 'สนใจ \"$title\"';
+  String price_per_sqm(String price) {
+    return 'ตร.ม. ละ $price';
   }
 
   @override
-  String get property_detail_call_agent => 'โทรหาตัวแทน';
-
-  @override
-  String get property_detail_agent_name => 'Sarah Johnson';
-
-  @override
-  String get property_detail_agent_title => 'ตัวแทนอสังหาริมทรัพย์';
-
-  @override
-  String get property_detail_agent_online => 'ออนไลน์';
-
-  @override
-  String property_detail_description_body(String type, String location, int beds, int baths, int sqft) {
-    return '$type สวยงามแห่งนี้ตั้งอยู่ใจกลาง$location มี $beds ห้องนอน $baths ห้องน้ำ พื้นที่ใช้สอย $sqft ตร.ฟ. ออกแบบอย่างพิถีพิถัน ตกแต่งด้วยวัสดุทันสมัย พื้นที่โล่งโปร่ง และอุปกรณ์พรีเมียมตลอดทั้งหลัง แสงธรรมชาติส่องทั่วทุกห้อง ใกล้โรงเรียนชั้นนำ ศูนย์การค้า ร้านอาหาร และเส้นทางคมนาคมสะดวก โอกาสดีที่ไม่ควรพลาด';
+  String deposit_months(int months) {
+    return 'เงินประกัน $months เดือน';
   }
 
   @override
-  String get property_detail_feature_ac => 'เครื่องปรับอากาศ';
+  String advance_months(int months) {
+    return 'ค่าเช่าล่วงหน้า $months เดือน';
+  }
 
   @override
-  String get property_detail_feature_parking => 'ที่จอดรถส่วนตัว';
+  String get agent_fee => 'ค่านายหน้า';
 
   @override
-  String get property_detail_feature_pool => 'สระว่ายน้ำ';
+  String get no_agent_fee => 'ไม่มี';
 
   @override
-  String get property_detail_feature_security => 'รักษาความปลอดภัย 24 ชั่วโมง';
+  String get move_in_total => 'จ่ายวันเข้าอยู่';
 
   @override
-  String get property_detail_feature_gym => 'ห้องออกกำลังกาย';
+  String get deposit_returns => 'ได้เงินประกันคืนเมื่อย้ายออก หักค่าเสียหายถ้ามี';
 
   @override
-  String get property_detail_feature_wifi => 'WiFi ความเร็วสูง';
+  String get booking_deposit => 'เงินจอง';
 
   @override
-  String get property_detail_feature_elevator => 'ลิฟต์';
+  String down_payment(int percent) {
+    return 'เงินดาวน์ $percent%';
+  }
 
   @override
-  String get property_detail_feature_balcony => 'ระเบียง';
+  String down_payment_usual(int percent) {
+    return 'เงินดาวน์ ถ้าวาง $percent%';
+  }
 
   @override
-  String get property_detail_feature_laundry => 'เครื่องซักผ้าในยูนิต';
+  String get full_price => 'ราคาเต็ม';
 
   @override
-  String get property_detail_feature_pets => 'อนุญาตให้เลี้ยงสัตว์';
+  String get monthly_loan => 'ผ่อนต่อเดือน ประมาณ';
 
   @override
-  String get property_detail_hint_name => 'ชื่อของคุณ';
+  String monthly_loan_how(int years, String rate) {
+    return 'ถ้ากู้ $years ปี ดอกเบี้ย $rate%';
+  }
 
   @override
-  String get property_detail_hint_email => 'อีเมล';
+  String get ask_agent_short => 'สอบถามเอเจนต์';
 
   @override
-  String get property_detail_hint_message => 'ข้อความของคุณ';
+  String terms_rent(int deposit, int advance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      deposit,
+      locale: localeName,
+      other: 'ประกัน $deposit เดือน',
+      zero: 'ไม่มีเงินประกัน',
+    );
+    return '$_temp0 ล่วงหน้า $advance เดือน';
+  }
 
   @override
-  String get property_detail_beds => 'ห้องนอน';
+  String terms_loan(int percent, String monthly) {
+    return 'ดาวน์ $percent% ผ่อนประมาณ $monthly ต่อเดือน';
+  }
 
   @override
-  String get property_detail_baths => 'ห้องน้ำ';
+  String get size => 'พื้นที่';
 
   @override
-  String get property_detail_sqft => 'ตร.ฟ.';
+  String size_value(String size) {
+    return '$size ตร.ม.';
+  }
 
   @override
-  String get property_detail_send_btn => 'ส่งข้อความ';
+  String get bedrooms => 'ห้องนอน';
 
   @override
-  String get buy_screen_status => 'ขาย';
+  String bedrooms_value(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      zero: 'สตูดิโอ',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get buy_hero_title => 'ค้นหาบ้านในฝันของคุณ';
+  String get bathrooms => 'ห้องน้ำ';
 
   @override
-  String get buy_hero_subtitle => 'สำรวจอสังหาริมทรัพย์หลายร้อยรายการในทำเลทอง';
+  String get floor => 'ชั้น';
 
   @override
-  String get rent_screen_status => 'เช่า';
+  String floor_value(int floor, int total) {
+    return '$floor จาก $total';
+  }
 
   @override
-  String get rent_hero_title => 'ที่พักในฝันของคุณ';
+  String get floor_unknown => 'สอบถามเอเจนต์';
 
   @override
-  String get rent_hero_subtitle => 'ค้นพบตัวเลือกการเช่าที่ยืดหยุ่นในย่านที่ดีที่สุด';
+  String get furnishing => 'เฟอร์นิเจอร์';
 
   @override
-  String get listing_stat_properties_label => 'อสังหาริมทรัพย์';
+  String get pets => 'สัตว์เลี้ยง';
 
   @override
-  String get listing_stat_cities_label => 'เมือง';
+  String get pets_yes => 'เลี้ยงได้';
 
   @override
-  String get listing_stat_clients_label => 'ลูกค้าที่พึงพอใจ';
+  String get pets_no => 'ห้ามเลี้ยง';
 
   @override
-  String get listing_stat_properties_value => '300+';
+  String get built => 'สร้างเสร็จ';
 
   @override
-  String get listing_stat_cities_value => '5';
+  String get lease => 'สัญญาขั้นต่ำ';
 
   @override
-  String get listing_stat_clients_value => '10K+';
+  String lease_value(int months) {
+    return '$months เดือน';
+  }
 
   @override
-  String get contact_breadcrumb_home => 'หน้าแรก';
+  String get quota => 'โควตากรรมสิทธิ์';
 
   @override
-  String get contact_breadcrumb_contact => 'ติดต่อเรา';
+  String get facing => 'หน้าต่างหลักหันไปทาง';
 
   @override
-  String get contact_hero_title => 'ติดต่อเรา';
+  String get nearest_stations => 'สถานีใกล้ที่สุด';
 
   @override
-  String get contact_hero_subtitle => 'ทีมผู้เชี่ยวชาญของเราพร้อมช่วยคุณค้นหาอสังหาริมทรัพย์ที่สมบูรณ์แบบ\nติดต่อเราและเราจะตอบกลับภายใน 24 ชั่วโมง';
+  String get nearest_shopping_center => 'ห้างใกล้ที่สุด';
 
   @override
-  String get contact_form_title => 'ส่งข้อความถึงเรา';
+  String metres_value(int metres) {
+    return '$metres ม.';
+  }
 
   @override
-  String get contact_form_subtitle => 'กรอกแบบฟอร์มและเราจะติดต่อกลับโดยเร็ว';
+  String get straight_line => 'วัดเป็นเส้นตรง ระยะเดินจริงไกลกว่านี้';
 
   @override
-  String get contact_form_interested_in => 'ฉันสนใจ:';
+  String get similar_homes => 'ห้องใกล้เคียงกัน';
 
   @override
-  String get contact_inquiry_buy => 'ซื้อ';
+  String get chat_on_line => 'แชทผ่าน LINE';
 
   @override
-  String get contact_inquiry_rent => 'เช่า';
+  String get line_id => 'LINE ID';
 
   @override
-  String get contact_inquiry_sell => 'ขาย';
+  String get send_enquiry => 'สอบถาม';
 
   @override
-  String get contact_inquiry_general => 'สอบถามทั่วไป';
+  String bedrooms_short(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ห้องนอน',
+      zero: 'สตูดิโอ',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get contact_name => 'ชื่อ-นามสกุล';
+  String bathrooms_short(int count) {
+    return '$count ห้องน้ำ';
+  }
 
   @override
-  String get contact_name_hint => 'สมชาย ใจดี';
+  String floor_short(int floor) {
+    return 'ชั้น $floor';
+  }
 
   @override
-  String get contact_email => 'อีเมล';
+  String to_station(int metres, String station) {
+    return 'ห่าง$station $metres ม.';
+  }
 
   @override
-  String get contact_email_hint => 'example@email.com';
+  String all_photos(int count) {
+    return 'ดูรูปทั้งหมด $count รูป';
+  }
 
   @override
-  String get contact_phone => 'เบอร์โทรศัพท์';
+  String get close_photos => 'ปิดรูป';
 
   @override
-  String get contact_phone_hint => '+66 123 456 789';
+  String photo_of(int number, int total) {
+    return '$number จาก $total';
+  }
 
   @override
-  String get contact_subject => 'หัวข้อ';
+  String get verified => 'ตรวจสอบตัวตนแล้ว';
 
   @override
-  String get contact_subject_hint => 'เช่น อพาร์ตเมนต์ 3 ห้องนอน';
+  String speaks(String languages) {
+    return 'พูด$languages';
+  }
 
   @override
-  String get contact_message => 'ข้อความ';
+  String get in_building => 'ตำแหน่งในอาคาร';
 
   @override
-  String get contact_message_hint => 'บอกเราเพิ่มเติมเกี่ยวกับสิ่งที่คุณกำลังมองหา...';
+  String above_floors(int below, int above) {
+    return 'มี $below ชั้นด้านล่าง และ $above ชั้นด้านบน';
+  }
 
   @override
-  String get contact_send => 'ส่งข้อความ';
+  String see_building(String building) {
+    return 'ดูทุกห้องใน$building';
+  }
 
   @override
-  String get contact_success_title => 'ส่งข้อความสำเร็จ!';
+  String get loan_title => 'ถ้ากู้ซื้อ ต้องผ่อนเท่าไร';
 
   @override
-  String get contact_success_subtitle => 'เราจะตอบกลับภายใน 24 ชั่วโมง';
+  String get loan_down => 'เงินดาวน์';
 
   @override
-  String get contact_validation_required => 'กรุณากรอกข้อมูลนี้';
+  String loan_down_value(int percent, String amount) {
+    return '$percent% ($amount)';
+  }
 
   @override
-  String get contact_validation_email_required => 'กรุณากรอกอีเมล';
+  String get loan_years => 'ระยะเวลากู้';
 
   @override
-  String get contact_validation_email_invalid => 'กรุณากรอกอีเมลที่ถูกต้อง';
+  String loan_years_value(int count) {
+    return '$count ปี';
+  }
 
   @override
-  String get contact_info_title => 'ข้อมูลการติดต่อ';
+  String get loan_rate => 'อัตราดอกเบี้ย';
 
   @override
-  String get contact_address => 'กรุงเทพมหานคร ประเทศไทย';
+  String loan_rate_value(String rate) {
+    return '$rate% ต่อปี';
+  }
 
   @override
-  String get contact_phone_number => '+95 123-123-123';
+  String get loan_borrowed => 'ยอดกู้';
 
   @override
-  String get contact_email_address => 'support@homez.com';
+  String get loan_interest => 'ดอกเบี้ยรวม';
 
   @override
-  String get contact_office_hours => 'จันทร์–เสาร์: 9:00 – 18:00 น.';
+  String get loan_estimate =>
+      'เป็นค่าประมาณแบบดอกเบี้ยคงที่ อัตรา ค่าธรรมเนียม และวงเงินจริงขึ้นอยู่กับธนาคาร';
 
   @override
-  String get contact_info_address_label => 'ที่อยู่';
+  String confirmed_days(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ยืนยันเมื่อ $days วันก่อน',
+      one: 'ยืนยันเมื่อวาน',
+      zero: 'ยืนยันวันนี้',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get contact_info_phone_label => 'โทรศัพท์';
+  String get no_photo => 'ยังไม่มีรูป';
 
   @override
-  String get contact_info_email_label => 'อีเมล';
+  String get next_photo => 'รูปถัดไป';
 
   @override
-  String get contact_info_hours_label => 'เวลาทำการ';
+  String get previous_photo => 'รูปก่อนหน้า';
 
   @override
-  String get contact_agent_title => 'คุยกับตัวแทน';
+  String get independent_agent => 'เอเจนต์อิสระ';
 
   @override
-  String get contact_agent_available => 'ว่างตอนนี้';
+  String in_district(String district, String city) {
+    return '$district $city';
+  }
 
   @override
-  String get contact_card_response_title => 'ตอบกลับรวดเร็ว';
+  String get place => 'ที่ไหน';
 
   @override
-  String get contact_card_response_desc => 'เราตอบกลับภายใน 24 ชั่วโมงในวันทำการ';
+  String get no_place => 'ไม่พบ ลองพิมพ์ชื่อเขตหรือสถานี';
 
   @override
-  String get contact_card_licensed_title => 'ตัวแทนที่ได้รับใบอนุญาต';
+  String get deal_rent => 'เช่า';
 
   @override
-  String get contact_card_licensed_desc => 'ตัวแทนทุกคนของเราได้รับการรับรองอย่างสมบูรณ์';
+  String get deal_sale => 'ซื้อ';
 
   @override
-  String get contact_card_fees_title => 'ไม่มีค่าธรรมเนียมซ่อนเร้น';
+  String get any => 'ทั้งหมด';
 
   @override
-  String get contact_card_fees_desc => 'ราคาโปร่งใสเสมอ';
+  String get budget => 'งบประมาณ';
 
   @override
-  String get contact_card_support_title => 'บริการ 24/7';
+  String up_to(String price) {
+    return 'ไม่เกิน $price';
+  }
 
   @override
-  String get contact_card_support_desc => 'บริการช่วยเหลือตลอด 24 ชั่วโมง';
+  String get any_price => 'ทุกราคา';
 
   @override
-  String get contact_faq_title => 'คำถามที่พบบ่อย';
+  String show_results(int count) {
+    return 'ดู $count ห้อง';
+  }
 
   @override
-  String get contact_faq_subtitle => 'คำตอบสั้นๆ สำหรับคำถามทั่วไป';
+  String homes_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ห้อง ยืนยันแล้วว่ายังว่าง',
+      zero: 'ไม่มีห้องที่ตรง',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get contact_faq_q1 => 'ฉันจะนัดชมอสังหาริมทรัพย์ได้อย่างไร?';
+  String anywhere(String city) {
+    return 'ทั่ว$city';
+  }
 
   @override
-  String get contact_faq_a1 => 'คุณสามารถนัดชมได้โดยติดต่อเราผ่านแบบฟอร์มด้านบนหรือโทรมาที่สำนักงาน เราจะจัดเวลาที่เหมาะสมให้คุณ';
+  String bedrooms_option(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '3 ขึ้นไป',
+      two: '2 ห้องนอน',
+      one: '1 ห้องนอน',
+      zero: 'สตูดิโอ',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get contact_faq_q2 => 'ต้องใช้เอกสารอะไรบ้างในการซื้ออสังหาริมทรัพย์?';
+  String get sort_by => 'เรียงตาม';
 
   @override
-  String get contact_faq_a2 => 'โดยทั่วไปคุณจะต้องมีบัตรประจำตัว หลักฐานทางการเงินหรือสัญญาสินเชื่อ และใบเสนอราคาที่ลงนามแล้ว ตัวแทนของเราจะแนะนำตลอดกระบวนการ';
+  String get sort_confirmed => 'ยืนยันล่าสุดก่อน';
 
   @override
-  String get contact_faq_q3 => 'มีค่าธรรมเนียมสำหรับการสอบถามการเช่าหรือไม่?';
+  String get sort_price_low => 'ราคาต่ำสุดก่อน';
 
   @override
-  String get contact_faq_a3 => 'ไม่มี บริการค้นหาการเช่าของเราฟรีสำหรับผู้เช่า โดยค่าธรรมเนียมจะเรียกเก็บจากเจ้าของบ้านเท่านั้น';
+  String get sort_price_high => 'ราคาสูงสุดก่อน';
 
   @override
-  String get contact_faq_q4 => 'กระบวนการซื้อใช้เวลานานแค่ไหน?';
+  String get sort_size => 'พื้นที่มากสุดก่อน';
 
   @override
-  String get contact_faq_a4 => 'ระยะเวลาแตกต่างกันไป แต่โดยทั่วไปตั้งแต่การยอมรับข้อเสนอจนถึงการรับกุญแจใช้เวลาประมาณ 4–8 สัปดาห์';
+  String get empty_title => 'ไม่มีห้องที่ตรงทุกข้อ';
 
   @override
-  String get contact_faq_q5 => 'ฉันสามารถลงรายการอสังหาริมทรัพย์กับ Homez ได้ไหม?';
+  String get empty_advice => 'ตอนนี้แถวนี้ไม่มีห้องที่ตรงทุกตัวกรองและยืนยันแล้ว';
 
   @override
-  String get contact_faq_a5 => 'ได้เลย ติดต่อเราเพื่อหารือเกี่ยวกับตัวเลือกการลงรายการ เราให้บริการถ่ายภาพมืออาชีพ คำแนะนำด้านราคา และเครือข่ายผู้ซื้อ/ผู้เช่าที่กว้างขวาง';
+  String get empty_action => 'ล้างตัวกรองอื่นทั้งหมด';
 
   @override
-  String get subscription_section_title => 'เลือกแผนของคุณ';
+  String empty_under(String price) {
+    return 'แถวนี้ไม่มีห้องราคาไม่เกิน $price';
+  }
 
   @override
-  String get subscription_section_subtitle => 'แผนที่ยืดหยุ่นสำหรับทุกขั้นตอนของธุรกิจคุณ';
+  String empty_lowest(String price) {
+    return 'ราคาต่ำสุดที่ตรงกับเงื่อนไขอื่นของคุณคือ $price';
+  }
 
   @override
-  String get subscription_section_monthly => 'รายเดือน';
+  String raise_budget(String price) {
+    return 'เพิ่มงบเป็น $price';
+  }
 
   @override
-  String get subscription_section_yearly => 'รายปี';
+  String get map_label => 'แผนที่ห้องที่ตรงกับการค้นหา';
 
   @override
-  String get subscription_section_most_popular => 'ยอดนิยม';
+  String pin_label(String building, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count ห้อง');
+    return '$building $_temp0';
+  }
 
   @override
-  String get subscription_section_per_month => '/เดือน';
+  String get next_homes => 'ดูอีก 20 ห้อง';
 
   @override
-  String get subscription_section_get_started => 'เริ่มต้นใช้งาน';
+  String get show_list => 'รายการ';
 
   @override
-  String get subscription_section_basic_title => 'เบสิก';
+  String get show_map => 'แผนที่';
 
   @override
-  String get subscription_section_basic_feature_1 => '5 โปรเจกต์';
+  String search_heading(String deal, String where, int stops, String place, String city) {
+    String _temp0 = intl.Intl.selectLogic(deal, {'rent': 'ห้องให้เช่า', 'other': 'ห้องขาย'});
+    String _temp1 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: 'ไม่เกิน $stops สถานีจาก',
+      zero: 'ใกล้',
+    );
+    String _temp2 = intl.Intl.selectLogic(where, {
+      'station': '$_temp1$place',
+      'line': 'ตามแนว$place',
+      'mall': 'ใกล้$place',
+      'anywhere': 'ใน$city',
+      'other': 'ที่ $place',
+    });
+    return '$_temp0$_temp2';
+  }
 
   @override
-  String get subscription_section_basic_feature_2 => 'การวิเคราะห์พื้นฐาน';
+  String get place_example => 'เขต สถานี ห้าง หรืออาคาร';
 
   @override
-  String get subscription_section_basic_feature_3 => 'การสนับสนุนจากชุมชน';
+  String get place_example_no_trains => 'ย่าน ห้าง หรืออาคาร';
 
   @override
-  String get subscription_section_business_title => 'ธุรกิจ';
+  String get buildings => 'อาคาร';
 
   @override
-  String get subscription_section_business_feature_1 => 'โปรเจกต์ไม่จำกัด';
+  String place_with_stops(String place, int stops) {
+    return '$place ไม่เกิน $stops สถานี';
+  }
 
   @override
-  String get subscription_section_business_feature_2 => 'AI ขั้นสูง';
+  String get budget_rent => 'จ่ายต่อเดือนได้ไม่เกิน';
 
   @override
-  String get subscription_section_business_feature_3 => 'การสนับสนุนแบบพิเศษ';
+  String get budget_sale => 'จ่ายได้ไม่เกิน';
 
   @override
-  String get subscription_section_business_feature_4 => 'แบรนด์ที่กำหนดเอง';
+  String get more_filters => 'ตัวกรองอื่น';
 
   @override
-  String get subscription_section_pro_title => 'โปร';
+  String get filters => 'ตัวกรอง';
 
   @override
-  String get subscription_section_pro_feature_1 => 'White Label';
+  String more_used(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ใช้อยู่ $count',
+      zero: 'ไม่มี',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get subscription_section_pro_feature_2 => 'เข้าถึง API';
+  String get show_nearby => 'ยังไม่มีห้องที่ตรง ดูตัวเลือกใกล้เคียง';
 
   @override
-  String get subscription_section_pro_feature_3 => 'ผู้จัดการเฉพาะ';
+  String get close => 'ปิด';
 
   @override
-  String get subscription_section_pro_feature_4 => 'รับประกัน SLA';
+  String get commute => 'เดินทางได้ไกลแค่ไหน';
 
   @override
-  String get footer_description => 'เราเป็นบริษัทอสังหาริมทรัพย์ชั้นนำที่ช่วยเหลือผู้คนหลายพันคนค้นหาบ้านในฝัน ความเชี่ยวชาญของเราครอบคลุมเมืองสำคัญทั่วโลก';
+  String stops_option(int stops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops สถานี',
+      zero: 'ใกล้สถานี',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get footer_newsletter_title => 'สมัครรับจดหมายข่าว';
+  String get clear_filters => 'ล้างตัวกรองทั้งหมด';
 
   @override
-  String get footer_newsletter_hint => 'อีเมลของคุณ';
+  String remove_filter(String name) {
+    return 'เอาตัวกรองออก: $name';
+  }
 
   @override
-  String get footer_quick_links => 'ลิงก์ด่วน';
+  String get districts => 'เขต';
 
   @override
-  String get footer_support => 'ช่วยเหลือ';
+  String get shopping_centers => 'ห้างสรรพสินค้า';
 
   @override
-  String get footer_contact_us => 'ติดต่อเรา';
+  String whole_line(String line) {
+    return '$line ทั้งสาย';
+  }
 
   @override
-  String get footer_rights_reserved => '© 2026 Homez. สงวนลิขสิทธิ์ทั้งหมด';
+  String get updating => 'กำลังอัปเดต…';
 
   @override
-  String get footer_help_center => 'ศูนย์ช่วยเหลือ';
+  String get extra_name_min_size => 'พื้นที่';
 
   @override
-  String get footer_privacy_policy => 'นโยบายความเป็นส่วนตัว';
+  String get extra_name_min_bathrooms => 'ห้องน้ำ';
 
   @override
-  String get footer_terms_service => 'ข้อกำหนดการใช้งาน';
+  String get extra_name_furnishing => 'เฟอร์นิเจอร์';
 
   @override
-  String get footer_faq => 'คำถามที่พบบ่อย';
+  String get extra_name_min_floor => 'ชั้น';
 
   @override
-  String get footer_monday_friday => 'จันทร์ - เสาร์: 9:00 – 18:00 น.';
+  String get extra_name_pets => 'สัตว์เลี้ยง';
 
   @override
-  String get page_not_found => 'ไม่พบหน้านี้';
+  String get extra_name_max_lease => 'สัญญาขั้นต่ำ';
 
   @override
-  String get the_page_you_are_looking_for_does_not_exist => 'หน้าที่คุณกำลังมองหาไม่มีอยู่หรือถูกย้ายแล้ว';
+  String get extra_name_quota => 'โควตากรรมสิทธิ์';
 
   @override
-  String get go_back_home => 'กลับหน้าแรก';
+  String get extra_name_built_after => 'อายุอาคาร';
+
+  @override
+  String get extra_name_max_metres => 'ระยะถึงสถานี';
+
+  @override
+  String extra_min_size(String value) {
+    return '$value ตร.ม. ขึ้นไป';
+  }
+
+  @override
+  String extra_min_bathrooms(String value) {
+    return '$value ห้องน้ำขึ้นไป';
+  }
+
+  @override
+  String extra_furnishing(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'furnished': 'เฟอร์นิเจอร์ครบ',
+      'partly': 'เฟอร์นิเจอร์บางส่วน',
+      'other': 'ไม่มีเฟอร์นิเจอร์',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String extra_min_floor(String value) {
+    return 'ชั้น $value ขึ้นไป';
+  }
+
+  @override
+  String get extra_pets => 'เลี้ยงสัตว์ได้';
+
+  @override
+  String extra_max_lease(String value) {
+    return 'สัญญาเริ่มที่ $value เดือน';
+  }
+
+  @override
+  String extra_quota(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {'foreign': 'โควตาต่างชาติ', 'other': 'โควตาไทย'});
+    return '$_temp0';
+  }
+
+  @override
+  String extra_built_after(String value) {
+    return 'สร้างตั้งแต่ ค.ศ. $value';
+  }
+
+  @override
+  String extra_max_metres(String value) {
+    return 'ห่างสถานีไม่เกิน $value ม.';
+  }
+
+  @override
+  String get save => 'บันทึก';
+
+  @override
+  String get saved => 'บันทึกแล้ว';
+
+  @override
+  String line_about(String home) {
+    return 'LINE: สอบถามเรื่อง $home';
+  }
+
+  @override
+  String home_headline(String city) {
+    return 'หาห้องใน$cityที่ยังว่างจริง';
+  }
+
+  @override
+  String get home_promise => 'ทุกห้องในนี้เอเจนต์ยืนยันแล้วว่ายังว่าง ภายใน 14 วันที่ผ่านมา';
+
+  @override
+  String get next_home => 'ห้องถัดไป';
+
+  @override
+  String get latest => 'เพิ่งยืนยัน';
+
+  @override
+  String get commute_title => 'คุณเดินทางได้ไกลแค่ไหน';
+
+  @override
+  String get commute_how =>
+      'เลือกสถานีที่คุณต้องไปทุกวัน แล้วดูว่ามีห้องกี่ห้องในระยะที่เดินทางไหว';
+
+  @override
+  String get commute_from => 'สถานีของคุณ';
+
+  @override
+  String get commute_ride => 'เดินทางไกลสุด';
+
+  @override
+  String commute_stops(int stops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops สถานี',
+      zero: 'เดินจากสถานี',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homes_to_rent(int count) {
+    return 'ห้องให้เช่า';
+  }
+
+  @override
+  String homes_to_buy(int count) {
+    return 'ห้องขาย';
+  }
+
+  @override
+  String get commute_show => 'ดูห้องเหล่านี้';
+
+  @override
+  String get busiest_buildings => 'อาคารที่มีห้องว่างมากที่สุด';
+
+  @override
+  String building_place(int floors, String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'ใกล้', 'other': 'ใน'});
+    return 'สูง $floors ชั้น $_temp0$place';
+  }
+
+  @override
+  String homes_count(int count) {
+    return '$count ห้อง';
+  }
+
+  @override
+  String building_from(String price) {
+    return 'เช่าเริ่มต้น $price';
+  }
+
+  @override
+  String see_all_homes(int count) {
+    return 'ดูทั้งหมด $count ห้อง';
+  }
+
+  @override
+  String get popular_stations => 'สถานียอดนิยม';
+
+  @override
+  String get popular_districts => 'ย่านยอดนิยม';
+
+  @override
+  String get browse_districts => 'เลือกตามเขต';
+
+  @override
+  String from_price(String price) {
+    return 'เริ่มต้น $price';
+  }
+
+  @override
+  String get popular_searches => 'การค้นหายอดนิยม';
+
+  @override
+  String get by_station => 'ตามสถานี';
+
+  @override
+  String get by_budget => 'ตามงบประมาณ';
+
+  @override
+  String get by_bedrooms => 'ตามห้องนอน';
+
+  @override
+  String get by_district => 'ตามเขต';
+
+  @override
+  String get facilities => 'สิ่งอำนวยความสะดวก';
+
+  @override
+  String projects_title(String city) {
+    return 'โครงการใหม่ใน$city';
+  }
+
+  @override
+  String get projects_how =>
+      'คอนโดและบ้านใหม่ที่ขายโดยผู้พัฒนาโครงการ ทีมงานของเรายืนยันทุกโครงการอย่างน้อยทุก 30 วัน';
+
+  @override
+  String project_from(String price) {
+    return 'เริ่มต้น $price';
+  }
+
+  @override
+  String get project_ready => 'พร้อมเข้าอยู่';
+
+  @override
+  String project_ready_in(String month) {
+    return 'พร้อมเข้าอยู่ $month';
+  }
+
+  @override
+  String get project_still_built => 'กำลังก่อสร้าง';
+
+  @override
+  String get project_type => 'ประเภท';
+
+  @override
+  String get project_ready_name => 'พร้อมเข้าอยู่';
+
+  @override
+  String projects_empty(String city) {
+    return 'ตอนนี้ยังไม่มีโครงการใหม่ใน$city';
+  }
+
+  @override
+  String see_all_projects(int count) {
+    return 'ดูทั้งหมด $count โครงการ';
+  }
+
+  @override
+  String project_lead(String kind, String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'ใกล้', 'other': 'ใน'});
+    return '$kind$_temp0$place';
+  }
+
+  @override
+  String project_confirmed(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ยืนยันเมื่อ $days วันก่อนว่ายังขายอยู่',
+      one: 'ยืนยันเมื่อวานว่ายังขายอยู่',
+      zero: 'ยืนยันวันนี้ว่ายังขายอยู่',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get project_developer => 'ผู้พัฒนาโครงการ';
+
+  @override
+  String project_bedrooms_same(int fewest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      fewest,
+      locale: localeName,
+      other: '$fewest ห้องนอน',
+      zero: 'สตูดิโอ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String project_bedrooms_range(int fewest, int most) {
+    String _temp0 = intl.Intl.pluralLogic(
+      fewest,
+      locale: localeName,
+      other: '$fewest',
+      zero: 'สตูดิโอ',
+    );
+    return '$_temp0 ถึง $most ห้องนอน';
+  }
+
+  @override
+  String project_size_range(String from, String to) {
+    return '$from ถึง $to ตร.ม.';
+  }
+
+  @override
+  String get project_homes => 'จำนวนยูนิตในโครงการ';
+
+  @override
+  String get project_floors => 'จำนวนชั้น';
+
+  @override
+  String get project_district => 'เขต';
+
+  @override
+  String get project_foreigners => 'ผู้ซื้อต่างชาติ';
+
+  @override
+  String get project_foreigners_yes => 'ซื้อได้';
+
+  @override
+  String get project_about => 'เกี่ยวกับโครงการ';
+
+  @override
+  String get project_plan => 'ชำระเงินอย่างไร';
+
+  @override
+  String get project_plan_how =>
+      'คำนวณจากยูนิตที่ราคาต่ำสุด เงินจองมักรวมอยู่ในราคาแล้ว เงื่อนไขสุดท้ายเป็นไปตามที่ผู้พัฒนาโครงการกำหนด';
+
+  @override
+  String get project_booking => 'เงินจอง';
+
+  @override
+  String project_down(int percent) {
+    return 'เงินดาวน์ $percent%';
+  }
+
+  @override
+  String project_rest(int percent) {
+    return 'วันโอน $percent%';
+  }
+
+  @override
+  String get project_rest_how => 'จ่ายจากเงินเก็บหรือกู้ธนาคาร';
+
+  @override
+  String project_later(int percent) {
+    return 'หลังเข้าอยู่ $percent%';
+  }
+
+  @override
+  String project_later_free(int months, String amount) {
+    return 'ผ่อนกับผู้พัฒนาโครงการ $months เดือน เดือนละประมาณ $amount ไม่มีดอกเบี้ย';
+  }
+
+  @override
+  String project_later_rate(int months, String rate) {
+    return 'ผ่อนกับผู้พัฒนาโครงการ $months เดือน ดอกเบี้ย $rate% ต่อปี';
+  }
+
+  @override
+  String project_later_open(int months) {
+    return 'ผ่อนกับผู้พัฒนาโครงการ $months เดือน สอบถามเรื่องดอกเบี้ยกับเราได้';
+  }
+
+  @override
+  String get project_ask => 'สอบถามเกี่ยวกับโครงการนี้';
+
+  @override
+  String project_others(String city) {
+    return 'โครงการใหม่อื่น ๆ ใน$city';
+  }
+
+  @override
+  String get nav_account => 'บัญชี';
+
+  @override
+  String get nav_compare => 'เปรียบเทียบห้อง';
+
+  @override
+  String get nav_agents => 'สำหรับเอเจนต์';
+
+  @override
+  String site_powered_by(String name) {
+    return 'พัฒนาโดย $name';
+  }
+
+  @override
+  String get site_policies => 'โปรดอ่าน:';
+
+  @override
+  String get site_notice => 'ประกาศ';
+
+  @override
+  String page_changed(String date) {
+    return 'แก้ไขล่าสุด: $date';
+  }
+
+  @override
+  String get page_draft => 'ฉบับแรก ทนายความยังไม่ได้ตรวจหน้านี้';
+
+  @override
+  String get account_title => 'บัญชีของคุณ';
+
+  @override
+  String signed_in_as(String email) {
+    return 'เข้าสู่ระบบด้วย $email';
+  }
+
+  @override
+  String get sign_in_title => 'เข้าสู่ระบบ';
+
+  @override
+  String get sign_in_how => 'บันทึกห้องและการค้นหา เราจะส่งรหัสให้ทางอีเมล ไม่ต้องใช้รหัสผ่าน';
+
+  @override
+  String get account_email => 'อีเมล';
+
+  @override
+  String get send_code => 'ส่งรหัสทางอีเมล';
+
+  @override
+  String get sending_code => 'กำลังส่ง…';
+
+  @override
+  String get account_privacy =>
+      'เราเก็บอีเมล สิ่งที่คุณบันทึก และข้อความที่คุณส่ง คุณดาวน์โหลดหรือลบทั้งหมดได้';
+
+  @override
+  String code_sent(String email) {
+    return 'ส่งรหัสไปที่ $email แล้ว ใช้ได้หนึ่งชั่วโมง';
+  }
+
+  @override
+  String get sign_in_code => 'รหัส 6 หลัก';
+
+  @override
+  String get sign_in => 'เข้าสู่ระบบ';
+
+  @override
+  String get signing_in => 'กำลังเข้าสู่ระบบ…';
+
+  @override
+  String get other_email => 'ใช้อีเมลอื่น';
+
+  @override
+  String get sign_out => 'ออกจากระบบ';
+
+  @override
+  String get saved_homes_empty => 'กดรูปหัวใจที่ห้อง เพื่อเก็บไว้ที่นี่';
+
+  @override
+  String saved_homes_hidden(int count) {
+    return 'มี $count ห้องที่บันทึกไว้แต่ซ่อนอยู่ จนกว่าเอเจนต์จะยืนยันอีกครั้ง';
+  }
+
+  @override
+  String get find_homes => 'ค้นหาห้อง';
+
+  @override
+  String get saved_searches => 'การค้นหาที่บันทึกไว้';
+
+  @override
+  String get saved_searches_empty => 'บันทึกการค้นหาเพื่อกลับมาดู หรือรับข่าวห้องใหม่';
+
+  @override
+  String get email_new_homes => 'ส่งอีเมลเมื่อมีห้องใหม่';
+
+  @override
+  String get remove => 'ลบ';
+
+  @override
+  String remove_named(String name) {
+    return 'ลบ: $name';
+  }
+
+  @override
+  String get sent_enquiries => 'ข้อความที่คุณส่ง';
+
+  @override
+  String get sent_enquiries_empty => 'ข้อความที่คุณส่งถึงเอเจนต์ขณะเข้าสู่ระบบจะแสดงที่นี่';
+
+  @override
+  String get home_hidden => 'ห้องที่ไม่แสดงในขณะนี้';
+
+  @override
+  String get account_data => 'ข้อมูลของคุณ';
+
+  @override
+  String get account_data_how => 'ดาวน์โหลดทุกอย่างที่เราเก็บเกี่ยวกับคุณ หรือลบทั้งหมด';
+
+  @override
+  String get download_data => 'ดาวน์โหลดข้อมูล';
+
+  @override
+  String get delete_account => 'ลบบัญชี';
+
+  @override
+  String narrower_bedrooms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '3 ห้องนอนขึ้นไป',
+      two: '2 ห้องนอน',
+      one: '1 ห้องนอน',
+      zero: 'สตูดิโอ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String with_bedrooms(String heading, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '3 ห้องนอนขึ้นไป',
+      two: '2 ห้องนอน',
+      one: '1 ห้องนอน',
+      zero: 'แบบสตูดิโอ',
+    );
+    return '$heading $_temp0';
+  }
+
+  @override
+  String with_budget(String heading, String price) {
+    return '$heading ไม่เกิน $price';
+  }
+
+  @override
+  String narrower_searches(String place) {
+    return 'ค้นหาเพิ่มเติมสำหรับ$place';
+  }
+
+  @override
+  String widen_stops(int stops) {
+    return 'ขยายเป็นไม่เกิน $stops สถานี';
+  }
+
+  @override
+  String get save_search => 'บันทึกการค้นหานี้';
+
+  @override
+  String get email_me => 'ส่งอีเมลเมื่อมีห้องใหม่ที่ตรง ฉันหยุดรับได้ทุกเมื่อ';
+
+  @override
+  String get search_saved => 'บันทึกการค้นหาแล้ว';
+
+  @override
+  String get see_saved_searches => 'ดูการค้นหาที่บันทึกไว้';
+
+  @override
+  String get searches_full => 'คุณบันทึกไว้ครบ 30 รายการแล้ว ลบออกก่อนหนึ่งรายการ';
+
+  @override
+  String get save_failed => 'บันทึกไม่สำเร็จ ลองใหม่ในอีกสักครู่';
+
+  @override
+  String get compare => 'เปรียบเทียบ';
+
+  @override
+  String get compare_full => 'เปรียบเทียบได้ครั้งละสามห้อง';
+
+  @override
+  String get compare_tray => 'ห้องที่จะเปรียบเทียบ';
+
+  @override
+  String compare_homes(int count) {
+    return 'เปรียบเทียบ $count ห้อง';
+  }
+
+  @override
+  String get compare_clear => 'ล้าง';
+
+  @override
+  String get compare_title => 'เปรียบเทียบห้อง';
+
+  @override
+  String get compare_empty => 'เลือกเปรียบเทียบได้ไม่เกินสามห้อง แล้วดูเทียบกันที่นี่';
+
+  @override
+  String get compare_price => 'ราคา';
+
+  @override
+  String get compare_per_sqm => 'ราคาต่อ ตร.ม.';
+
+  @override
+  String get compare_station => 'สถานีใกล้ที่สุด';
+
+  @override
+  String get compare_best => 'ต่ำสุด';
+
+  @override
+  String compare_remove(String home) {
+    return 'เอา $home ออก';
+  }
+
+  @override
+  String get compare_advance => 'ค่าเช่าล่วงหน้า';
+
+  @override
+  String get compare_deposit => 'เงินประกัน';
+
+  @override
+  String get loan_change => 'ปรับเงื่อนไขการกู้';
+
+  @override
+  String place_away(String place, int metres) {
+    return '$place $metres ม.';
+  }
+
+  @override
+  String get something_wrong => 'หน้านี้มีข้อมูลผิดหรือไม่';
+
+  @override
+  String get commute_whole => 'ดูทุกสาย';
+
+  @override
+  String get commute_closer => 'ซูมเข้า';
+
+  @override
+  String get train_lines => 'สายรถไฟฟ้า';
+
+  @override
+  String building_lead(String where, int metres, String place, int floors, String year) {
+    String _temp0 = intl.Intl.selectLogic(where, {
+      'station': 'ห่าง$place $metres ม.',
+      'other': 'ใน$place',
+    });
+    return '$_temp0 สูง $floors ชั้น สร้างเสร็จ ค.ศ. $year';
+  }
+
+  @override
+  String get rent_range => 'ค่าเช่า';
+
+  @override
+  String get sale_range => 'ราคาขาย';
+
+  @override
+  String price_range(String from, String to) {
+    return '$from ถึง $to';
+  }
+
+  @override
+  String get none_to_rent => 'ตอนนี้ไม่มีห้องให้เช่า';
+
+  @override
+  String get none_for_sale => 'ตอนนี้ไม่มีห้องขาย';
+
+  @override
+  String get lift_title => 'ขึ้นลิฟต์ไปดู';
+
+  @override
+  String get lift_how => 'ลากลิฟต์หรือใช้ปุ่มลูกศร ชั้นที่เปิดไฟคือชั้นที่มีห้องว่าง';
+
+  @override
+  String floor_homes(int floor, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'มีห้องว่าง $count ห้อง',
+      zero: 'ไม่มีห้องว่าง',
+    );
+    return 'ชั้น $floor $_temp0';
+  }
+
+  @override
+  String building_all_homes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ห้องว่างทั้งหมด $count ห้อง',
+      zero: 'ตอนนี้ไม่มีห้องว่าง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String building_empty(String place) {
+    return 'อาคารอื่นแถว$placeอาจมีห้องว่าง';
+  }
+
+  @override
+  String homes_nearby(String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'ใกล้', 'other': 'ใน'});
+    return 'ดูห้อง$_temp0$place';
+  }
+
+  @override
+  String get to_buy => 'ขาย';
+
+  @override
+  String get floor_on_request => 'สอบถามชั้น';
+
+  @override
+  String get lit_floors => 'ชั้นที่มีห้องว่าง';
+
+  @override
+  String go_to_floor(int floor) {
+    return 'ไปชั้น $floor';
+  }
+
+  @override
+  String get projects_clear => 'ล้างตัวกรอง';
+
+  @override
+  String projects_empty_search(String city) {
+    return 'ไม่มีโครงการใน$cityที่ตรงกับตัวกรอง';
+  }
+
+  @override
+  String get projects_elsewhere => 'โครงการใหม่ในเมืองอื่น';
+
+  @override
+  String furnishing_value(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'furnished': 'ครบ',
+      'partly': 'บางส่วน',
+      'other': 'ไม่มี',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String quota_value(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {'foreign': 'ต่างชาติ', 'other': 'ไทย'});
+    return '$_temp0';
+  }
+
+  @override
+  String facing_value(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'n': 'เหนือ',
+      'ne': 'ตะวันออกเฉียงเหนือ',
+      'e': 'ตะวันออก',
+      'se': 'ตะวันออกเฉียงใต้',
+      's': 'ใต้',
+      'sw': 'ตะวันตกเฉียงใต้',
+      'w': 'ตะวันตก',
+      'other': 'ตะวันตกเฉียงเหนือ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String listing_gone(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'rented': 'ห้องนี้มีผู้เช่าแล้ว',
+      'sold': 'ห้องนี้ขายแล้ว',
+      'other': 'เอเจนต์ยังไม่ได้ยืนยันห้องนี้ในช่วง 14 วันที่ผ่านมา',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String listing_gone_short(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'rented': 'เช่าแล้ว',
+      'sold': 'ขายแล้ว',
+      'other': 'ยังไม่ยืนยันล่าสุด',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String facility(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'lift': 'ลิฟต์',
+      'pool': 'สระว่ายน้ำ',
+      'gym': 'ฟิตเนส',
+      'parking': 'ที่จอดรถ',
+      'security': 'รปภ.',
+      'shuttle': 'รถรับส่งฟรี',
+      'other': 'อื่น ๆ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String project_kind(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'condo': 'คอนโด',
+      'house': 'บ้านเดี่ยว',
+      'other': 'ทาวน์โฮม',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sign_in_problem(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'email': 'พิมพ์อีเมล เช่น name@example.com',
+      'robot': 'เราตรวจไม่ได้ว่าคุณเป็นคนจริง รอสักครู่แล้วลองใหม่',
+      'often': 'ลองหลายครั้งเกินไปในชั่วโมงที่ผ่านมา ลองใหม่ภายหลัง',
+      'wrong': 'รหัสไม่ถูกต้องหรือหมดอายุ ดูอีเมลฉบับล่าสุด',
+      'other': 'ไม่สำเร็จ เป็นความผิดพลาดของเรา ลองใหม่ในอีกสักครู่',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String country_name(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {'mm': 'เมียนมา', 'other': 'ไทย'});
+    return '$_temp0';
+  }
+
+  @override
+  String language_name(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'th': 'ไทย',
+      'en': 'อังกฤษ',
+      'my': 'พม่า',
+      'zh': 'จีน',
+      'ja': 'ญี่ปุ่น',
+      'other': 'อื่นๆ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get zoom_in => 'ซูมเข้า';
+
+  @override
+  String get zoom_out => 'ซูมออก';
 }

@@ -1,85 +1,64 @@
 import 'package:flutter/material.dart';
 
-// ─────────────────────────────────────────────
-// Luxury palette — Sotheby's / editorial dark style
-// ─────────────────────────────────────────────
+// The palette of Next Key: navy, bronze and alabaster. No other file holds a hex value.
 
-/// Gold accent — all CTAs, badges, active states, icons
-const kPrimary = Color(0xFFC9A84C);
+/// Text, solid buttons and the footer.
+const Color kNavy = Color(0xFF161C23);
 
-/// Lighter gold for hover / shimmer highlights
-const kGoldLight = Color(0xFFE8C97A);
+/// Panels and rules that sit on navy.
+const Color kNavyRaised = Color(0xFF232B34);
+const Color kNavyRule = Color(0xFF3D4751);
 
-/// Deeper gold for pressed / focus rings
-const kGoldDark = Color(0xFFA8893D);
+/// The one main action of a page, the logo and large marks. Too faint for text on alabaster.
+const Color kBronze = Color(0xFFA98A59);
 
-/// Gold glow layer (10% opacity, for card hover shadow tint)
-const kGoldGlow = Color(0x1AC9A84C);
+/// The same hue, dark enough for text on alabaster.
+const Color kBronzeInk = Color(0xFF775E37);
 
-/// Main app canvas — deepest dark
-const kSecondary = Color(0xFF0F0F0F);
+/// The same hue again, light enough for text on navy.
+const Color kBronzeLight = Color(0xFFD9BF94);
 
-/// Footer background — deeper than kSecondary
-const kFooterBg = Color(0xFF0A0A0A);
+/// The page.
+const Color kAlabaster = Color(0xFFF6F5F0);
 
-/// Navbar scrolled background
-const kNavBg = Color(0xFF0D0D0D);
+/// Cards, fields and anything else that lies on top of the page.
+const Color kPaper = Color(0xFFFFFFFF);
 
-/// Dark section background (alternating with kSecondary)
-const kCanvas = Color(0xFF141414);
+/// One step down from alabaster: missing photos and drawings.
+const Color kLinen = Color(0xFFE9E6DD);
 
-/// Card / dialog surface
-const kSurface = Color(0xFF1C1C1C);
+/// Quiet text.
+const Color kNavyMuted = Color(0xFF565B60);
 
-/// Hovered card surface
-const kSurfaceHover = Color(0xFF242424);
+/// Quiet text on navy.
+const Color kAlabasterMuted = Color(0xFFB4B8BB);
 
-/// Warm cream — primary text on dark backgrounds
-const kCream = Color(0xFFF5F0E8);
+/// The edge of a control.
+const Color kOutline = Color(0xFF85888A);
 
-/// Muted text — secondary / descriptive copy
-const kMuted = Color(0xFF9B9B9B);
+/// Hairlines and the edge of a card.
+const Color kRule = Color(0xFFD9D8D5);
 
-/// Subtle border on dark surfaces
-const kBorderDark = Color(0xFF2A2A2A);
+/// Means "confirmed available" and nothing else.
+const Color kLamp = Color(0xFFFFC247);
 
-/// Dividers
-const kDividerDark = Color(0xFF252525);
+/// The mark of LINE. Never text, and never anything else.
+const Color kLineGreen = Color(0xFF06C755);
 
-/// Status badge — For Rent (deep navy-teal)
-const kBadgeRent = Color(0xFF1E4D6A);
+/// The ground of the street map.
+const Color kMapLand = Color(0xFFECE9E1);
+const Color kMapPark = Color(0xFFDEDFD0);
+const Color kMapWater = Color(0xFFC6CCCB);
 
-/// Status badge — Sold (slate)
-const kBadgeSold = Color(0xFF374151);
+const Color kError = Color(0xFFB3261E);
+const Color kTransparent = Color(0x00000000);
 
-// ─────────────────────────────────────────────
-// Semantic / utility
-// ─────────────────────────────────────────────
-const kBlack = Color(0xFF000000);
-const kWhite = Color(0xFFFFFFFF);
-const kBlue = Color(0xFF2152FF);
-const kRed = Color(0xFFFF0000);
-const kRed100 = Color(0xFFFFEBEE);
-const kTransparent = Colors.transparent;
-const kBlack12 = Colors.black12;
+/// Writes a colour as a map style wants it.
+String hexOf(Color color) =>
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
-// ─────────────────────────────────────────────
-// Grey scale (kept for shimmer gradients & legacy refs)
-// ─────────────────────────────────────────────
-const Color kGrey25 = Color(0xFFFCFCFC);
-const Color kGrey100 = Color(0xFFF2F2F2);
-const Color kGrey200 = Color(0xFFE0E0E0);
-const Color kGrey300 = Color(0xFFCECECE);
-const Color kGrey400 = Color(0xFFBCBCBC);
-const Color kGrey500 = Color(0xFFABABAB);
-const Color kGrey700 = Color(0xFF878787);
-const Color kGrey800 = Color(0xFF6B6B6B);
-const Color kGrey900 = Color(0xFF5E5E5E);
-const Color kGrey1000 = Color(0xFF515151);
-const Color kGrey1200 = Color(0xFF2E2E2E);
-
-// ─────────────────────────────────────────────
-// Dark shimmer gradient stops
-// ─────────────────────────────────────────────
-const Color kDarkShimmer1 = Color(0xFF1A1A1A);
-const Color kDarkShimmer2 = Color(0xFF242424);
+/// Reads `#65B724`, as the API writes colours.
+Color colorFromHex(String hex, {Color fallback = kLinen}) {
+  final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
+  return value == null || hex.length != 7 ? fallback : Color(0xFF000000 | value);
+}

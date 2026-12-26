@@ -73,6 +73,9 @@ dependencies:
   dartz: ^0.10.1
   flutter_staggered_grid_view: ^0.7.0
   flutter_spinkit: ^5.2.2
+  http: ^1.7.0
+  maplibre_gl: ^0.27.1
+  pointer_interceptor: ^0.10.1
 
 
 dev_dependencies:
@@ -80,7 +83,6 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  riverpod_lint: ^3.0.1
   build_runner: ^2.7.1
   freezed: ^3.2.3
   json_serializable: ^6.11.1
@@ -90,4 +92,15 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/icons/
+  fonts:
+    # Headings. Thick and thin strokes, like the letters of the wordmark.
+    - family: Fahkwang
+      fonts:
+        - asset: assets/fonts/Fahkwang-Medium.ttf
+          weight: 500
+    # Everything else, prices included.
+    - family: Anuphan
+      fonts:
+        - asset: assets/fonts/Anuphan-Regular.ttf
+        - asset: assets/fonts/Anuphan-SemiBold.ttf
+          weight: 600

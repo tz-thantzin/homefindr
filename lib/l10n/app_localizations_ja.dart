@@ -9,660 +9,1373 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get the_best_way_to => '最善の方法で';
+  String get nav_rent => '借りる';
 
   @override
-  String get find_dream_home => '理想の住まいを見つけよう';
+  String get nav_buy => '買う';
 
   @override
-  String get more_than_apartments => '745,000件以上のアパート・物件・土地を掲載中。';
-
-  @override
-  String get nav_home => 'ホーム';
-
-  @override
-  String get nav_buy => '購入';
-
-  @override
-  String get nav_rent => '賃貸';
-
-  @override
-  String get nav_sell => '売却';
+  String get nav_projects => '新築プロジェクト';
 
   @override
   String get nav_contact => 'お問い合わせ';
 
   @override
-  String get nav_login_register => 'ログイン / 会員登録';
+  String get nav_saved => '保存した物件';
 
   @override
-  String get nav_contact_us => 'お問い合わせ';
+  String get site_promise => 'ここにある物件は、まだ空いています。';
 
   @override
-  String get nav_language => '言語';
+  String get site_rule => 'エージェントは少なくとも14日ごとに空室を確認します。確認がない物件は、確認されるまで検索に出ません。';
 
   @override
-  String get nav_browse_by_type => '種類から探す';
+  String get site_sample => 'デザインのプレビューです。物件、建物、価格はすべて架空です。';
 
   @override
-  String get nav_view_all => 'すべて見る';
+  String get site_station_source => '駅の位置 © OpenStreetMap contributors';
 
   @override
-  String get nav_menu_apartments => 'アパート';
+  String get site_explore => '探す';
 
   @override
-  String get nav_menu_apartments_sub => '都市生活を再定義';
-
-  @override
-  String get nav_menu_villas => 'ヴィラ';
-
-  @override
-  String get nav_menu_villas_sub => '贅沢と広さ';
-
-  @override
-  String get nav_menu_studios => 'スタジオ';
-
-  @override
-  String get nav_menu_studios_sub => 'コンパクトでスマート';
-
-  @override
-  String get nav_menu_offices => 'オフィス';
-
-  @override
-  String get nav_menu_offices_sub => 'スタイリッシュな職場';
-
-  @override
-  String get nav_menu_townhouses => 'タウンハウス';
-
-  @override
-  String get nav_menu_townhouses_sub => '両方の良さを兼ね備えた';
-
-  @override
-  String get nav_menu_rent_apartments => 'アパート賃貸';
-
-  @override
-  String get nav_menu_rent_apartments_sub => '短期・長期対応';
-
-  @override
-  String get nav_menu_rent_villas => 'ヴィラ賃貸';
-
-  @override
-  String get nav_menu_rent_villas_sub => 'プレミアム賃貸';
-
-  @override
-  String get nav_menu_rent_studios => 'スタジオ賃貸';
-
-  @override
-  String get nav_menu_rent_studios_sub => 'お手頃な選択肢';
-
-  @override
-  String get nav_menu_rent_offices => 'オフィス賃貸';
-
-  @override
-  String get nav_menu_rent_offices_sub => '柔軟なワークスペース';
-
-  @override
-  String get nav_menu_rent_townhouses => 'タウンハウス賃貸';
-
-  @override
-  String get nav_menu_rent_townhouses_sub => 'ファミリー向け';
-
-  @override
-  String get search_tab_all => 'すべて';
-
-  @override
-  String get search_tab_for_sale => '売却物件';
-
-  @override
-  String get search_tab_for_rent => '賃貸物件';
-
-  @override
-  String get search_hint_enter_address_neighborhood => '住所・地区・市区町村・郵便番号を入力';
-
-  @override
-  String get search_any_type => 'すべての種類';
-
-  @override
-  String get search_hint_refine => '絞り込み検索...';
-
-  @override
-  String get search_hint_properties => '物件を検索...';
-
-  @override
-  String get search_results_all_properties => 'すべての物件';
-
-  @override
-  String search_results_for_query(String query) {
-    return '「$query」の検索結果';
+  String site_copyright(String brand) {
+    return '© 2026 $brand. All rights reserved.';
   }
 
   @override
-  String get search_results_found_single => '1件の物件が見つかりました';
+  String get site_language => '言語';
 
   @override
-  String search_results_found_plural(int count) {
-    return '$count件の物件が見つかりました';
+  String site_change_city(String city) {
+    return '$city。都市を変更';
   }
 
   @override
-  String get search_no_results => '物件が見つかりませんでした';
+  String get failure_title => 'ページを読み込めませんでした';
 
   @override
-  String get search_no_results_subtitle => '検索条件を変更してみてください';
+  String get failure_advice => 'こちらの不具合です。もう一度試すと直ることがよくあります。';
 
   @override
-  String get search_no_results_filters => '条件に一致する物件がありません';
+  String get failure_retry => 'もう一度試す';
 
   @override
-  String get search_filter_title => '絞り込み';
+  String get not_found_title => 'このページは見つかりません';
 
   @override
-  String get search_filter_reset_all => 'すべてリセット';
+  String get not_found_advice => 'リンクが古いか、入力に誤りがあるかもしれません。';
 
   @override
-  String get search_filter_reset => 'リセット';
+  String get not_found_home => 'トップページへ';
 
   @override
-  String get search_filter_sort_by => '並び替え';
+  String get a_month => '/月';
 
   @override
-  String get search_filter_status => 'ステータス';
+  String listing_lead(int bedrooms, String size, String deal, String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'の近く', 'other': ''});
+    String _temp1 = intl.Intl.pluralLogic(
+      bedrooms,
+      locale: localeName,
+      other: '寝室$bedrooms',
+      zero: 'ワンルーム',
+    );
+    String _temp2 = intl.Intl.selectLogic(deal, {'rent': '賃貸', 'other': '売買'});
+    return '$place$_temp0、$_temp1、$size㎡、$_temp2';
+  }
 
   @override
-  String get search_filter_type => '物件タイプ';
+  String price_per_sqm(String price) {
+    return '1㎡あたり $price';
+  }
 
   @override
-  String get search_filter_min_beds => '最低寝室数';
+  String deposit_months(int months) {
+    return '保証金($monthsか月分)';
+  }
 
   @override
-  String get search_filter_beds => '寝室';
+  String advance_months(int months) {
+    return '前払い家賃($monthsか月分)';
+  }
 
   @override
-  String get search_filter_all_status => 'すべて';
+  String get agent_fee => '仲介手数料';
 
   @override
-  String get search_filter_sold => '売却済み';
+  String get no_agent_fee => 'なし';
 
   @override
-  String get search_filter_any => '指定なし';
+  String get move_in_total => '入居時の支払い';
 
   @override
-  String get search_filter_sort => '並び替え';
+  String get deposit_returns => '保証金は退去時に、修繕費を差し引いて返金されます。';
 
   @override
-  String get search_filter_all_types => 'すべての種類';
+  String get booking_deposit => '予約金';
 
   @override
-  String get search_sort_newest => '新着順';
+  String down_payment(int percent) {
+    return '頭金($percent%)';
+  }
 
   @override
-  String get search_sort_price_low => '価格：安い順';
+  String down_payment_usual(int percent) {
+    return '頭金($percent%の場合)';
+  }
 
   @override
-  String get search_sort_price_high => '価格：高い順';
+  String get full_price => '価格の全額';
 
   @override
-  String get search_sort_newest_short => '新着';
+  String get monthly_loan => '毎月の返済(目安)';
 
   @override
-  String get search_sort_price_low_short => '価格 ↑';
+  String monthly_loan_how(int years, String rate) {
+    return '期間$years年、金利$rate%のローンの場合。';
+  }
 
   @override
-  String get search_sort_price_high_short => '価格 ↓';
+  String get ask_agent_short => 'エージェントに確認';
 
   @override
-  String get search_advanced => '詳細検索 →';
+  String terms_rent(int deposit, int advance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      deposit,
+      locale: localeName,
+      other: '保証金$depositか月',
+      zero: '保証金なし',
+    );
+    return '$_temp0、前払い$advanceか月';
+  }
 
   @override
-  String search_properties_count(int count) {
+  String terms_loan(int percent, String monthly) {
+    return '頭金$percent%、毎月約$monthly';
+  }
+
+  @override
+  String get size => '広さ';
+
+  @override
+  String size_value(String size) {
+    return '$size㎡';
+  }
+
+  @override
+  String get bedrooms => '寝室';
+
+  @override
+  String bedrooms_value(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      zero: 'ワンルーム',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bathrooms => 'バスルーム';
+
+  @override
+  String get floor => '階';
+
+  @override
+  String floor_value(int floor, int total) {
+    return '$total階建ての$floor階';
+  }
+
+  @override
+  String get floor_unknown => 'エージェントに確認';
+
+  @override
+  String get furnishing => '家具';
+
+  @override
+  String get pets => 'ペット';
+
+  @override
+  String get pets_yes => '可';
+
+  @override
+  String get pets_no => '不可';
+
+  @override
+  String get built => '築年';
+
+  @override
+  String get lease => '最短契約期間';
+
+  @override
+  String lease_value(int months) {
+    return '$monthsか月';
+  }
+
+  @override
+  String get quota => '所有枠';
+
+  @override
+  String get facing => '主な窓の向き';
+
+  @override
+  String get nearest_stations => '最寄り駅';
+
+  @override
+  String get nearest_shopping_center => '最寄りのショッピングセンター';
+
+  @override
+  String metres_value(int metres) {
+    return '$metres m';
+  }
+
+  @override
+  String get straight_line => '直線距離です。実際に歩く距離はこれより長くなります。';
+
+  @override
+  String get similar_homes => '近くの似た物件';
+
+  @override
+  String get chat_on_line => 'LINEで連絡する';
+
+  @override
+  String get line_id => 'LINE ID';
+
+  @override
+  String get send_enquiry => '問い合わせる';
+
+  @override
+  String bedrooms_short(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '寝室$count',
+      zero: 'ワンルーム',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bathrooms_short(int count) {
+    return 'バス$count';
+  }
+
+  @override
+  String floor_short(int floor) {
+    return '$floor階';
+  }
+
+  @override
+  String to_station(int metres, String station) {
+    return '$stationまで$metres m';
+  }
+
+  @override
+  String all_photos(int count) {
+    return '写真を見る($count枚)';
+  }
+
+  @override
+  String get close_photos => '写真を閉じる';
+
+  @override
+  String photo_of(int number, int total) {
+    return '$total枚中$number枚目';
+  }
+
+  @override
+  String get verified => '本人確認済み';
+
+  @override
+  String speaks(String languages) {
+    return '対応言語: $languages';
+  }
+
+  @override
+  String get in_building => '建物での位置';
+
+  @override
+  String above_floors(int below, int above) {
+    return '下に$below階、上に$above階';
+  }
+
+  @override
+  String see_building(String building) {
+    return '$buildingの物件をすべて見る';
+  }
+
+  @override
+  String get loan_title => 'ローンを組む場合';
+
+  @override
+  String get loan_down => '頭金';
+
+  @override
+  String loan_down_value(int percent, String amount) {
+    return '$percent%($amount)';
+  }
+
+  @override
+  String get loan_years => '返済期間';
+
+  @override
+  String loan_years_value(int count) {
+    return '$count年';
+  }
+
+  @override
+  String get loan_rate => '金利';
+
+  @override
+  String loan_rate_value(String rate) {
+    return '年$rate%';
+  }
+
+  @override
+  String get loan_borrowed => '借入額';
+
+  @override
+  String get loan_interest => '利息の合計';
+
+  @override
+  String get loan_estimate => '固定金利での概算です。実際の金利、手数料、限度額は銀行が決めます。';
+
+  @override
+  String confirmed_days(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日前に確認済み',
+      one: '昨日確認済み',
+      zero: '本日確認済み',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get no_photo => '写真はまだありません';
+
+  @override
+  String get next_photo => '次の写真';
+
+  @override
+  String get previous_photo => '前の写真';
+
+  @override
+  String get independent_agent => '個人エージェント';
+
+  @override
+  String in_district(String district, String city) {
+    return '$city $district';
+  }
+
+  @override
+  String get place => '場所';
+
+  @override
+  String get no_place => '見つかりません。地区名か駅名をお試しください。';
+
+  @override
+  String get deal_rent => '借りる';
+
+  @override
+  String get deal_sale => '買う';
+
+  @override
+  String get any => '指定なし';
+
+  @override
+  String get budget => '予算';
+
+  @override
+  String up_to(String price) {
+    return '$priceまで';
+  }
+
+  @override
+  String get any_price => '指定なし';
+
+  @override
+  String show_results(int count) {
+    return '$count件を表示';
+  }
+
+  @override
+  String homes_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件、すべて空室確認済み',
+      zero: '条件に合う物件はありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anywhere(String city) {
+    return '$city全域';
+  }
+
+  @override
+  String bedrooms_option(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '寝室3以上',
+      two: '寝室2',
+      one: '寝室1',
+      zero: 'ワンルーム',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sort_by => '並べ替え';
+
+  @override
+  String get sort_confirmed => '確認が新しい順';
+
+  @override
+  String get sort_price_low => '価格が安い順';
+
+  @override
+  String get sort_price_high => '価格が高い順';
+
+  @override
+  String get sort_size => '広い順';
+
+  @override
+  String get empty_title => 'すべての条件に合う物件はありません';
+
+  @override
+  String get empty_advice => 'いまのところ、条件に合う確認済みの物件はここにありません。';
+
+  @override
+  String get empty_action => 'ほかの条件をすべて外す';
+
+  @override
+  String empty_under(String price) {
+    return '$priceまでの物件はここにありません';
+  }
+
+  @override
+  String empty_lowest(String price) {
+    return 'ほかの条件に合う物件の最低価格は$priceです。';
+  }
+
+  @override
+  String raise_budget(String price) {
+    return '予算を$priceに上げる';
+  }
+
+  @override
+  String get map_label => '条件に合う物件の地図';
+
+  @override
+  String pin_label(String building, int count) {
+    return '$building、$count件';
+  }
+
+  @override
+  String get next_homes => '次の20件';
+
+  @override
+  String get show_list => 'リスト';
+
+  @override
+  String get show_map => '地図';
+
+  @override
+  String search_heading(String deal, String where, int stops, String place, String city) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$placeから$stops駅以内',
+      zero: '$placeの近く',
+    );
+    String _temp1 = intl.Intl.selectLogic(where, {
+      'station': '$_temp0',
+      'line': '$place沿線',
+      'mall': '$placeの近く',
+      'anywhere': '$city',
+      'other': '$place',
+    });
+    String _temp2 = intl.Intl.selectLogic(deal, {'rent': '賃貸物件', 'other': '売り物件'});
+    return '$_temp1の$_temp2';
+  }
+
+  @override
+  String get place_example => '地区、駅、商業施設、建物';
+
+  @override
+  String get place_example_no_trains => '地区、商業施設、建物';
+
+  @override
+  String get buildings => '建物';
+
+  @override
+  String place_with_stops(String place, int stops) {
+    return '$place、$stops駅';
+  }
+
+  @override
+  String get budget_rent => '毎月の家賃の上限';
+
+  @override
+  String get budget_sale => '購入価格の上限';
+
+  @override
+  String get more_filters => 'ほかの条件';
+
+  @override
+  String get filters => '条件';
+
+  @override
+  String more_used(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件使用中',
+      zero: 'なし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get show_nearby => '合う物件はまだありません。近い物件を見る';
+
+  @override
+  String get close => '閉じる';
+
+  @override
+  String get commute => '電車で行ける範囲';
+
+  @override
+  String stops_option(int stops) {
+    String _temp0 = intl.Intl.pluralLogic(stops, locale: localeName, other: '$stops駅', zero: 'この駅');
+    return '$_temp0';
+  }
+
+  @override
+  String get clear_filters => '条件をすべて外す';
+
+  @override
+  String remove_filter(String name) {
+    return '条件を外す: $name';
+  }
+
+  @override
+  String get districts => '地区';
+
+  @override
+  String get shopping_centers => 'ショッピングセンター';
+
+  @override
+  String whole_line(String line) {
+    return '$lineの全線';
+  }
+
+  @override
+  String get updating => '更新中…';
+
+  @override
+  String get extra_name_min_size => '広さ';
+
+  @override
+  String get extra_name_min_bathrooms => 'バスルーム';
+
+  @override
+  String get extra_name_furnishing => '家具';
+
+  @override
+  String get extra_name_min_floor => '階';
+
+  @override
+  String get extra_name_pets => 'ペット';
+
+  @override
+  String get extra_name_max_lease => '最短契約期間';
+
+  @override
+  String get extra_name_quota => '所有枠';
+
+  @override
+  String get extra_name_built_after => '築年';
+
+  @override
+  String get extra_name_max_metres => '駅までの距離';
+
+  @override
+  String extra_min_size(String value) {
+    return '$value㎡以上';
+  }
+
+  @override
+  String extra_min_bathrooms(String value) {
+    return 'バスルーム$value以上';
+  }
+
+  @override
+  String extra_furnishing(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'furnished': '家具付き',
+      'partly': '一部家具付き',
+      'other': '家具なし',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String extra_min_floor(String value) {
+    return '$value階以上';
+  }
+
+  @override
+  String get extra_pets => 'ペット可';
+
+  @override
+  String extra_max_lease(String value) {
+    return '$valueか月から';
+  }
+
+  @override
+  String extra_quota(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {'foreign': '外国人枠', 'other': 'タイ人枠'});
+    return '$_temp0';
+  }
+
+  @override
+  String extra_built_after(String value) {
+    return '$value年以降に完成';
+  }
+
+  @override
+  String extra_max_metres(String value) {
+    return '駅まで$value m以内';
+  }
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get saved => '保存済み';
+
+  @override
+  String line_about(String home) {
+    return 'LINE: $homeについて聞く';
+  }
+
+  @override
+  String home_headline(String city) {
+    return '$cityで、本当に空いている物件を探す';
+  }
+
+  @override
+  String get home_promise => 'ここにある物件はすべて、この14日間にエージェントが空室を確認しています。';
+
+  @override
+  String get next_home => '次の物件';
+
+  @override
+  String get latest => '確認されたばかりの物件';
+
+  @override
+  String get commute_title => '何駅まで乗れますか?';
+
+  @override
+  String get commute_how => '毎日使う駅を選んでください。行ける範囲の物件を数えます。';
+
+  @override
+  String get commute_from => '通う駅';
+
+  @override
+  String get commute_ride => '乗車の長さ';
+
+  @override
+  String commute_stops(int stops) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stops,
+      locale: localeName,
+      other: '$stops駅',
+      zero: '駅から徒歩',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homes_to_rent(int count) {
+    return '件の賃貸物件';
+  }
+
+  @override
+  String homes_to_buy(int count) {
+    return '件の売り物件';
+  }
+
+  @override
+  String get commute_show => '物件を表示';
+
+  @override
+  String get busiest_buildings => '物件が多い建物';
+
+  @override
+  String building_place(int floors, String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'の近く', 'other': ''});
+    return '$floors階建て、$place$_temp0';
+  }
+
+  @override
+  String homes_count(int count) {
     return '$count件';
   }
 
   @override
-  String get property_discover_our_latest => '最新物件をチェック';
-
-  @override
-  String get property_explore_newest_listing => 'お気に入りのエリアの最新物件をご覧ください';
-
-  @override
-  String get property_view_all_properties_btn => 'すべての物件を見る';
-
-  @override
-  String get property_type_section_title => '物件タイプから探す';
-
-  @override
-  String get property_type_section_subtitle => 'さまざまなカテゴリから理想の住まいを見つけましょう';
-
-  @override
-  String get property_type_section_apartment => 'アパート';
-
-  @override
-  String get property_type_section_villa => 'ヴィラ';
-
-  @override
-  String get property_type_section_studio => 'スタジオ';
-
-  @override
-  String get property_type_section_office => 'オフィス';
-
-  @override
-  String get property_type_section_townhouse => 'タウンハウス';
-
-  @override
-  String get property_type_section_properties_suffix => '件';
-
-  @override
-  String get property_card_featured => 'おすすめ';
-
-  @override
-  String get property_detail_about => 'この物件について';
-
-  @override
-  String get property_detail_features_amenities => '特徴・設備';
-
-  @override
-  String get property_detail_location => '所在地';
-
-  @override
-  String get property_detail_similar => '類似物件';
-
-  @override
-  String get property_detail_loading => '読み込み中...';
-
-  @override
-  String get property_detail_listed_price => '掲載価格';
-
-  @override
-  String get property_detail_send_message => 'メッセージを送る';
-
-  @override
-  String property_detail_interested_in(String title) {
-    return '「$title」に興味があります';
+  String building_from(String price) {
+    return '家賃 $priceから';
   }
 
   @override
-  String get property_detail_call_agent => 'エージェントに電話';
-
-  @override
-  String get property_detail_agent_name => 'Sarah Johnson';
-
-  @override
-  String get property_detail_agent_title => '認定不動産エージェント';
-
-  @override
-  String get property_detail_agent_online => 'オンライン';
-
-  @override
-  String property_detail_description_body(String type, String location, int beds, int baths, int sqft) {
-    return 'この素晴らしい$typeは$locationの中心部に位置し、$beds寝室・$bathsバスルーム・$sqft平方フィートの丁寧に設計された居住空間を備えています。モダンな仕上げ、開放的なリビングエリア、プレミアムな設備が随所に施されています。各部屋には自然光が豊かに差し込み、快適さとスタイルを兼ね備えたレイアウトになっています。一流の学校、ショッピング、飲食店、優れた交通アクセスに近く、見逃せない希少な物件です。';
+  String see_all_homes(int count) {
+    return '$count件をすべて見る';
   }
 
   @override
-  String get property_detail_feature_ac => 'エアコン';
+  String get popular_stations => '人気の駅';
 
   @override
-  String get property_detail_feature_parking => '専用駐車場';
+  String get popular_districts => '人気の地区';
 
   @override
-  String get property_detail_feature_pool => 'スイミングプール';
+  String get browse_districts => '地区から探す';
 
   @override
-  String get property_detail_feature_security => '24時間セキュリティ';
+  String from_price(String price) {
+    return '$priceから';
+  }
 
   @override
-  String get property_detail_feature_gym => 'ジム';
+  String get popular_searches => '人気の検索';
 
   @override
-  String get property_detail_feature_wifi => '高速WiFi';
+  String get by_station => '駅から';
 
   @override
-  String get property_detail_feature_elevator => 'エレベーター';
+  String get by_budget => '予算から';
 
   @override
-  String get property_detail_feature_balcony => 'バルコニー';
+  String get by_bedrooms => '寝室数から';
 
   @override
-  String get property_detail_feature_laundry => '室内洗濯機';
+  String get by_district => '地区から';
 
   @override
-  String get property_detail_feature_pets => 'ペット可';
+  String get facilities => '設備';
 
   @override
-  String get property_detail_hint_name => 'お名前';
+  String projects_title(String city) {
+    return '$cityの新築プロジェクト';
+  }
 
   @override
-  String get property_detail_hint_email => 'メールアドレス';
+  String get projects_how => 'デベロッパーが販売する新築のコンドミニアムと住宅です。運営チームが少なくとも30日ごとに、販売中であることを確認します。';
 
   @override
-  String get property_detail_hint_message => 'メッセージ';
+  String project_from(String price) {
+    return '$priceから';
+  }
 
   @override
-  String get property_detail_beds => '寝室';
+  String get project_ready => '入居できます';
 
   @override
-  String get property_detail_baths => 'バスルーム';
+  String project_ready_in(String month) {
+    return '$month完成予定';
+  }
 
   @override
-  String get property_detail_sqft => '平方フィート';
+  String get project_still_built => '建設中';
 
   @override
-  String get property_detail_send_btn => '送信する';
+  String get project_type => '種類';
 
   @override
-  String get buy_screen_status => '売却物件';
+  String get project_ready_name => '入居時期';
 
   @override
-  String get buy_hero_title => '理想の住まいを見つけよう';
+  String projects_empty(String city) {
+    return '現在、$cityに新築プロジェクトはありません';
+  }
 
   @override
-  String get buy_hero_subtitle => '好立地の数百件の売却物件を探してみましょう';
+  String see_all_projects(int count) {
+    return '$count件をすべて見る';
+  }
 
   @override
-  String get rent_screen_status => '賃貸物件';
+  String project_lead(String kind, String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'の近く', 'other': ''});
+    return '$place$_temp0の$kind';
+  }
 
   @override
-  String get rent_hero_title => 'ぴったりの賃貸物件';
+  String project_confirmed(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '販売中であることを$days日前に確認済み',
+      one: '販売中であることを昨日確認済み',
+      zero: '販売中であることを本日確認済み',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get rent_hero_subtitle => '人気エリアの多彩な賃貸物件をご覧ください';
+  String get project_developer => 'デベロッパー';
 
   @override
-  String get listing_stat_properties_label => '件の物件';
+  String project_bedrooms_same(int fewest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      fewest,
+      locale: localeName,
+      other: '寝室$fewest',
+      zero: 'ワンルーム',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get listing_stat_cities_label => '都市';
+  String project_bedrooms_range(int fewest, int most) {
+    String _temp0 = intl.Intl.pluralLogic(
+      fewest,
+      locale: localeName,
+      other: '寝室$fewest',
+      zero: 'ワンルーム',
+    );
+    return '$_temp0〜$most';
+  }
 
   @override
-  String get listing_stat_clients_label => '満足したお客様';
+  String project_size_range(String from, String to) {
+    return '$from〜$to㎡';
+  }
 
   @override
-  String get listing_stat_properties_value => '300+';
+  String get project_homes => '総戸数';
 
   @override
-  String get listing_stat_cities_value => '5';
+  String get project_floors => '階数';
 
   @override
-  String get listing_stat_clients_value => '10K+';
+  String get project_district => '地区';
 
   @override
-  String get contact_breadcrumb_home => 'ホーム';
+  String get project_foreigners => '外国籍の方';
 
   @override
-  String get contact_breadcrumb_contact => 'お問い合わせ';
+  String get project_foreigners_yes => '購入できます';
 
   @override
-  String get contact_hero_title => 'お問い合わせ';
+  String get project_about => 'プロジェクトについて';
 
   @override
-  String get contact_hero_subtitle => '専門家チームが理想の物件探しをサポートします。\nお気軽にご連絡ください。24時間以内にご返答いたします。';
+  String get project_plan => '支払いの流れ';
 
   @override
-  String get contact_form_title => 'メッセージを送る';
+  String get project_plan_how => '最も安い住戸の場合です。予約金は通常、価格に含まれます。最終的な条件はデベロッパーが決めます。';
 
   @override
-  String get contact_form_subtitle => 'フォームに記入していただければ、すぐにご連絡いたします';
+  String get project_booking => '予約金';
 
   @override
-  String get contact_form_interested_in => 'ご興味のある内容：';
+  String project_down(int percent) {
+    return '頭金($percent%)';
+  }
 
   @override
-  String get contact_inquiry_buy => '購入';
+  String project_rest(int percent) {
+    return '入居時($percent%)';
+  }
 
   @override
-  String get contact_inquiry_rent => '賃貸';
+  String get project_rest_how => '自己資金または銀行のローンで支払います。';
 
   @override
-  String get contact_inquiry_sell => '売却';
+  String project_later(int percent) {
+    return '入居後($percent%)';
+  }
 
   @override
-  String get contact_inquiry_general => '一般的なお問い合わせ';
+  String project_later_free(int months, String amount) {
+    return 'デベロッパーに$monthsか月で分割払い。無利息で、月に約$amountです。';
+  }
 
   @override
-  String get contact_name => 'お名前';
+  String project_later_rate(int months, String rate) {
+    return 'デベロッパーに$monthsか月で分割払い。利息は年$rate%です。';
+  }
 
   @override
-  String get contact_name_hint => '山田 太郎';
+  String project_later_open(int months) {
+    return 'デベロッパーに$monthsか月で分割払い。利息はお問い合わせください。';
+  }
 
   @override
-  String get contact_email => 'メールアドレス';
+  String get project_ask => 'このプロジェクトについて聞く';
 
   @override
-  String get contact_email_hint => 'example@email.com';
+  String project_others(String city) {
+    return '$cityのほかの新築プロジェクト';
+  }
 
   @override
-  String get contact_phone => '電話番号';
+  String get nav_account => 'アカウント';
 
   @override
-  String get contact_phone_hint => '+81 90 1234 5678';
+  String get nav_compare => '物件を比べる';
 
   @override
-  String get contact_subject => '件名';
+  String get nav_agents => 'エージェントの方へ';
 
   @override
-  String get contact_subject_hint => '例：3LDKのアパート';
+  String site_powered_by(String name) {
+    return '開発 $name';
+  }
 
   @override
-  String get contact_message => 'メッセージ';
+  String get site_policies => 'ご確認ください:';
 
   @override
-  String get contact_message_hint => 'お探しの物件についてお聞かせください...';
+  String get site_notice => 'お知らせ';
 
   @override
-  String get contact_send => '送信する';
+  String page_changed(String date) {
+    return '最終更新: $date';
+  }
 
   @override
-  String get contact_success_title => '送信完了！';
+  String get page_draft => '初版です。このページは、まだ弁護士の確認を受けていません。';
 
   @override
-  String get contact_success_subtitle => '24時間以内にご返答いたします';
+  String get account_title => 'アカウント';
 
   @override
-  String get contact_validation_required => 'このフィールドは必須です';
+  String signed_in_as(String email) {
+    return '$email でログイン中';
+  }
 
   @override
-  String get contact_validation_email_required => 'メールアドレスを入力してください';
+  String get sign_in_title => 'ログイン';
 
   @override
-  String get contact_validation_email_invalid => '有効なメールアドレスを入力してください';
+  String get sign_in_how => '物件や検索条件を保存できます。メールでコードを送るので、パスワードは要りません。';
 
   @override
-  String get contact_info_title => '連絡先情報';
+  String get account_email => 'メールアドレス';
 
   @override
-  String get contact_address => 'タイ・バンコク';
+  String get send_code => 'コードを送る';
 
   @override
-  String get contact_phone_number => '+95 123-123-123';
+  String get sending_code => '送信中…';
 
   @override
-  String get contact_email_address => 'support@homez.com';
+  String get account_privacy => 'メールアドレス、保存した内容、送ったメッセージをお預かりします。すべてダウンロードまたは削除できます。';
 
   @override
-  String get contact_office_hours => '月〜土：9:00 〜 18:00';
+  String code_sent(String email) {
+    return '$email にコードを送りました。1時間有効です。';
+  }
 
   @override
-  String get contact_info_address_label => '住所';
+  String get sign_in_code => '6桁のコード';
 
   @override
-  String get contact_info_phone_label => '電話';
+  String get sign_in => 'ログイン';
 
   @override
-  String get contact_info_email_label => 'メール';
+  String get signing_in => 'ログイン中…';
 
   @override
-  String get contact_info_hours_label => '営業時間';
+  String get other_email => '別のメールアドレスを使う';
 
   @override
-  String get contact_agent_title => 'エージェントに相談';
+  String get sign_out => 'ログアウト';
 
   @override
-  String get contact_agent_available => '現在対応可能';
+  String get saved_homes_empty => '物件のハートを押すと、ここに保存されます。';
 
   @override
-  String get contact_card_response_title => '迅速な対応';
+  String saved_homes_hidden(int count) {
+    return '保存した物件のうち$count件は、エージェントが再確認するまで表示されません。';
+  }
 
   @override
-  String get contact_card_response_desc => '営業日24時間以内に返答します';
+  String get find_homes => '物件を探す';
 
   @override
-  String get contact_card_licensed_title => '認定エージェント';
+  String get saved_searches => '保存した検索';
 
   @override
-  String get contact_card_licensed_desc => 'すべてのエージェントが完全認定済み';
+  String get saved_searches_empty => '検索を保存すると、あとで開いたり、新着のお知らせを受け取ったりできます。';
 
   @override
-  String get contact_card_fees_title => '隠れた費用なし';
+  String get email_new_homes => '新着をメールで受け取る';
 
   @override
-  String get contact_card_fees_desc => '常に透明な料金設定';
+  String get remove => '削除';
 
   @override
-  String get contact_card_support_title => '24時間サポート';
+  String remove_named(String name) {
+    return '削除: $name';
+  }
 
   @override
-  String get contact_card_support_desc => 'いつでもご利用いただけます';
+  String get sent_enquiries => '送ったメッセージ';
 
   @override
-  String get contact_faq_title => 'よくある質問';
+  String get sent_enquiries_empty => 'ログイン中にエージェントへ送ったメッセージがここに表示されます。';
 
   @override
-  String get contact_faq_subtitle => 'よくある質問への簡潔な回答';
+  String get home_hidden => '現在表示されていない物件';
 
   @override
-  String get contact_faq_q1 => '物件内覧の予約はどうすればよいですか？';
+  String get account_data => 'あなたのデータ';
 
   @override
-  String get contact_faq_a1 => '上記のフォームまたはオフィスへのお電話にてご予約いただけます。ご都合に合わせて日程を調整いたします。';
+  String get account_data_how => 'お預かりしている情報をすべてダウンロード、または削除できます。';
 
   @override
-  String get contact_faq_q2 => '物件購入に必要な書類は何ですか？';
+  String get download_data => 'データをダウンロード';
 
   @override
-  String get contact_faq_a2 => '通常、本人確認書類、資金証明または住宅ローン契約書、および署名済みのオファーレターが必要です。担当エージェントが全プロセスをご案内します。';
+  String get delete_account => 'アカウントを削除';
 
   @override
-  String get contact_faq_q3 => '賃貸に関するお問い合わせに費用はかかりますか？';
+  String narrower_bedrooms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '寝室3以上',
+      two: '寝室2',
+      one: '寝室1',
+      zero: 'ワンルーム',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get contact_faq_a3 => 'いいえ。賃貸物件の検索サービスは入居者の方には完全無料です。費用はオーナー様のみにご請求いたします。';
+  String with_bedrooms(String heading, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '寝室3以上',
+      two: '寝室2',
+      one: '寝室1',
+      zero: 'ワンルーム',
+    );
+    return '$heading（$_temp0）';
+  }
 
   @override
-  String get contact_faq_q4 => '購入手続きにはどれくらいの時間がかかりますか？';
+  String with_budget(String heading, String price) {
+    return '$heading（$priceまで）';
+  }
 
   @override
-  String get contact_faq_a4 => '状況によって異なりますが、オファー承諾から鍵の引き渡しまで通常4〜8週間かかります。';
+  String narrower_searches(String place) {
+    return '$placeのほかの条件で探す';
+  }
 
   @override
-  String get contact_faq_q5 => 'Homezに物件を掲載できますか？';
+  String widen_stops(int stops) {
+    return '$stops駅以内まで広げる';
+  }
 
   @override
-  String get contact_faq_a5 => 'もちろんです。掲載オプションについてご相談ください。プロの写真撮影、価格アドバイス、幅広いバイヤー・入居者ネットワークをご提供しています。';
+  String get save_search => 'この検索を保存';
 
   @override
-  String get subscription_section_title => 'プランを選ぶ';
+  String get email_me => '条件に合う新着物件をメールで知らせる。いつでも停止できます。';
 
   @override
-  String get subscription_section_subtitle => 'ビジネスの各段階に対応した柔軟なプラン';
+  String get search_saved => '検索を保存しました';
 
   @override
-  String get subscription_section_monthly => '月払い';
+  String get see_saved_searches => '保存した検索を見る';
 
   @override
-  String get subscription_section_yearly => '年払い';
+  String get searches_full => '保存した検索が30件あります。先に1件削除してください。';
 
   @override
-  String get subscription_section_most_popular => '人気No.1';
+  String get save_failed => '検索を保存できませんでした。1分ほどしてからお試しください。';
 
   @override
-  String get subscription_section_per_month => '/月';
+  String get compare => '比べる';
 
   @override
-  String get subscription_section_get_started => '始める';
+  String get compare_full => '一度に比べられるのは3件までです';
 
   @override
-  String get subscription_section_basic_title => 'ベーシック';
+  String get compare_tray => '比べる物件';
 
   @override
-  String get subscription_section_basic_feature_1 => '5プロジェクト';
+  String compare_homes(int count) {
+    return '$count件を比べる';
+  }
 
   @override
-  String get subscription_section_basic_feature_2 => '基本分析';
+  String get compare_clear => 'クリア';
 
   @override
-  String get subscription_section_basic_feature_3 => 'コミュニティサポート';
+  String get compare_title => '物件を比べる';
 
   @override
-  String get subscription_section_business_title => 'ビジネス';
+  String get compare_empty => '「比べる」に3件までチェックを入れると、ここに並びます。';
 
   @override
-  String get subscription_section_business_feature_1 => '無制限プロジェクト';
+  String get compare_price => '価格';
 
   @override
-  String get subscription_section_business_feature_2 => '高度なAI';
+  String get compare_per_sqm => '1㎡あたりの価格';
 
   @override
-  String get subscription_section_business_feature_3 => '優先サポート';
+  String get compare_station => '最寄り駅';
 
   @override
-  String get subscription_section_business_feature_4 => 'カスタムブランディング';
+  String get compare_best => '最安';
 
   @override
-  String get subscription_section_pro_title => 'プロ';
+  String compare_remove(String home) {
+    return '$homeを外す';
+  }
 
   @override
-  String get subscription_section_pro_feature_1 => 'ホワイトラベル';
+  String get compare_advance => '前払い家賃';
 
   @override
-  String get subscription_section_pro_feature_2 => 'APIアクセス';
+  String get compare_deposit => '保証金';
 
   @override
-  String get subscription_section_pro_feature_3 => '専任マネージャー';
+  String get loan_change => 'ローンの条件を変える';
 
   @override
-  String get subscription_section_pro_feature_4 => 'SLA保証';
+  String place_away(String place, int metres) {
+    return '$place、$metres m';
+  }
 
   @override
-  String get footer_description => '私たちは数千人の方々が理想の住まいを見つけるお手伝いをしてきた大手不動産エージェンシーです。世界の主要都市を網羅しています。';
+  String get something_wrong => 'このページに誤りがありますか?';
 
   @override
-  String get footer_newsletter_title => 'ニュースレターを購読する';
+  String get commute_whole => 'すべての路線を表示';
 
   @override
-  String get footer_newsletter_hint => 'メールアドレス';
+  String get commute_closer => '拡大する';
 
   @override
-  String get footer_quick_links => 'クイックリンク';
+  String get train_lines => '路線';
 
   @override
-  String get footer_support => 'サポート';
+  String building_lead(String where, int metres, String place, int floors, String year) {
+    String _temp0 = intl.Intl.selectLogic(where, {
+      'station': '$placeから$metres m',
+      'other': '$place',
+    });
+    return '$_temp0、$floors階建て、$year年完成';
+  }
 
   @override
-  String get footer_contact_us => 'お問い合わせ';
+  String get rent_range => '家賃';
 
   @override
-  String get footer_rights_reserved => '© 2026 Homez. 無断複製・転載を禁じます。';
+  String get sale_range => '販売価格';
 
   @override
-  String get footer_help_center => 'ヘルプセンター';
+  String price_range(String from, String to) {
+    return '$from〜$to';
+  }
 
   @override
-  String get footer_privacy_policy => 'プライバシーポリシー';
+  String get none_to_rent => '現在、賃貸はありません';
 
   @override
-  String get footer_terms_service => '利用規約';
+  String get none_for_sale => '現在、売り物件はありません';
 
   @override
-  String get footer_faq => 'よくある質問';
+  String get lift_title => 'エレベーターで見る';
 
   @override
-  String get footer_monday_friday => '月〜土：9:00 〜 18:00';
+  String get lift_how => 'エレベーターをドラッグするか、矢印キーで動かします。明かりのある階に空室があります。';
 
   @override
-  String get page_not_found => 'ページが見つかりません';
+  String floor_homes(int floor, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '空室$count件',
+      zero: '空室なし',
+    );
+    return '$floor階、$_temp0';
+  }
 
   @override
-  String get the_page_you_are_looking_for_does_not_exist => 'お探しのページは存在しないか、移動した可能性があります。';
+  String building_all_homes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '空室全$count件',
+      zero: '現在、空室はありません',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get go_back_home => 'ホームに戻る';
+  String building_empty(String place) {
+    return '$place周辺のほかの建物にあるかもしれません。';
+  }
+
+  @override
+  String homes_nearby(String where, String place) {
+    String _temp0 = intl.Intl.selectLogic(where, {'station': 'の近く', 'other': ''});
+    return '$place$_temp0の物件を見る';
+  }
+
+  @override
+  String get to_buy => '売り物件';
+
+  @override
+  String get floor_on_request => '階はお問い合わせください';
+
+  @override
+  String get lit_floors => '空室のある階';
+
+  @override
+  String go_to_floor(int floor) {
+    return '$floor階へ';
+  }
+
+  @override
+  String get projects_clear => '絞り込みを解除';
+
+  @override
+  String projects_empty_search(String city) {
+    return '$cityに、条件に合うプロジェクトはありません';
+  }
+
+  @override
+  String get projects_elsewhere => 'ほかの都市の新築プロジェクト';
+
+  @override
+  String furnishing_value(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'furnished': '家具付き',
+      'partly': '一部家具付き',
+      'other': '家具なし',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String quota_value(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {'foreign': '外国人枠', 'other': 'タイ人枠'});
+    return '$_temp0';
+  }
+
+  @override
+  String facing_value(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'n': '北',
+      'ne': '北東',
+      'e': '東',
+      'se': '南東',
+      's': '南',
+      'sw': '南西',
+      'w': '西',
+      'other': '北西',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String listing_gone(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'rented': 'この物件は成約済みです。',
+      'sold': 'この物件は売却済みです。',
+      'other': 'この14日間、エージェントによる空室確認がありません。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String listing_gone_short(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'rented': '成約済み',
+      'sold': '売却済み',
+      'other': '最近の確認なし',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String facility(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'lift': 'エレベーター',
+      'pool': 'プール',
+      'gym': 'ジム',
+      'parking': '駐車場',
+      'security': '警備員',
+      'shuttle': '無料シャトルバス',
+      'other': 'その他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String project_kind(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'condo': 'コンドミニアム',
+      'house': '一戸建て',
+      'other': 'タウンハウス',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sign_in_problem(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'email': 'name@example.com のようにメールアドレスを入力してください。',
+      'robot': '人による操作か確認できませんでした。少し待ってからもう一度お試しください。',
+      'often': 'この1時間の試行回数が多すぎます。しばらくしてからお試しください。',
+      'wrong': 'コードが違うか、期限が切れています。最新のメールを確認してください。',
+      'other': '処理できませんでした。こちらの不具合です。1分ほどしてからお試しください。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String country_name(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {'mm': 'ミャンマー', 'other': 'タイ'});
+    return '$_temp0';
+  }
+
+  @override
+  String language_name(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'th': 'タイ語',
+      'en': '英語',
+      'my': 'ビルマ語',
+      'zh': '中国語',
+      'ja': '日本語',
+      'other': 'その他',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get zoom_in => '拡大';
+
+  @override
+  String get zoom_out => '縮小';
 }
