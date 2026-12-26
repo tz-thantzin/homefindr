@@ -1,58 +1,69 @@
+# Platform folders have their own rules: android/.gitignore, ios/.gitignore.
+
+# Secrets. This repository is public, so none of these may be committed.
+.env
+.env.*
+!.env.example
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+
+# macOS and editors
+.DS_Store
+*.swp
+.history/
+.atom/
+.idea/
+*.iml
+*.ipr
+*.iws
+# .vscode/ is not ignored: it holds the shared launch configuration.
+
+# Flutter and Dart
+# pubspec.lock, .metadata, .fvmrc and generated *.g.dart / *.freezed.dart files
+# are committed on purpose.
+.dart_tool/
+.fvm/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+migrate_working_dir/
+
+# Build output
+build/
+.build/
+.buildlog/
+.swiftpm/
+/android/app/debug
+/android/app/profile
+/android/app/release
+app.*.symbols
+app.*.map.json
+
+# Test output
+coverage/
+**/test/**/failures/
+
+# Firebase and Node
+.firebase/
+node_modules/
+
+# Claude Code: personal settings and temporary worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
 # Miscellaneous
 *.class
 *.log
 *.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
 .svn/
-.swiftpm/
-migrate_working_dir/
-
-# IntelliJ related
-*.iml
-*.ipr
-*.iws
-.idea/
-
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.pub-cache/
-.pub/
-/build/
-
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Android Studio will place build artifacts here
-/android/app/debug
-/android/app/profile
-/android/app/release
-
-# npm & Node.js
-node_modules/
-package-lock.json
-npm-debug.log
-.env
-
-# Firebase local cache
-.firebase/
-
-# Build outputs
-build/
-functions/node_modules/
