@@ -2,28 +2,28 @@ import '../../../core/constants/constant_colors.dart';
 import '../../../core/network/api_client.dart';
 import '../../../domain/models/place.dart';
 
-/// Streets in the colours of the brand, with the train lines of the city on top.
+/// Recolors the base map to match the brand and draws the city's train lines on top.
 ///
-/// Without [streets] the lines lie on plain land.
+/// Falls back to a blank background if [streets] is null.
 Json streetStyle(Json? streets, List<TrackSegment> tracks) {
-  final base = streets ?? _plainLand;
+  final base = streets ?? _fallbackStyle;
   return {
     ...base,
     'sources': {
       ...base['sources'] as Json,
-      _trains: {
+      _trainSource: {
         'type': 'geojson',
-        // Simplifying a line would drop the stations on its straight stretches.
+        // Simplification would drop stations along straight sections.
         'tolerance': 0,
-        'data': _linesOf(tracks),
+        'data': _trainLineFeatures(tracks),
       },
     },
     'layers': [
-      for (final layer in (base['layers'] as List).cast<Json>()) _repaint(layer),
+      for (final layer in (base['layers'] as List).cast<Json>()) _recolor(layer),
       {
         'id': 'train-lines',
         'type': 'line',
-        'source': _trains,
+        'source': _trainSource,
         'layout': {'line-cap': 'round'},
         'paint': {
           'line-color': ['get', 'colour'],
@@ -33,7 +33,7 @@ Json streetStyle(Json? streets, List<TrackSegment> tracks) {
       {
         'id': kTopLayer,
         'type': 'circle',
-        'source': _trains,
+        'source': _trainSource,
         'paint': {
           'circle-radius': 5,
           'circle-color': hexOf(kAlabaster),
@@ -45,12 +45,12 @@ Json streetStyle(Json? streets, List<TrackSegment> tracks) {
   };
 }
 
-/// The last layer of the style. Once it is there, more can go on top.
+/// Top layer of the style. When this exists, the style is ready for more layers.
 const String kTopLayer = 'train-stops';
 
-const String _trains = 'trains';
+const String _trainSource = 'trains';
 
-const Json _plainLand = {
+const Json _fallbackStyle = {
   'version': 8,
   'sources': <String, dynamic>{},
   'layers': [
@@ -58,15 +58,15 @@ const Json _plainLand = {
   ],
 };
 
-final RegExp _green = RegExp('park|wood|grass');
+final RegExp _parkPattern = RegExp('park|wood|grass');
 
-Json _repaint(Json layer) {
+Json _recolor(Json layer) {
   final id = layer['id'] as String;
   final paint = switch (layer['type']) {
     'background' => {'background-color': hexOf(kMapLand)},
     'symbol' => {'text-color': hexOf(kNavyMuted)},
     'fill' when id.contains('water') => {'fill-color': hexOf(kMapWater)},
-    'fill' when _green.hasMatch(id) => {'fill-color': hexOf(kMapPark)},
+    'fill' when _parkPattern.hasMatch(id) => {'fill-color': hexOf(kMapPark)},
     'fill' => {'fill-color': hexOf(kMapLand)},
     _ => null,
   };
@@ -77,23 +77,23 @@ Json _repaint(Json layer) {
   };
 }
 
-/// Each line in the colour of its own signs, so that people know it at a glance.
-Json _linesOf(List<TrackSegment> tracks) {
-  final byColour = <String, List<List<List<double>>>>{};
+/// One feature per line color.
+Json _trainLineFeatures(List<TrackSegment> tracks) {
+  final segmentsByColor = <String, List<List<List<double>>>>{};
   for (final (:from, :to, :line) in tracks) {
-    // A walk between two stations is not a ride.
+    // Walking transfers aren't drawn.
     if (line == null) continue;
-    byColour.putIfAbsent(line.colour, () => []).add([
+    segmentsByColor.putIfAbsent(line.colour, () => []).add([
       for (final station in [from, to]) [station.position.lon, station.position.lat],
     ]);
   }
   return {
     'type': 'FeatureCollection',
     'features': [
-      for (final MapEntry(key: colour, value: segments) in byColour.entries)
+      for (final MapEntry(key: color, value: segments) in segmentsByColor.entries)
         {
           'type': 'Feature',
-          'properties': {'colour': colour},
+          'properties': {'colour': color},
           'geometry': {'type': 'MultiLineString', 'coordinates': segments},
         },
     ],

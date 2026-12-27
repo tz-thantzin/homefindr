@@ -8,21 +8,20 @@ import '../../../core/extensions/theme_ex.dart';
 import '../../../core/utils/photo_url.dart';
 import '../../../domain/models/property.dart';
 
-/// A photo that fills its frame. Its own colour shows until it arrives, and words take its
-/// place where there is none.
+/// Listing photo that fills its frame. Shows the photo's placeholder color while loading.
 class PropertyPhotoView extends StatelessWidget {
   const PropertyPhotoView(this.photo, {super.key, this.fit = BoxFit.cover, this.alt = ''});
 
   final PropertyPhoto? photo;
   final BoxFit fit;
 
-  /// Empty where the words beside the photo already say it.
+  /// Leave empty if the surrounding text already describes the photo.
   final String alt;
 
   @override
   Widget build(BuildContext context) {
     final photo = this.photo;
-    if (photo == null) return const _NoPhoto();
+    if (photo == null) return const _PhotoPlaceholder();
     final ground = fit == BoxFit.cover ? colorFromHex(photo.placeholderColour) : kTransparent;
     return ColoredBox(
       color: ground,
@@ -31,7 +30,7 @@ class PropertyPhotoView extends StatelessWidget {
   }
 }
 
-/// The same where only the path of the photo is known.
+/// Like [PropertyPhotoView], for when only the path is known.
 class PathPhotoView extends StatelessWidget {
   const PathPhotoView(this.path, {super.key, this.fit = BoxFit.cover, this.alt = ''});
 
@@ -42,31 +41,46 @@ class PathPhotoView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = this.path;
-    if (path == null) return const _NoPhoto();
+    if (path == null) return const _PhotoPlaceholder();
     return Semantics(
       image: true,
       label: alt.isEmpty ? null : alt,
       excludeSemantics: true,
-      child: SizedBox.expand(child: _image(photoUrl(path))),
+      child: SizedBox.expand(
+        child: _PhotoImage(url: photoUrl(path), fit: fit),
+      ),
     );
   }
+}
 
-  Widget _image(String url) {
+class _PhotoImage extends StatelessWidget {
+  const _PhotoImage({required this.url, required this.fit});
+
+  final String url;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
     if (kIsWeb) {
       return Image.network(
         url,
         fit: fit,
-        // The photos carry no CORS header, so the canvas may not read them. An <img> element may.
+        // The photo host sends no CORS headers, so the image can't be drawn to canvas. Use an
+        // `<img>` element.
         webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-        errorBuilder: (_, _, _) => const _NoPhoto(),
+        errorBuilder: (_, _, _) => const _PhotoPlaceholder(),
       );
     }
-    return CachedNetworkImage(imageUrl: url, fit: fit, errorWidget: (_, _, _) => const _NoPhoto());
+    return CachedNetworkImage(
+      imageUrl: url,
+      fit: fit,
+      errorWidget: (_, _, _) => const _PhotoPlaceholder(),
+    );
   }
 }
 
-class _NoPhoto extends StatelessWidget {
-  const _NoPhoto();
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder();
 
   @override
   Widget build(BuildContext context) {

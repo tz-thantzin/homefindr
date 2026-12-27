@@ -4,9 +4,9 @@ import '../models/site_settings.dart';
 abstract interface class SiteRepository {
   Future<SiteSettings> settings();
 
-  /// The titles alone, in the order the team chose.
+  /// Titles only, in display order.
   Future<List<SitePage>> pages();
 
-  /// Null when there is no such page, or when it is switched off.
+  /// Null if the page doesn't exist or is hidden.
   Future<SitePage?> page(String id);
 }

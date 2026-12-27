@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-/// The same hue with at least this much light, as `oklch(from … max(l, least) c h)` does in CSS.
+/// Raises a color to at least [least] lightness and keeps its hue. Same as CSS `oklch(from … max(l,
+/// least) c h)`.
 ///
-/// The signs of some train lines are too dark for navy.
+/// Some train line colors are too dark to read on navy.
 Color withLeastLightness(Color color, double least) {
   final (:lightness, :a, :b) = _toOklab(color);
   return lightness >= least ? color : _fromOklab(least, a, b, color.a);
@@ -21,7 +22,7 @@ double _toGamma(double channel) {
 
 double _cubeRoot(double value) => math.pow(value, 1 / 3).toDouble();
 
-// The matrices are those of the Oklab colour space, https://bottosson.github.io/posts/oklab/.
+// Oklab matrices from https://bottosson.github.io/posts/oklab/.
 
 ({double lightness, double a, double b}) _toOklab(Color color) {
   final (red, green, blue) = (_toLinear(color.r), _toLinear(color.g), _toLinear(color.b));

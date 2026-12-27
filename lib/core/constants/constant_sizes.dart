@@ -1,4 +1,5 @@
-/// ---------------- Size Constants (Spacing, Radius, Icons) ----------------
+// Spacing
+
 const double s1 = 1.0;
 const double s2 = 2.0;
 const double s4 = 4.0;
@@ -36,7 +37,8 @@ const double s120 = 120.0;
 const double s150 = 150.0;
 const double s200 = 200.0;
 
-/// ---------------- Font Size Constants (tx prefix) ----------------
+// Font sizes
+
 const double tx10 = 10.0;
 const double tx11 = 11.0;
 const double tx12 = 12.0;
@@ -62,18 +64,20 @@ const double tx80 = 80.0;
 const double tx96 = 96.0;
 const double tx100 = 100.0;
 
-/// ---------------- Layout Constants ----------------
-/// kMaxContentWidth defines the maximum width the content will take on Desktop
-/// screens to ensure it doesn't stretch too far on ultra-wide monitors.
+// Layout
+
+/// Max content width on desktop, so pages don't stretch on ultra-wide monitors.
 const double kMaxContentWidth = 1200.0;
 
-/// ---------------- Radius Constants ----------------
+// Radius
+
 const double kRadiusPhoto = 6.0;
 const double kRadiusControl = 10.0;
 const double kRadiusSheet = 20.0;
 
-/// ---------------- Control Heights ----------------
-/// The least a finger needs.
+// Controls
+
+/// Minimum comfortable tap target.
 const double kTouchTarget = 44.0;
 const double kButtonHeight = 52.0;
 const double kFieldHeight = 56.0;

@@ -23,7 +23,6 @@ import '../../widgets/home/popular_searches_section.dart';
 import '../../widgets/home/projects_section.dart';
 import '../../widgets/layout/site_scaffold.dart';
 
-/// The front page of a city.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key, required this.cityId});
 
@@ -32,7 +31,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(siteSettingsProvider).value ?? const SiteSettings();
-    // Asked for together with the city instead of after it, so that the page fills sooner.
+    // Kick this off alongside the city request instead of waiting for it.
     ref.watch(frontPropertiesProvider((cityId: cityId, deal: Deal.rent)).select((_) => null));
 
     return SiteScaffold(
@@ -44,7 +43,7 @@ class HomeScreen extends ConsumerWidget {
             onRetry: () => ref.invalidate(citiesProvider),
             placeholder: const SizedBox(height: 640),
             builder: (city) {
-              // The team can switch each of these off. The names are those of the API.
+              // The team can switch these off individually. The keys come from the API.
               final sections = [
                 if (settings.shows('latest')) LatestSection(cityId: city.id),
                 if (settings.shows('projects')) ProjectsSection(city: city),
@@ -55,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
               ];
               return Column(
                 children: [
-                  _Opening(city: city),
+                  _HeroSection(city: city),
                   for (final section in sections)
                     Padding(
                       padding: EdgeInsets.only(top: context.isDesktop ? s70 : s56),
@@ -72,9 +71,9 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// A photo of a real home, with the search on its lower edge.
-class _Opening extends ConsumerWidget {
-  const _Opening({required this.city});
+/// Hero photo with the search card overlapping its bottom edge.
+class _HeroSection extends ConsumerWidget {
+  const _HeroSection({required this.city});
 
   final City city;
 

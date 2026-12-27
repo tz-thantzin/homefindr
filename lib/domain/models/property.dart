@@ -15,11 +15,11 @@ enum PropertyStatus {
   rented,
   sold,
 
-  /// Anything else a visitor should not count on.
+  /// Fallback for any status we don't know.
   hidden,
 }
 
-/// Why a home can no longer be had. The names are those of the translations.
+/// Why a home is no longer available. Case names match the translation keys.
 enum GoneReason { rented, sold, unconfirmed }
 
 @freezed
@@ -31,7 +31,7 @@ abstract class PropertyPhoto with _$PropertyPhoto {
     required String altEn,
     required String altTh,
 
-    /// Fills the frame until the photo arrives, such as `#736a63`.
+    /// Shown while the photo loads, e.g. `#736a63`.
     required String placeholderColour,
   }) = _PropertyPhoto;
 
@@ -67,13 +67,13 @@ abstract class Property with _$Property {
   const factory Property({
     required String id,
 
-    /// Names the home in its address.
+    /// URL identifier.
     required String slug,
     required Deal deal,
     @JsonKey(unknownEnumValue: PropertyStatus.hidden) required PropertyStatus status,
     required DateTime confirmedAt,
 
-    /// Monthly rent, or the full price of a home for sale.
+    /// Monthly rent, or the full sale price.
     required int price,
     required int bedrooms,
     required int bathrooms,
@@ -86,26 +86,26 @@ abstract class Property with _$Property {
     String? facing,
     String? quota,
 
-    /// Rent paid before moving in, the first month included.
+    /// Months of rent paid up front, including the first.
     int? advanceMonths,
     int? depositMonths,
     int? agentFee,
     int? minimumLeaseMonths,
 
-    /// Takes a home for sale off the market.
+    /// Reserves a home for sale.
     int? bookingDeposit,
     int? downPaymentPercent,
 
-    /// Null unless the agent chose to show it.
+    /// Null unless the agent opted to show it.
     @JsonKey(readValue: _readLineId) String? lineId,
 
-    /// Only the page of one home asks for it.
+    /// Only loaded on the details page.
     Agent? agent,
   }) = _Property;
 
   factory Property.fromJson(Map<String, dynamic> json) => _$PropertyFromJson(json);
 
-  /// Agents confirm each home this often, or it leaves search.
+  /// Agents have to reconfirm within this window, or the home drops out of search.
   static const Duration confirmationWindow = Duration(days: 14);
 
   bool get isRent => deal == Deal.rent;
@@ -115,7 +115,7 @@ abstract class Property with _$Property {
     return days < 0 ? 0 : days;
   }
 
-  /// Null while the home is available.
+  /// Null while the home is still available.
   GoneReason? goneReason(DateTime now) {
     return switch (status) {
       PropertyStatus.rented => GoneReason.rented,
@@ -125,7 +125,7 @@ abstract class Property with _$Property {
     };
   }
 
-  /// Agent fees are normally paid by the owner, so most homes have none.
+  /// The agent fee is usually paid by the owner, so it's often missing.
   int get moveInCost {
     return price * ((advanceMonths ?? 0) + (depositMonths ?? 0)) + (agentFee ?? 0);
   }

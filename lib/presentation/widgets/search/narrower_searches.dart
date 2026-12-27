@@ -15,7 +15,7 @@ import '../common/page_parts.dart';
 import '../common/pressable.dart';
 import '../common/section_title.dart';
 
-/// The same place by bedrooms and by budget.
+/// Links that narrow the current place by bedrooms or budget.
 class NarrowerSearches extends ConsumerWidget {
   const NarrowerSearches({super.key, required this.filters});
 
@@ -23,7 +23,7 @@ class NarrowerSearches extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final city = ref.watch(cityProvider(filters.cityId)).value;
     final map = ref.watch(cityMapProvider(filters.cityId)).value;
     if (city == null || map == null) return const SizedBox.shrink();
@@ -38,7 +38,7 @@ class NarrowerSearches extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionTitle(
-                words.narrower_searches(
+                l10n.narrower_searches(
                   place == null ? context.cityName(city) : context.nameOf(place.name),
                 ),
               ),
@@ -51,8 +51,8 @@ class NarrowerSearches extends ConsumerWidget {
                     if (search != filters)
                       TextLink(
                         switch (search.bedrooms) {
-                          final count? => words.narrower_bedrooms(count),
-                          null => words.up_to(formatMoney(search.maxPrice!, city.currency)),
+                          final count? => l10n.narrower_bedrooms(count),
+                          null => l10n.up_to(formatMoney(search.maxPrice!, city.currency)),
                         },
                         style: context.bodyText.muted,
                         hoverColor: kNavy,

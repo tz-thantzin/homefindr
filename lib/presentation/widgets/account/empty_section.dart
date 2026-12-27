@@ -7,7 +7,6 @@ import '../../../core/extensions/theme_ex.dart';
 import '../../../core/router/app_router.dart';
 import '../common/app_button.dart';
 
-/// Says how to fill a part of the account, with a way to start.
 class EmptySection extends StatelessWidget {
   const EmptySection(this.advice, {super.key});
 

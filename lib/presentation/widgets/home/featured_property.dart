@@ -19,7 +19,7 @@ import '../common/pressable.dart';
 import '../common/property_photo_view.dart';
 import '../property/property_badges.dart';
 
-/// One real home at a time. Each press of the key opens the next, on top of the last.
+/// Hero that reveals one featured home at a time through a growing keyhole.
 class FeaturedProperty extends StatefulWidget {
   const FeaturedProperty({
     super.key,
@@ -31,7 +31,7 @@ class FeaturedProperty extends StatefulWidget {
   final List<Property> properties;
   final City city;
 
-  /// What the search card covers at the bottom.
+  /// Height covered by the search card at the bottom.
   final double bottomInset;
 
   @override
@@ -39,47 +39,41 @@ class FeaturedProperty extends StatefulWidget {
 }
 
 class _FeaturedPropertyState extends State<FeaturedProperty> with SingleTickerProviderStateMixin {
-  late final AnimationController _opening = AnimationController(
+  late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: kMotionOpen,
     value: 1,
   );
-  final GlobalKey _keyButton = GlobalKey();
+  final GlobalKey _buttonKey = GlobalKey();
 
-  int _turns = 0;
+  int _turnCount = 0;
   Offset _keyhole = Offset.zero;
 
   @override
   void dispose() {
-    _opening.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  Property _at(int turn) => widget.properties[turn % widget.properties.length];
+  Property _propertyAt(int turn) => widget.properties[turn % widget.properties.length];
 
-  void _openNext() {
+  void _showNext() {
     final frame = context.findRenderObject()! as RenderBox;
-    final button = _keyButton.currentContext!.findRenderObject()! as RenderBox;
+    final button = _buttonKey.currentContext!.findRenderObject()! as RenderBox;
     setState(() {
       _keyhole = button.localToGlobal(button.size.center(Offset.zero), ancestor: frame);
-      _turns++;
+      _turnCount++;
     });
     if (context.prefersReducedMotion) {
-      _opening.value = 1;
+      _controller.value = 1;
     } else {
-      _opening.forward(from: 0);
+      _controller.forward(from: 0);
     }
   }
 
-  Widget _photoOf(Property property) => PropertyPhotoView(
-    property.photos.firstOrNull,
-    key: ValueKey(property.id),
-    alt: property.photos.firstOrNull?.altIn(context.languageCode) ?? '',
-  );
-
   @override
   Widget build(BuildContext context) {
-    final property = _at(_turns);
+    final property = _propertyAt(_turnCount);
     final hasMore = widget.properties.length > 1;
 
     return ColoredBox(
@@ -87,11 +81,11 @@ class _FeaturedPropertyState extends State<FeaturedProperty> with SingleTickerPr
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // The last photo stays underneath until the new one covers it.
-          if (_turns > 0) _photoOf(_at(_turns - 1)),
+          // Keep the previous photo underneath until the reveal is done.
+          if (_turnCount > 0) _FeaturedPhoto(_propertyAt(_turnCount - 1)),
           ClipPath(
-            clipper: _KeyholeClipper(opening: _opening, from: _keyhole),
-            child: _photoOf(property),
+            clipper: _KeyholeClipper(opening: _controller, from: _keyhole),
+            child: _FeaturedPhoto(property),
           ),
           Positioned(
             left: context.gutter,
@@ -108,13 +102,25 @@ class _FeaturedPropertyState extends State<FeaturedProperty> with SingleTickerPr
                     child: _Caption(property: property, city: widget.city),
                   ),
                 ),
-                if (hasMore) _KeyButton(key: _keyButton, turns: _turns, onTap: _openNext),
+                if (hasMore) _KeyButton(key: _buttonKey, turns: _turnCount, onTap: _showNext),
               ],
             ),
           ),
         ],
       ),
     );
+  }
+}
+
+class _FeaturedPhoto extends StatelessWidget {
+  _FeaturedPhoto(this.property) : super(key: ValueKey(property.id));
+
+  final Property property;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = property.photos.firstOrNull;
+    return PropertyPhotoView(photo, alt: photo?.altIn(context.languageCode) ?? '');
   }
 }
 
@@ -126,7 +132,7 @@ class _Caption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Pressable(
       onTap: () => context.go(RoutePath.property(property.slug)),
       isLink: true,
@@ -145,27 +151,23 @@ class _Caption extends StatelessWidget {
                 Expanded(
                   child: PriceText(
                     formatMoney(property.price, city.currency),
-                    period: property.isRent ? words.a_month : null,
+                    period: property.isRent ? l10n.a_month : null,
                     style: context.priceText.onNavy,
                   ),
                 ),
-                if (!context.isMobile) ConfirmedBadge(words.confirmed(property)),
+                if (!context.isMobile) ConfirmedBadge(l10n.confirmed(property)),
               ],
             ),
             Text(
               context.nameOf(property.building),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.bodyText.onNavy.copyWith(
-                decoration: isHovered ? TextDecoration.underline : null,
-                decorationColor: kBronze,
-                decorationThickness: 2,
-              ),
+              style: context.bodyText.onNavy.underlinedOnHover(isHovered),
             ),
             Wrap(
               spacing: s16,
               children: [
-                for (final (glyph: _, :text) in words.shortFacts(property))
+                for (final (glyph: _, :text) in l10n.shortFacts(property))
                   Text(text, style: context.smallText.mutedOnNavy),
               ],
             ),
@@ -214,11 +216,11 @@ class _KeyButton extends StatelessWidget {
   }
 }
 
-/// A keyhole that grows until it is larger than the frame.
+/// Keyhole that scales up until it covers the whole frame.
 class _KeyholeClipper extends CustomClipper<Path> {
   _KeyholeClipper({required this.opening, required this.from}) : super(reclip: opening);
 
-  /// The keyhole of the logo: a circle on top of a skirt.
+  /// Same shape as in the logo: a circle on top of a trapezoid.
   static final Path _keyhole = Path()
     ..addOval(Rect.fromCircle(center: Offset.zero, radius: 11.5))
     ..addPolygon(const [Offset(-5.5, 9), Offset(5.5, 9), Offset(10, 36), Offset(-10, 36)], true);
@@ -235,7 +237,7 @@ class _KeyholeClipper extends CustomClipper<Path> {
       size.bottomLeft(Offset.zero),
       size.bottomRight(Offset.zero),
     ].map((corner) => (corner - from).distance).reduce(math.max);
-    // Slow while it is still a keyhole, fast once it is only an edge.
+    // Cubic, so the keyhole stays recognizable at first and then opens fast.
     final scale = 1 + math.pow(opening.value, 3) * farthest / 11.5;
     final matrix = Matrix4.identity()
       ..translateByDouble(from.dx, from.dy, 0, 1)
@@ -244,5 +246,6 @@ class _KeyholeClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(_KeyholeClipper old) => old.from != from || old.opening != opening;
+  bool shouldReclip(_KeyholeClipper oldClipper) =>
+      oldClipper.from != from || oldClipper.opening != opening;
 }

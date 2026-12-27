@@ -11,13 +11,12 @@ import '../common/section_title.dart';
 import '../property/property_card.dart';
 import 'empty_section.dart';
 
-/// The homes somebody pressed the heart on, with the price and status of today.
 class SavedHomesSection extends ConsumerWidget {
   const SavedHomesSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     return AsyncView(
       value: ref.watch(savedHomesProvider),
       onRetry: () => ref.invalidate(savedHomesProvider),
@@ -27,13 +26,13 @@ class SavedHomesSection extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SectionTitle(words.nav_saved),
+            SectionTitle(l10n.nav_saved),
             if (hidden > 0) ...[
               const SizedBox(height: s8),
-              Text(words.saved_homes_hidden(hidden), style: context.bodyText.muted),
+              Text(l10n.saved_homes_hidden(hidden), style: context.bodyText.muted),
             ],
             if (homes.isEmpty)
-              EmptySection(words.saved_homes_empty)
+              EmptySection(l10n.saved_homes_empty)
             else ...[
               const SizedBox(height: s20),
               EvenGrid(

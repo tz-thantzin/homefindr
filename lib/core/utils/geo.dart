@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
-/// A place on earth, in degrees.
+/// A coordinate in degrees.
 typedef GeoPoint = ({double lat, double lon});
 
 const double _earthRadius = 6371000;
 
 double _radians(double degrees) => degrees * math.pi / 180;
 
-/// In a straight line.
+/// Straight-line distance (haversine).
 double metresBetween(GeoPoint one, GeoPoint other) {
   final dLat = _radians(other.lat - one.lat);
   final dLon = _radians(other.lon - one.lon);

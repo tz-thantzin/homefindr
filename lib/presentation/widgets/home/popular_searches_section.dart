@@ -18,7 +18,7 @@ import '../common/section_title.dart';
 
 typedef _Search = ({String label, PropertyFilters filters});
 
-/// Searches that many people make, one press away.
+/// Shortcuts to common searches by place, budget and bedrooms.
 class PopularSearchesSection extends ConsumerWidget {
   const PopularSearchesSection({super.key, required this.city});
 
@@ -26,7 +26,7 @@ class PopularSearchesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final deal = ref.watch(homeSearchProvider(city.id).select((filters) => filters.deal));
     final places = ref.watch(popularPlacesProvider((cityId: city.id, deal: deal))).value;
     if (places == null || places.isEmpty) return const SizedBox.shrink();
@@ -34,27 +34,27 @@ class PopularSearchesSection extends ConsumerWidget {
     final everything = PropertyFilters(cityId: city.id, deal: deal);
     final narrower = narrowerSearches(everything, city.currency);
     final columns = [
-      _Searches(
-        title: places.first.line == null ? words.by_district : words.by_station,
+      _SearchColumn(
+        title: places.first.line == null ? l10n.by_district : l10n.by_station,
         searches: [
           for (final place in places)
             (label: context.nameOf(place.name), filters: everything.copyWith(near: place.id)),
         ],
       ),
-      _Searches(
-        title: words.by_budget,
+      _SearchColumn(
+        title: l10n.by_budget,
         searches: [
           for (final search in narrower)
             if (search.maxPrice case final price?)
-              (label: words.up_to(formatMoney(price, city.currency)), filters: search),
+              (label: l10n.up_to(formatMoney(price, city.currency)), filters: search),
         ],
       ),
-      _Searches(
-        title: words.by_bedrooms,
+      _SearchColumn(
+        title: l10n.by_bedrooms,
         searches: [
           for (final search in narrower)
             if (search.bedrooms case final count?)
-              (label: words.bedrooms_option(count), filters: search),
+              (label: l10n.bedrooms_option(count), filters: search),
         ],
       ),
     ];
@@ -63,7 +63,7 @@ class PopularSearchesSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(words.popular_searches),
+          SectionTitle(l10n.popular_searches),
           const SizedBox(height: s20),
           if (context.isMobile)
             Column(spacing: s24, children: columns)
@@ -79,8 +79,8 @@ class PopularSearchesSection extends ConsumerWidget {
   }
 }
 
-class _Searches extends StatelessWidget {
-  const _Searches({required this.title, required this.searches});
+class _SearchColumn extends StatelessWidget {
+  const _SearchColumn({required this.title, required this.searches});
 
   final String title;
   final List<_Search> searches;

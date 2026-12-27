@@ -7,7 +7,7 @@ import '../../domain/models/place.dart';
 import '../../domain/models/property.dart';
 import '../../domain/models/property_filters.dart';
 
-/// What a visitor looks for on the front page. All of its parts follow the chosen deal.
+/// State of the home page search form. The other sections follow its deal.
 class HomeSearchNotifier extends Notifier<PropertyFilters> {
   HomeSearchNotifier(this.cityId);
 
@@ -26,44 +26,46 @@ typedef CityDeal = ({String cityId, Deal deal});
 
 typedef FrontProperties = ({List<Property> featured, List<Property> latest});
 
-const int _mostFeatured = 6;
-const int _mostLatest = 8;
-const int _mostPopular = 8;
-const int _mostBuildings = 6;
+const int _maxFeatured = 6;
+const int _maxLatest = 8;
+const int _maxPopular = 8;
+const int _maxBuildings = 6;
 
-/// The homes that the front page shows by photo.
+/// Homes for the hero and the "latest" section.
 final frontPropertiesProvider = FutureProvider.autoDispose.family<FrontProperties, CityDeal>((
   ref,
   key,
 ) async {
   final filters = PropertyFilters(cityId: key.cityId, deal: key.deal);
-  final (results, chosen) = await (
+  final (results, featuredByTeam) = await (
     ref.watch(searchResultsProvider(filters).future),
     ref.watch(featuredPropertiesProvider(key.cityId).future),
   ).wait;
 
-  final front = chosen.where((property) => property.deal == key.deal).toList();
-  final frontIds = {for (final property in front) property.id};
-  final newest = results.properties.where((property) => !frontIds.contains(property.id)).toList();
+  final teamPicks = featuredByTeam.where((property) => property.deal == key.deal).toList();
+  final teamPickIds = {for (final property in teamPicks) property.id};
+  final newest = results.properties
+      .where((property) => !teamPickIds.contains(property.id))
+      .toList();
 
-  // One home for each main photo, so that every press of the key opens something new.
+  // One home per main photo, so the hero never shows the same picture twice.
   final byPhoto = <String, Property>{};
-  for (final property in [...front, ...newest]) {
+  for (final property in [...teamPicks, ...newest]) {
     final photo = property.photos.firstOrNull;
     if (photo != null) byPhoto.putIfAbsent(photo.path, () => property);
   }
-  final featured = byPhoto.values.take(_mostFeatured).toList();
+  final featured = byPhoto.values.take(_maxFeatured).toList();
 
-  // Those at the top of the page come last, so a city with a handful of homes still lists them all.
+  // Homes already in the hero go last. Small cities would otherwise have an empty section.
   final latest = [
-    ...front,
+    ...teamPicks,
     ...newest.where((property) => !featured.contains(property)),
     ...newest.where(featured.contains),
   ].where((property) => property.photos.isNotEmpty);
-  return (featured: featured, latest: latest.take(_mostLatest).toList());
+  return (featured: featured, latest: latest.take(_maxLatest).toList());
 });
 
-/// How many homes there are at each station.
+/// Number of homes per station.
 final homesByStationProvider = FutureProvider.autoDispose.family<Map<String, int>, CityDeal>((
   ref,
   key,
@@ -79,7 +81,7 @@ final homesByStationProvider = FutureProvider.autoDispose.family<Map<String, int
 
 typedef DistrictTile = ({Area district, int homes, int lowestPrice, PropertyPhoto? photo});
 
-/// Every district with homes, the busiest first, each with the photo of a home in it.
+/// Districts that have homes, busiest first.
 final districtTilesProvider = FutureProvider.autoDispose.family<List<DistrictTile>, CityDeal>((
   ref,
   key,
@@ -90,40 +92,38 @@ final districtTilesProvider = FutureProvider.autoDispose.family<List<DistrictTil
   ).wait;
 
   final tiles = <DistrictTile>[];
-  final photosOf = <String, List<PropertyPhoto>>{};
+  final photosByDistrict = <String, List<PropertyPhoto>>{};
   for (final district in map.districts) {
-    final inside = map.buildings.where((building) => building.district == district);
-    final found = {for (final building in inside) building.id: ?matches[building.id]};
-    if (found.isEmpty) continue;
-    photosOf[district.id] = [for (final building in inside) ...?covers[building.id]];
+    final buildings = map.buildings.where((building) => building.district == district);
+    final districtMatches = {for (final building in buildings) building.id: ?matches[building.id]};
+    if (districtMatches.isEmpty) continue;
+    photosByDistrict[district.id] = [for (final building in buildings) ...?covers[building.id]];
     tiles.add((
       district: district,
-      homes: found.totalHomes,
-      lowestPrice: found.lowestPrice!,
+      homes: districtMatches.totalHomes,
+      lowestPrice: districtMatches.lowestPrice!,
       photo: null,
     ));
   }
-  tiles.sort((one, other) => other.homes.compareTo(one.homes));
+  tiles.sort((a, b) => b.homes.compareTo(a.homes));
 
-  // The same room twice in a row looks like a mistake.
-  final used = <String>{};
+  // Prefer a photo that no other tile is using.
+  final usedPaths = <String>{};
+  PropertyPhoto? pickPhoto(Area district) {
+    final photos = photosByDistrict[district.id]!;
+    for (final photo in photos) {
+      if (usedPaths.add(photo.path)) return photo;
+    }
+    return photos.firstOrNull;
+  }
+
   return [
-    for (final tile in tiles)
-      () {
-        final own = photosOf[tile.district.id]!;
-        final photo = own.where((photo) => !used.contains(photo.path)).firstOrNull;
-        if (photo != null) used.add(photo.path);
-        return (
-          district: tile.district,
-          homes: tile.homes,
-          lowestPrice: tile.lowestPrice,
-          photo: photo ?? own.firstOrNull,
-        );
-      }(),
+    for (final (:district, :homes, :lowestPrice, photo: _) in tiles)
+      (district: district, homes: homes, lowestPrice: lowestPrice, photo: pickPhoto(district)),
   ];
 });
 
-/// The stations with the most homes, or the districts of a city without trains.
+/// Busiest stations, or districts in cities without trains.
 final popularPlacesProvider = FutureProvider.autoDispose.family<List<Place>, CityDeal>((
   ref,
   key,
@@ -131,16 +131,16 @@ final popularPlacesProvider = FutureProvider.autoDispose.family<List<Place>, Cit
   final map = await ref.watch(cityMapProvider(key.cityId).future);
   if (!map.hasTrains) {
     final tiles = await ref.watch(districtTilesProvider(key).future);
-    return [for (final tile in tiles.take(_mostPopular)) Place.district(tile.district)];
+    return [for (final tile in tiles.take(_maxPopular)) Place.district(tile.district)];
   }
   final homes = await ref.watch(homesByStationProvider(key).future);
-  final busiest = homes.entries.toList()..sort((one, other) => other.value.compareTo(one.value));
-  return [for (final MapEntry(key: id) in busiest.take(_mostPopular)) ?map.placeOf(id)];
+  final busiest = homes.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  return [for (final MapEntry(key: id) in busiest.take(_maxPopular)) ?map.placeOf(id)];
 });
 
 typedef BusyBuilding = ({Building building, int homes, int? lowestRent});
 
-/// The buildings with the most homes, to rent and for sale together.
+/// Buildings with the most homes across rent and sale.
 final busiestBuildingsProvider = FutureProvider.autoDispose.family<List<BusyBuilding>, String>((
   ref,
   cityId,
@@ -158,8 +158,8 @@ final busiestBuildingsProvider = FutureProvider.autoDispose.family<List<BusyBuil
           homes: homes,
           lowestRent: rent[building.id]?.lowestPrice,
         ),
-  ]..sort((one, other) => other.homes.compareTo(one.homes));
-  return buildings.take(_mostBuildings).toList();
+  ]..sort((a, b) => b.homes.compareTo(a.homes));
+  return buildings.take(_maxBuildings).toList();
 });
 
 Future<(CityMap, Map<String, BuildingMatch>)> _mapAndMatches(Ref ref, CityDeal key) {

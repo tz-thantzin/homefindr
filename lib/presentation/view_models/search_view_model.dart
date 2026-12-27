@@ -6,7 +6,7 @@ import '../../domain/models/building.dart';
 import '../../domain/models/place.dart';
 import '../../domain/models/property_filters.dart';
 
-/// The filters an address asks for, less what its city does not know.
+/// Filters from the URL, minus any place the city doesn't have.
 final knownFiltersProvider = FutureProvider.autoDispose.family<PropertyFilters, PropertyFilters>((
   ref,
   asked,
@@ -15,7 +15,7 @@ final knownFiltersProvider = FutureProvider.autoDispose.family<PropertyFilters, 
     ref.watch(cityProvider(asked.cityId).future),
     ref.watch(cityMapProvider(asked.cityId).future),
   ).wait;
-  // An unknown city becomes the first one, which has another map.
+  // Unknown city IDs resolve to the default city, which has a different map.
   final map = city.id == asked.cityId ? askedMap : await ref.watch(cityMapProvider(city.id).future);
   final place = map.placeOf(asked.near);
   return asked.copyWith(
@@ -27,10 +27,10 @@ final knownFiltersProvider = FutureProvider.autoDispose.family<PropertyFilters, 
 
 typedef WayOut = ({int? lowestPrice, int? budget, int? stops});
 
-/// How many stops further a search may look, the shortest ride first.
-const List<int> _widerBy = [1, 2, 4];
+/// How many extra stops to try, in order.
+const List<int> _extraStops = [1, 2, 4];
 
-/// When nothing matches: the smallest change to the budget, or to the ride, that shows a home.
+/// For empty results: the smallest budget or distance change that would return something.
 final wayOutProvider = FutureProvider.autoDispose.family<WayOut, PropertyFilters>((
   ref,
   filters,
@@ -42,7 +42,7 @@ final wayOutProvider = FutureProvider.autoDispose.family<WayOut, PropertyFilters
   final isStation = map.placeOf(filters.near)?.kind == PlaceKind.station;
   final widerStops = [
     if (isStation)
-      for (final more in _widerBy)
+      for (final more in _extraStops)
         if (filters.stops + more <= PropertyFilters.mostStops) filters.stops + more,
   ];
   final (atAnyPrice, wider) = await (

@@ -11,7 +11,7 @@ import '../../../core/router/app_router.dart';
 import '../../../domain/models/site_page.dart';
 import '../common/pressable.dart';
 
-/// Belongs beside each form that asks for personal details.
+/// Goes next to any form that collects personal data.
 class PolicyLinks extends ConsumerWidget {
   const PolicyLinks({super.key});
 

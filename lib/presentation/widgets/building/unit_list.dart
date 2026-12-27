@@ -13,7 +13,7 @@ import '../../../domain/models/property.dart';
 import '../../extensions/property_text.dart';
 import '../common/pressable.dart';
 
-/// Every available home in the building, including those whose floor the agent left out.
+/// Every available home in the building, including those without a known floor.
 class UnitList extends StatelessWidget {
   const UnitList({super.key, required this.homes, required this.city});
 
@@ -41,14 +41,14 @@ class _Unit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final floor = home.floor;
     final floorText = Text(
-      floor == null ? words.floor_on_request : '${words.floor} $floor',
+      floor == null ? l10n.floor_on_request : '${l10n.floor} $floor',
       style: context.strongText,
     );
     final facts = Text(
-      words.shortFacts(home).take(3).map((fact) => fact.text).join(', '),
+      l10n.shortFacts(home).take(3).map((fact) => fact.text).join(', '),
       style: context.bodyText.muted,
     );
     final price = Text.rich(
@@ -57,7 +57,7 @@ class _Unit extends StatelessWidget {
         style: context.titleText.tabular.copyWith(fontWeight: semiBold),
         children: [
           TextSpan(
-            text: ' ${home.isRent ? words.a_month : words.to_buy}',
+            text: ' ${home.isRent ? l10n.a_month : l10n.to_buy}',
             style: context.bodyText.muted,
           ),
         ],
@@ -98,7 +98,7 @@ class _Unit extends StatelessWidget {
                   Expanded(child: facts),
                   SizedBox(
                     width: 192,
-                    child: Text(words.confirmed(home), style: context.bodyText.muted),
+                    child: Text(l10n.confirmed(home), style: context.bodyText.muted),
                   ),
                   SizedBox(width: 208, child: price),
                 ],

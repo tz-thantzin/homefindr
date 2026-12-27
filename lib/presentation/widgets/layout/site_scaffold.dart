@@ -5,11 +5,13 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import '../../../core/constants/constant_sizes.dart';
 import '../../../core/extensions/context_ex.dart';
 import '../../../core/providers/place_providers.dart';
+import '../common/page_parts.dart';
 import '../property/compare_tray.dart';
 import 'site_footer.dart';
 import 'site_header.dart';
 
-/// The header, one page and the footer, which stays at the bottom of a short page.
+/// Page shell with header, footer and floating overlays. The footer sticks to the bottom of short
+/// pages.
 class SiteScaffold extends ConsumerStatefulWidget {
   const SiteScaffold({
     super.key,
@@ -19,9 +21,31 @@ class SiteScaffold extends ConsumerStatefulWidget {
     this.floatingButton,
   });
 
+  /// Stands in for a details page while [results] load, and offers a retry if one of them fails.
+  factory SiteScaffold.pending(
+    BuildContext context, {
+    required List<AsyncValue<Object?>> results,
+    required VoidCallback onRetry,
+    double skeletonHeight = 480,
+  }) {
+    final hasFailed = results.any((result) => result.hasError && !result.isLoading);
+    return SiteScaffold(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Gutter(
+            vertical: s48,
+            child: hasFailed
+                ? Notice.failure(context, onRetry: onRetry)
+                : Skeleton(height: skeletonHeight, radius: kRadiusSheet),
+          ),
+        ),
+      ],
+    );
+  }
+
   final List<Widget> slivers;
 
-  /// The city that the page is about. The menu keeps the last one where there is none.
+  /// City this page belongs to. Pages without one show the last visited city in the menu.
   final String? cityId;
   final Widget? bottomBar;
   final Widget? floatingButton;
@@ -38,15 +62,15 @@ class _SiteScaffoldState extends ConsumerState<SiteScaffold> {
   }
 
   @override
-  void didUpdateWidget(SiteScaffold old) {
-    super.didUpdateWidget(old);
-    if (old.cityId != widget.cityId) _rememberCity();
+  void didUpdateWidget(SiteScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cityId != widget.cityId) _rememberCity();
   }
 
   void _rememberCity() {
     final cityId = widget.cityId;
     if (cityId == null) return;
-    // Nothing may change while the page is being built.
+    // Providers can't be modified during build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(lastCityProvider.notifier).remember(cityId);
     });
@@ -79,7 +103,7 @@ class _SiteScaffoldState extends ConsumerState<SiteScaffold> {
   }
 }
 
-/// What floats over a page: a button in the middle, and the homes to compare.
+/// Floating overlays: an optional button and the compare tray.
 class FloatingLayer extends StatelessWidget {
   const FloatingLayer({super.key, this.button});
 

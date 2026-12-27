@@ -18,13 +18,13 @@ import '../common/section_title.dart';
 import '../common/tick_box.dart';
 import 'empty_section.dart';
 
-/// Every search somebody kept, and which of them may send emails.
+/// Saved searches with their email alert settings.
 class SavedSearchesSection extends ConsumerWidget {
   const SavedSearchesSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     return AsyncView(
       value: ref.watch(savedSearchesProvider),
       onRetry: () => ref.invalidate(savedSearchesProvider),
@@ -32,15 +32,15 @@ class SavedSearchesSection extends ConsumerWidget {
       builder: (searches) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(words.saved_searches),
+          SectionTitle(l10n.saved_searches),
           if (searches.isEmpty)
-            EmptySection(words.saved_searches_empty)
+            EmptySection(l10n.saved_searches_empty)
           else ...[
             const SizedBox(height: s20),
             Column(
               spacing: s12,
               children: [
-                for (final search in searches) _SearchLine(key: ValueKey(search.id), search),
+                for (final search in searches) _SavedSearchTile(key: ValueKey(search.id), search),
               ],
             ),
           ],
@@ -50,21 +50,21 @@ class SavedSearchesSection extends ConsumerWidget {
   }
 }
 
-class _SearchLine extends ConsumerWidget {
-  const _SearchLine(this.search, {super.key});
+class _SavedSearchTile extends ConsumerWidget {
+  const _SavedSearchTile(this.search, {super.key});
 
   final SavedSearch search;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final filters = search.filters;
     final city = ref.watch(cityProvider(filters.cityId)).value;
     final map = ref.watch(cityMapProvider(filters.cityId)).value;
     if (city == null || map == null) return const Skeleton(height: 96);
 
-    final title = words.headingOf(filters, city, map.placeOf(filters.near));
-    final details = words.detailsOf(filters, city);
+    final title = l10n.headingOf(filters, city, map.placeOf(filters.near));
+    final details = l10n.detailsOf(filters, city);
     final notifier = ref.read(savedSearchesProvider.notifier);
 
     final about = Column(
@@ -87,15 +87,15 @@ class _SearchLine extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         TickBox(
-          label: words.email_new_homes,
+          label: l10n.email_new_homes,
           isTicked: search.emailsAlerts,
           onChanged: (isWanted) => notifier.setAlerts(search, emailsAlerts: isWanted),
         ),
         Semantics(
-          label: words.remove_named(title),
+          label: l10n.remove_named(title),
           excludeSemantics: true,
           child: TextLink(
-            words.remove,
+            l10n.remove,
             isUnderlined: true,
             style: context.bodyText,
             hoverColor: kNavy,

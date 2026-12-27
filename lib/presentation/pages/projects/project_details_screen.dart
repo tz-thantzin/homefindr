@@ -14,7 +14,6 @@ import '../../extensions/enquiry.dart';
 import '../../extensions/property_text.dart';
 import '../../view_models/property_view_model.dart';
 import '../../widgets/common/breadcrumbs.dart';
-import '../../widgets/common/page_parts.dart';
 import '../../widgets/common/section_title.dart';
 import '../../widgets/common/sliver_with_sidebar.dart';
 import '../../widgets/layout/site_scaffold.dart';
@@ -29,7 +28,7 @@ class ProjectDetailsScreen extends ConsumerWidget {
   const ProjectDetailsScreen({super.key, required this.slug});
 
   static const double _panelWidth = 368;
-  static const int _mostOthers = 3;
+  static const int _maxOthers = 3;
 
   final String slug;
 
@@ -43,27 +42,16 @@ class ProjectDetailsScreen extends ConsumerWidget {
 
     final city = cities.value?.where((city) => city.id == project?.cityId).firstOrNull;
     if (projects == null || project == null || city == null) {
-      final hasFailed = [result, cities].any((value) => value.hasError && !value.isLoading);
-      return SiteScaffold(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Gutter(
-              vertical: s48,
-              child: hasFailed
-                  ? Notice.failure(
-                      context,
-                      onRetry: () => ref
-                        ..invalidate(projectsProvider)
-                        ..invalidate(citiesProvider),
-                    )
-                  : const Skeleton(height: 480, radius: kRadiusSheet),
-            ),
-          ),
-        ],
+      return SiteScaffold.pending(
+        context,
+        results: [result, cities],
+        onRetry: () => ref
+          ..invalidate(projectsProvider)
+          ..invalidate(citiesProvider),
       );
     }
 
-    final words = context.localization;
+    final l10n = context.localization;
     final cityName = context.cityName(city);
     final others = projects.where((other) => other.cityId == city.id && other != project);
     final about = _About(project: project, city: city);
@@ -73,7 +61,7 @@ class ProjectDetailsScreen extends ConsumerWidget {
       bottomBar: context.isDesktop
           ? null
           : PriceBar(
-              price: words.project_from(formatMoney(project.priceFrom, city.currency)),
+              price: l10n.project_from(formatMoney(project.priceFrom, city.currency)),
               onEnquire: () => enquireAboutProject(project, context.languageCode),
             ),
       slivers: [
@@ -82,12 +70,8 @@ class ProjectDetailsScreen extends ConsumerWidget {
             steps: [
               (label: cityName, onTap: () => context.go(RoutePath.home(city.id))),
               (
-                label: words.nav_projects,
-                onTap: () => context.go(
-                  RoutePath.withQuery(RoutePath.projects, {
-                    if (city.id != City.firstId) 'city': city.id,
-                  }),
-                ),
+                label: l10n.nav_projects,
+                onTap: () => context.go(RoutePath.inCity(RoutePath.projects, city.id)),
               ),
             ],
             current: context.nameOf(project),
@@ -111,10 +95,10 @@ class ProjectDetailsScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: s56),
               child: CardSection(
-                title: words.project_others(cityName),
-                columns: _mostOthers,
+                title: l10n.project_others(cityName),
+                columns: _maxOthers,
                 children: [
-                  for (final other in others.take(_mostOthers)) ProjectCard(project: other),
+                  for (final other in others.take(_maxOthers)) ProjectCard(project: other),
                 ],
               ),
             ),
@@ -132,7 +116,7 @@ class _About extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final map = ref.watch(cityMapProvider(city.id)).value;
     final stations = map == null ? const <NearbyPlace>[] : nearestStations(map, project.position);
     final district = project.district;
@@ -141,11 +125,11 @@ class _About extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(context.nameOf(project), style: context.displayText)),
+        PageTitle(context.nameOf(project)),
         const SizedBox(height: s6),
         Text(
-          words.project_lead(
-            words.project_kind(project.kind),
+          l10n.project_lead(
+            l10n.project_kind(project.kind),
             'district',
             district == null ? context.cityName(city) : context.nameOf(district),
           ),
@@ -156,10 +140,10 @@ class _About extends ConsumerWidget {
           ProjectPricePanel(project: project, city: city),
           const SizedBox(height: s32),
         ],
-        FactPanel(facts: words.projectFacts(project)),
+        FactPanel(facts: l10n.projectFacts(project)),
         if (text.isNotEmpty) ...[
           const SizedBox(height: s48),
-          SectionTitle(words.project_about),
+          SectionTitle(l10n.project_about),
           const SizedBox(height: s12),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
@@ -168,14 +152,14 @@ class _About extends ConsumerWidget {
         ],
         if (project.facilities.isNotEmpty) ...[
           const SizedBox(height: s48),
-          SectionTitle(words.facilities),
+          SectionTitle(l10n.facilities),
           const SizedBox(height: s12),
           Wrap(
             spacing: s32,
             runSpacing: s8,
             children: [
               for (final facility in project.facilities)
-                Text(words.facility(facility), style: context.bodyText),
+                Text(l10n.facility(facility), style: context.bodyText),
             ],
           ),
         ],

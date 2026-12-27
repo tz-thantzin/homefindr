@@ -14,12 +14,12 @@ class PageNotFound extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final notice = Notice(
-      title: words.not_found_title,
-      advice: words.not_found_advice,
+      title: l10n.not_found_title,
+      advice: l10n.not_found_advice,
       actions: [
-        AppButton(label: words.not_found_home, onPressed: () => context.go(RoutePath.initial)),
+        AppButton(label: l10n.not_found_home, onPressed: () => context.go(RoutePath.initial)),
       ],
     );
     final picture = Image.asset(kPageNotFound, height: 280, excludeFromSemantics: true);

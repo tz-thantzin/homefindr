@@ -8,7 +8,7 @@ import '../../../domain/models/compared_home.dart';
 import '../../../domain/models/property.dart';
 import '../common/tick_box.dart';
 
-/// Puts a home beside others. With three chosen, any other box says why it cannot be ticked.
+/// Adds a home to the comparison. Disabled with a tooltip once the list is full.
 class CompareToggle extends ConsumerWidget {
   const CompareToggle({super.key, required this.property});
 
@@ -16,19 +16,19 @@ class CompareToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final compared = ref.watch(comparedHomesProvider);
     final isChosen = compared.any((home) => home.slug == property.slug);
     final isBlocked = !isChosen && compared.length >= kMostCompared;
 
     final box = TickBox(
-      label: words.compare,
+      label: l10n.compare,
       isTicked: isChosen,
       style: context.smallText,
       onChanged: isBlocked
           ? null
           : (_) => ref.read(comparedHomesProvider.notifier).toggle(ComparedHome.of(property)),
     );
-    return isBlocked ? Tooltip(message: words.compare_full, child: box) : box;
+    return isBlocked ? Tooltip(message: l10n.compare_full, child: box) : box;
   }
 }

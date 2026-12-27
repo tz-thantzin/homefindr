@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Measures all text again when a font arrives.
+/// Forces a text relayout whenever a font finishes loading.
 ///
-/// The browser fetches the letters of Burmese, Chinese and Japanese only once they are on the page.
-/// Flutter then redraws the text, but an [IntrinsicWidth] or [IntrinsicHeight] around it keeps the
-/// size it had without those letters. Text gives that size up when its scaler changes, so every new
-/// font comes with a new scaler that scales as before.
+/// On the web, Burmese, Chinese and Japanese fonts are only fetched once their glyphs are on
+/// screen. Flutter repaints the text, but an [IntrinsicWidth] or [IntrinsicHeight] above it keeps
+/// the size it measured with the fallback font. Changing the text scaler invalidates that cache, so
+/// we hand out a new, equivalent scaler every time a font arrives.
 class FontRefresh extends StatefulWidget {
   const FontRefresh({super.key, required this.child});
 
@@ -41,7 +41,7 @@ class _FontRefreshState extends State<FontRefresh> {
   );
 }
 
-/// Scales like [base], and is only equal to a scaler of the same [arrival].
+/// Behaves like [base], but only equals scalers from the same [arrival].
 @immutable
 class _FreshScaler extends TextScaler {
   const _FreshScaler(this.base, this.arrival);
@@ -52,8 +52,8 @@ class _FreshScaler extends TextScaler {
   @override
   double scale(double fontSize) => base.scale(fontSize);
 
-  /// Only here to be different: [MediaQueryData] compares this number and not the scaler, and would
-  /// not tell the text below it. Sizes come from [scale].
+  /// [MediaQueryData] compares this value rather than the scaler, so it has to differ slightly or
+  /// descendants won't rebuild. Actual sizes come from [scale].
   @override
   // ignore: deprecated_member_use
   double get textScaleFactor => base.textScaleFactor + arrival * 1e-6;

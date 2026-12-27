@@ -8,28 +8,28 @@ import '../../domain/models/place.dart';
 import '../../domain/models/property.dart';
 import '../../domain/models/property_filters.dart';
 
-const int _mostStations = 3;
-const int _mostSimilar = 6;
+const int _maxStations = 3;
+const int _maxSimilar = 6;
 const int _nearbyStops = 3;
 
 typedef NearbyPlace = ({Named name, int metres});
 
-/// The stations around a point, the nearest first, to the nearest ten metres.
+/// Closest stations first, with distances rounded to 10 m.
 List<NearbyPlace> nearestStations(CityMap map, GeoPoint position) {
   final stations = <NearbyPlace>[
     for (final station in map.stations.values)
       (name: station, metres: (metresBetween(position, station.position) / 10).round() * 10),
-  ]..sort((one, other) => one.metres.compareTo(other.metres));
-  return stations.take(_mostStations).toList();
+  ]..sort((a, b) => a.metres.compareTo(b.metres));
+  return stations.take(_maxStations).toList();
 }
 
-/// The id to search near a building: its station, or its district where there is none.
+/// Place ID for searching around a building: its station, or else its district.
 String? placeAround(Building building) {
   final district = building.district;
   return building.stationId ?? (district == null ? null : Place.districtId(district.id));
 }
 
-/// Homes like this one in other buildings a few stops away.
+/// Similar homes in other buildings nearby.
 final similarPropertiesProvider = FutureProvider.autoDispose.family<List<Property>, String>((
   ref,
   slug,
@@ -49,15 +49,15 @@ final similarPropertiesProvider = FutureProvider.autoDispose.family<List<Propert
     ).future,
   );
 
-  // A different price or one more bedroom weighs as much as this many metres.
-  double unlikeness(Property other) =>
+  // Distance in meters, plus penalties for a different price or bedroom count.
+  double dissimilarity(Property other) =>
       metresBetween(building.position, other.building.position) +
       (other.price / property.price - 1).abs() * 4000 +
       (other.bedrooms - property.bedrooms).abs() * 1500;
 
-  final others = [
+  final candidates = [
     for (final other in results.properties)
       if (other.building.id != building.id) other,
-  ]..sort((one, other) => unlikeness(one).compareTo(unlikeness(other)));
-  return others.take(_mostSimilar).toList();
+  ]..sort((a, b) => dissimilarity(a).compareTo(dissimilarity(b)));
+  return candidates.take(_maxSimilar).toList();
 });

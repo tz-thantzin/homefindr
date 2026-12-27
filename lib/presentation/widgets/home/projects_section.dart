@@ -9,11 +9,11 @@ import '../../../domain/models/city.dart';
 import '../common/section_title.dart';
 import '../project/project_card.dart';
 
-/// The newest projects of a city, or nothing where there are none.
+/// Newest projects in the city. Hidden if there are none.
 class ProjectsSection extends ConsumerWidget {
   const ProjectsSection({super.key, required this.city});
 
-  static const int _most = 3;
+  static const int _maxProjects = 3;
 
   final City city;
 
@@ -23,15 +23,13 @@ class ProjectsSection extends ConsumerWidget {
     final here = projects.where((project) => project.cityId == city.id).toList();
     if (here.isEmpty) return const SizedBox.shrink();
 
-    final words = context.localization;
+    final l10n = context.localization;
     return CardSection(
-      title: words.projects_title(context.cityName(city)),
-      columns: _most,
-      moreLabel: words.see_all_projects(here.length),
-      onMore: () => context.go(
-        RoutePath.withQuery(RoutePath.projects, {if (city.id != City.firstId) 'city': city.id}),
-      ),
-      children: [for (final project in here.take(_most)) ProjectCard(project: project)],
+      title: l10n.projects_title(context.cityName(city)),
+      columns: _maxProjects,
+      moreLabel: l10n.see_all_projects(here.length),
+      onMore: () => context.go(RoutePath.inCity(RoutePath.projects, city.id)),
+      children: [for (final project in here.take(_maxProjects)) ProjectCard(project: project)],
     );
   }
 }

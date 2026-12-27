@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/constant_colors.dart';
 import '../../../core/constants/constant_sizes.dart';
 
-/// Anything that reacts to a press, a key or a resting mouse. The [builder] draws it.
+/// Base for everything tappable. Handles hover, focus, keyboard activation and semantics.
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
@@ -19,12 +19,12 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onTap;
   final Widget Function(BuildContext context, bool isHovered) builder;
 
-  /// What a screen reader says where the drawing holds no words.
+  /// Semantic label, for content that has no text of its own.
   final String? label;
   final bool isLink;
   final bool? isSelected;
 
-  /// Not null for a box to tick.
+  /// Set for checkboxes, null for everything else.
   final bool? isChecked;
   final double focusRadius;
 
@@ -75,7 +75,7 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// Words that lead somewhere, underlined under a resting mouse.
+/// Text link, underlined on hover.
 class TextLink extends StatelessWidget {
   const TextLink(
     this.text, {

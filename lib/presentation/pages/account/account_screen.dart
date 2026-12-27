@@ -12,9 +12,10 @@ import '../../widgets/account/sent_enquiries.dart';
 import '../../widgets/account/sign_in_card.dart';
 import '../../widgets/common/page_parts.dart';
 import '../../widgets/common/pressable.dart';
+import '../../widgets/common/section_title.dart';
 import '../../widgets/layout/site_scaffold.dart';
 
-/// Signing in, and everything that somebody keeps here once they have.
+/// Sign-in form, or the account overview once signed in.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key, required this.next});
 
@@ -34,7 +35,7 @@ class AccountScreen extends ConsumerWidget {
                     alignment: Alignment.centerLeft,
                     child: SignInCard(next: next),
                   )
-                : _Belongings(email: email),
+                : _AccountOverview(email: email),
           ),
         ),
       ],
@@ -42,14 +43,14 @@ class AccountScreen extends ConsumerWidget {
   }
 }
 
-class _Belongings extends ConsumerWidget {
-  const _Belongings({required this.email});
+class _AccountOverview extends ConsumerWidget {
+  const _AccountOverview({required this.email});
 
   final String email;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: s56,
@@ -57,15 +58,15 @@ class _Belongings extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(header: true, child: Text(words.account_title, style: context.displayText)),
+            PageTitle(l10n.account_title),
             const SizedBox(height: s6),
             Wrap(
               spacing: s24,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(words.signed_in_as(email), style: context.bodyText.muted),
+                Text(l10n.signed_in_as(email), style: context.bodyText.muted),
                 TextLink(
-                  words.sign_out,
+                  l10n.sign_out,
                   isUnderlined: true,
                   style: context.bodyText,
                   onTap: ref.read(sessionProvider.notifier).signOut,

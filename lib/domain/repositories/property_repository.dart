@@ -2,30 +2,30 @@ import '../models/building.dart';
 import '../models/property.dart';
 import '../models/property_filters.dart';
 
-/// The homes of one page of a search, and whether more follow.
+/// One page of search results.
 typedef PropertyPage = ({List<Property> properties, bool hasMore});
 
-/// The main photo of a home, by the building it is in.
+/// Main photo of a home and the building it's in.
 typedef Cover = ({String buildingId, PropertyPhoto photo});
 
 abstract interface class PropertyRepository {
-  /// The homes after [after], or the first ones.
+  /// Pass the last loaded home as [after] to get the next page.
   Future<PropertyPage> search(PropertyFilters filters, {Property? after});
 
-  /// How many homes match in each building. The sum is the size of the whole search.
+  /// Matches per building. Their sum is the total result count.
   Future<List<BuildingMatch>> countByBuilding(PropertyFilters filters);
 
-  /// The homes the team shows first, the latest choice first.
+  /// Homes picked by the team, most recent pick first.
   Future<List<Property>> featured(String cityId);
 
-  /// Rented and sold homes keep their page, so an old link still explains itself.
+  /// Also returns rented and sold homes, so old links keep working.
   Future<Property?> findBySlug(String slug);
 
   Future<List<Property>> findBySlugs(Iterable<String> slugs);
 
-  /// Every available home in a building, to rent and for sale.
+  /// Available homes in a building, for rent and for sale.
   Future<List<Property>> inBuilding(String buildingId);
 
-  /// Photos of available homes, the last confirmed first.
+  /// Photos of available homes, most recently confirmed first.
   Future<List<Cover>> covers(String cityId);
 }

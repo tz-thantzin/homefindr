@@ -22,7 +22,7 @@ import '../../widgets/common/section_title.dart';
 import '../../widgets/layout/site_scaffold.dart';
 import '../../widgets/property/property_badges.dart';
 
-/// Up to three homes side by side. The address names them, so a comparison can be shared.
+/// Compares up to three homes side by side. The slugs are in the URL, so it can be shared.
 class CompareScreen extends ConsumerWidget {
   const CompareScreen({super.key, required this.slugs});
 
@@ -30,8 +30,10 @@ class CompareScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
-    if (slugs.isEmpty) return const SiteScaffold(slivers: [SliverToBoxAdapter(child: _Empty())]);
+    final l10n = context.localization;
+    if (slugs.isEmpty) {
+      return const SiteScaffold(slivers: [SliverToBoxAdapter(child: _EmptyState())]);
+    }
 
     final provider = comparisonProvider(slugs.join(','));
     return SiteScaffold(
@@ -44,14 +46,14 @@ class CompareScreen extends ConsumerWidget {
               ..invalidate(provider),
             placeholder: const Gutter(vertical: s40, child: Skeleton(height: 640)),
             builder: (homes) => homes.isEmpty
-                ? const _Empty()
+                ? const _EmptyState()
                 : Padding(
                     padding: const EdgeInsets.symmetric(vertical: s40),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: s28,
                       children: [
-                        Gutter(child: SectionTitle(words.compare_title)),
+                        Gutter(child: SectionTitle(l10n.compare_title)),
                         _CompareTable(homes: homes),
                       ],
                     ),
@@ -63,32 +65,32 @@ class CompareScreen extends ConsumerWidget {
   }
 }
 
-class _Empty extends StatelessWidget {
-  const _Empty();
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Gutter(
       vertical: s56,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: Text(words.compare_title, style: context.displayText)),
+          PageTitle(l10n.compare_title),
           const SizedBox(height: s16),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
-            child: Text(words.compare_empty, style: context.titleText),
+            child: Text(l10n.compare_empty, style: context.titleText),
           ),
           const SizedBox(height: s32),
-          AppButton(label: words.find_homes, onPressed: () => context.go(RoutePath.rent)),
+          AppButton(label: l10n.find_homes, onPressed: () => context.go(RoutePath.rent)),
         ],
       ),
     );
   }
 }
 
-/// Fills the page, and scrolls sideways where the homes do not fit beside each other.
+/// Fills the page on desktop and scrolls sideways on narrow screens.
 class _CompareTable extends ConsumerWidget {
   const _CompareTable({required this.homes});
 
@@ -106,7 +108,7 @@ class _CompareTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final labelWidth = context.isMobile ? 112.0 : 192.0;
     final room = context.screenWidth - context.gutter * 2 - labelWidth;
     final columnWidth = context.isMobile ? 176.0 : room / homes.length;
@@ -122,10 +124,10 @@ class _CompareTable extends ConsumerWidget {
             children: [
               const SizedBox.shrink(),
               for (final home in homes)
-                _ComparedHead(home: home, onRemove: () => _remove(context, ref, home.property)),
+                _HomeHeader(home: home, onRemove: () => _remove(context, ref, home.property)),
             ],
           ),
-          for (final (:label, :cells) in compareRows(homes, words))
+          for (final (:label, :cells) in compareRows(homes, l10n))
             TableRow(
               decoration: const BoxDecoration(
                 border: Border(top: BorderSide(color: kRule)),
@@ -170,15 +172,15 @@ class _Cell extends StatelessWidget {
   }
 }
 
-class _ComparedHead extends StatelessWidget {
-  const _ComparedHead({required this.home, required this.onRemove});
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({required this.home, required this.onRemove});
 
   final ComparedProperty home;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final property = home.property;
     final photo = property.photos.firstOrNull;
     final name = context.nameOf(property.building);
@@ -202,7 +204,7 @@ class _ComparedHead extends StatelessWidget {
                       right: s8,
                       child: Pressable(
                         onTap: onRemove,
-                        label: words.compare_remove(name),
+                        label: l10n.compare_remove(name),
                         focusRadius: kTouchTarget,
                         builder: (context, isHovered) => Container(
                           width: kTouchTarget,
@@ -227,8 +229,7 @@ class _ComparedHead extends StatelessWidget {
             style: context.titleText,
             onTap: () => context.go(RoutePath.property(property.slug)),
           ),
-          if (property.goneReason(DateTime.now()) == null)
-            ConfirmedBadge(words.confirmed(property)),
+          if (property.goneReason(DateTime.now()) == null) ConfirmedBadge(l10n.confirmed(property)),
         ],
       ),
     );

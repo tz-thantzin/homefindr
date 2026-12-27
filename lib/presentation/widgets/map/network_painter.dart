@@ -9,41 +9,41 @@ import '../../../domain/models/place.dart';
 import 'network_labels.dart';
 import 'network_view.dart';
 
-/// The signs of some lines are too dark for navy. The hue stays, and the light goes up.
+/// Line color, lightened if needed to be readable on navy.
 Color lineColorOnNavy(String hex) => withLeastLightness(colorFromHex(hex), 0.62);
 
-/// How the reach of a ride grows from the one before it.
+/// Animates the reachable area from one selection to the next.
 class ReachChange {
   const ReachChange({required this.from, required this.to, required this.elapsed});
 
-  /// The ride spreads out one stop after another, each this much later than the last.
-  static const double _delay = 70;
-  static const double _length = 280;
+  /// Each stop lights up [_delayPerStop] ms after the previous one and takes [_fadeDuration] ms.
+  static const double _delayPerStop = 70;
+  static const double _fadeDuration = 280;
 
   final Map<String, int> from;
 
-  /// How many stops away each station within reach is.
+  /// Reachable stations and how many stops away they are.
   final Map<String, int> to;
 
-  /// Milliseconds since the choice.
+  /// Milliseconds since the selection changed.
   final double elapsed;
 
   static Duration durationFor(int stops) =>
-      Duration(milliseconds: (_length + _delay * stops).round());
+      Duration(milliseconds: (_fadeDuration + _delayPerStop * stops).round());
 
-  /// From 0, which is dark, to 1 for the rails between two stations.
+  /// Brightness of the track between two stations, from 0 to 1.
   double lightOf(String one, String other) {
     final wasLit = from.containsKey(one) && from.containsKey(other);
     final (near, far) = (to[one], to[other]);
-    if (near == null || far == null) return wasLit ? 1 - _share(0) : 0;
-    return wasLit ? 1 : _share(math.min(near, far));
+    if (near == null || far == null) return wasLit ? 1 - _progressAt(0) : 0;
+    return wasLit ? 1 : _progressAt(math.min(near, far));
   }
 
-  double _share(int stops) =>
-      Curves.ease.transform(((elapsed - stops * _delay) / _length).clamp(0.0, 1.0));
+  double _progressAt(int stops) =>
+      Curves.ease.transform(((elapsed - stops * _delayPerStop) / _fadeDuration).clamp(0.0, 1.0));
 }
 
-/// The network on navy, with the part within reach lit up.
+/// Draws the transit network and highlights the reachable part.
 class NetworkPainter extends CustomPainter {
   const NetworkPainter({
     required this.map,
@@ -56,8 +56,8 @@ class NetworkPainter extends CustomPainter {
     required this.labelOpacity,
   });
 
-  /// The part of the frame that fades out at each edge.
-  static const double _fade = 0.07;
+  /// Width of the edge fade, relative to the frame.
+  static const double _fadeExtent = 0.07;
 
   final CityMap map;
   final NetworkLayout layout;
@@ -70,7 +70,7 @@ class NetworkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Every number below is one of the drawing, which is a thousand wide on any screen.
+    // Everything below is in layout coordinates, which are 1000 units wide on any screen.
     final fit = DrawingFit(layout, size);
     canvas
       ..save()
@@ -82,17 +82,17 @@ class NetworkPainter extends CustomPainter {
     _paintStations(canvas);
     _paintLabels(canvas);
     canvas.restore();
-    // Lines that go on past the edge fade out, so that no one takes the edge for a terminus.
+    // Fade out lines that continue past the edge, so they don't look like a terminus.
     if (!view.isWhole) _paintFade(canvas, size);
     canvas.restore();
   }
 
   void _paintTracks(Canvas canvas, double scale) {
-    final resting = view.isWhole ? 0.9 : 0.6;
+    final baseAlpha = view.isWhole ? 0.9 : 0.6;
     final segments = [
       for (final (:from, :to, :line) in map.tracks)
         (from: from.id, to: to.id, line: line, light: reach.lightOf(from.id, to.id)),
-    ]..sort((one, other) => one.light.compareTo(other.light));
+    ]..sort((a, b) => a.light.compareTo(b.light));
 
     for (final (:from, :to, :line, :light) in segments) {
       final width = line == null ? 1.5 : 3.5 + 2.5 * light;
@@ -101,8 +101,8 @@ class NetworkPainter extends CustomPainter {
         view.toDrawing(layout.points[from]!),
         view.toDrawing(layout.points[to]!),
         Paint()
-          ..color = color.withValues(alpha: resting + (1 - resting) * light)
-          // The width is one of the screen, so that a line stays a line on a phone.
+          ..color = color.withValues(alpha: baseAlpha + (1 - baseAlpha) * light)
+          // Stroke width is in screen pixels, so lines stay visible on phones.
           ..strokeWidth = width / scale
           ..strokeCap = StrokeCap.round,
       );
@@ -110,7 +110,7 @@ class NetworkPainter extends CustomPainter {
   }
 
   void _paintStations(Canvas canvas) {
-    final (navy, lit, quiet) = (
+    final (navy, lit, dimmed) = (
       Paint()..color = kNavy,
       Paint()..color = kAlabaster,
       Paint()..color = kAlabasterMuted,
@@ -118,7 +118,7 @@ class NetworkPainter extends CustomPainter {
     for (final (:id, name: _, :homes) in stations) {
       final point = view.toDrawing(layout.points[id]!);
       if (!reach.to.containsKey(id)) {
-        canvas.drawCircle(point, 4, quiet);
+        canvas.drawCircle(point, 4, dimmed);
         continue;
       }
       final radius = _dotSize(homes);
@@ -157,7 +157,7 @@ class NetworkPainter extends CustomPainter {
 
   void _paintFade(Canvas canvas, Size size) {
     final Size(:width, :height) = size;
-    final (side, end) = (width * _fade, height * _fade);
+    final (side, end) = (width * _fadeExtent, height * _fadeExtent);
     for (final (edge, inwards) in [
       (Rect.fromLTWH(0, 0, side, height), Alignment.centerLeft),
       (Rect.fromLTWH(width - side, 0, side, height), Alignment.centerRight),
@@ -174,13 +174,13 @@ class NetworkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(NetworkPainter old) =>
-      old.layout != layout ||
-      old.view != view ||
-      old.origin != origin ||
-      old.stations != stations ||
-      old.reach.to != reach.to ||
-      old.reach.elapsed != reach.elapsed ||
-      old.labels != labels ||
-      old.labelOpacity != labelOpacity;
+  bool shouldRepaint(NetworkPainter oldDelegate) =>
+      oldDelegate.layout != layout ||
+      oldDelegate.view != view ||
+      oldDelegate.origin != origin ||
+      oldDelegate.stations != stations ||
+      oldDelegate.reach.to != reach.to ||
+      oldDelegate.reach.elapsed != reach.elapsed ||
+      oldDelegate.labels != labels ||
+      oldDelegate.labelOpacity != labelOpacity;
 }

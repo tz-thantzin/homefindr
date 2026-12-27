@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/constant_sizes.dart';
 import '../../../core/extensions/theme_ex.dart';
 
-/// A field to write in, with its name above it and what is wrong with the answer below.
+/// Text field with a label above and an error message below.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -21,14 +21,14 @@ class AppTextField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
 
-  /// What is wrong, and how to put it right.
+  /// Error message, or null if the input is fine.
   final String? fault;
   final String? hint;
   final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final int? maxLength;
 
-  /// Takes the keyboard as soon as it appears.
+  /// Focuses the field as soon as it appears.
   final bool isFocused;
   final VoidCallback? onSubmitted;
 
@@ -49,7 +49,7 @@ class AppTextField extends StatelessWidget {
             autofillHints: autofillHints,
             maxLength: maxLength,
             style: context.bodyText,
-            // The error has a place of its own below, in the same size as every other note.
+            // Only used for the red border. The message is drawn below in our own style.
             decoration: InputDecoration(
               counterText: '',
               error: fault == null ? null : const SizedBox.shrink(),

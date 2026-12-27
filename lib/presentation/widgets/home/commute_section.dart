@@ -22,7 +22,7 @@ import '../common/select_field.dart';
 import '../map/network_map.dart';
 import '../map/network_painter.dart';
 
-/// Pick a station and how far to ride. The part of the network within reach lights up.
+/// Shows which part of the network is within reach of a station.
 class CommuteSection extends ConsumerStatefulWidget {
   const CommuteSection({super.key, required this.cityId});
 
@@ -33,24 +33,22 @@ class CommuteSection extends ConsumerStatefulWidget {
 }
 
 class _CommuteSectionState extends ConsumerState<CommuteSection> {
-  static const int _farthest = 8;
+  static const int _maxStops = 8;
 
-  /// Where most people of Bangkok change trains.
-  static const String _usualStart = 'asok';
+  /// The busiest interchange in Bangkok.
+  static const String _defaultOrigin = 'asok';
 
   String? _origin;
   int _stops = 2;
 
-  /// The whole network first, to show which lines there are. Any choice moves in on it.
-  bool _isClose = false;
+  /// Starts zoomed out to show the whole network. Zooms in on the first selection.
+  bool _isZoomedIn = false;
 
-  /// Another city starts at its busiest station.
-  String _startOf(CityMap map, Map<String, int> homes) {
-    if (map.stations.containsKey(_usualStart)) return _usualStart;
-    final busiest = homes.entries.fold<MapEntry<String, int>?>(null, (best, entry) {
-      return best == null || entry.value > best.value ? entry : best;
-    });
-    return busiest?.key ?? map.stations.keys.first;
+  /// Cities without Asok start at the station with the most homes.
+  String _originFor(CityMap map, Map<String, int> homes) {
+    if (map.stations.containsKey(_defaultOrigin)) return _defaultOrigin;
+    if (homes.isEmpty) return map.stations.keys.first;
+    return homes.entries.reduce((best, entry) => entry.value > best.value ? entry : best).key;
   }
 
   @override
@@ -60,25 +58,25 @@ class _CommuteSectionState extends ConsumerState<CommuteSection> {
     final homes = ref.watch(homesByStationProvider((cityId: widget.cityId, deal: deal))).value;
     if (map == null || homes == null || !map.hasTrains) return const SizedBox.shrink();
 
-    final origin = _origin ?? _startOf(map, homes);
+    final origin = _origin ?? _originFor(map, homes);
     final reached = stationsWithin(map.links, origin, _stops);
     final total = reached.keys.fold(0, (total, id) => total + (homes[id] ?? 0));
-    void choose(String station) => setState(() {
+    void selectStation(String station) => setState(() {
       _origin = station;
-      _isClose = true;
+      _isZoomedIn = true;
     });
 
     final controls = _Controls(
       map: map,
       origin: origin,
       stops: _stops,
-      farthest: _farthest,
+      farthest: _maxStops,
       total: total,
       deal: deal,
-      onOrigin: choose,
+      onOrigin: selectStation,
       onStops: (stops) => setState(() {
         _stops = stops;
-        _isClose = true;
+        _isZoomedIn = true;
       }),
       onShow: () => context.go(
         RoutePath.searchFor(
@@ -86,7 +84,7 @@ class _CommuteSectionState extends ConsumerState<CommuteSection> {
         ),
       ),
     );
-    final lines = _LineKey(
+    final lines = _LineLegend(
       lines: map.linesByColour,
       onChoose: (id) => context.go(
         RoutePath.landing(PropertyFilters(cityId: widget.cityId, deal: deal, near: id)),
@@ -100,9 +98,9 @@ class _CommuteSectionState extends ConsumerState<CommuteSection> {
       ],
       reached: reached,
       origin: origin,
-      isClose: _isClose,
-      onLook: (isClose) => setState(() => _isClose = isClose),
-      onChoose: choose,
+      isClose: _isZoomedIn,
+      onLook: (isClose) => setState(() => _isZoomedIn = isClose),
+      onChoose: selectStation,
     );
 
     return Gutter(
@@ -112,8 +110,9 @@ class _CommuteSectionState extends ConsumerState<CommuteSection> {
         child: context.isDesktop
             ? Stack(
                 children: [
-                  _beside(
-                    Column(
+                  _SplitRow(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    controls: Column(
                       spacing: s24,
                       children: [
                         controls,
@@ -121,16 +120,11 @@ class _CommuteSectionState extends ConsumerState<CommuteSection> {
                         lines,
                       ],
                     ),
-                    const SizedBox.shrink(),
-                    align: CrossAxisAlignment.start,
                   ),
-                  // As tall as the controls, so that the button of the map is level with their end.
+                  // Match the height of the controls, so the map button lines up with their bottom
+                  // edge.
                   Positioned.fill(
-                    child: _beside(
-                      const SizedBox.shrink(),
-                      network,
-                      align: CrossAxisAlignment.stretch,
-                    ),
+                    child: _SplitRow(crossAxisAlignment: CrossAxisAlignment.stretch, map: network),
                   ),
                 ],
               )
@@ -140,14 +134,26 @@ class _CommuteSectionState extends ConsumerState<CommuteSection> {
   }
 }
 
-Widget _beside(Widget controls, Widget map, {required CrossAxisAlignment align}) => Row(
-  crossAxisAlignment: align,
-  spacing: s48,
-  children: [
-    Expanded(flex: 4, child: controls),
-    Expanded(flex: 7, child: map),
-  ],
-);
+/// Two columns that share the same proportions, so the layers of the desktop stack line up.
+class _SplitRow extends StatelessWidget {
+  const _SplitRow({required this.crossAxisAlignment, this.controls, this.map});
+
+  final CrossAxisAlignment crossAxisAlignment;
+  final Widget? controls;
+  final Widget? map;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: crossAxisAlignment,
+      spacing: s48,
+      children: [
+        Expanded(flex: 4, child: controls ?? const SizedBox.shrink()),
+        Expanded(flex: 7, child: map ?? const SizedBox.shrink()),
+      ],
+    );
+  }
+}
 
 class _Controls extends StatelessWidget {
   const _Controls({
@@ -174,16 +180,16 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(words.commute_title, color: kAlabaster),
+        SectionTitle(l10n.commute_title, color: kAlabaster),
         const SizedBox(height: s12),
-        Text(words.commute_how, style: context.bodyText.mutedOnNavy),
+        Text(l10n.commute_how, style: context.bodyText.mutedOnNavy),
         const SizedBox(height: s24),
         SelectField<String>(
-          label: words.commute_from,
+          label: l10n.commute_from,
           isOnNavy: true,
           options: [
             for (final place in map.places)
@@ -197,8 +203,8 @@ class _Controls extends StatelessWidget {
         const SizedBox(height: s24),
         Row(
           children: [
-            Expanded(child: Text(words.commute_ride, style: context.smallStrongText.onNavy)),
-            Text(words.commute_stops(stops), style: context.bodyText.onNavy.tabular),
+            Expanded(child: Text(l10n.commute_ride, style: context.smallStrongText.onNavy)),
+            Text(l10n.commute_stops(stops), style: context.bodyText.onNavy.tabular),
           ],
         ),
         SliderTheme(
@@ -211,7 +217,7 @@ class _Controls extends StatelessWidget {
             max: farthest.toDouble(),
             divisions: farthest,
             value: stops.toDouble(),
-            semanticFormatterCallback: (value) => words.commute_stops(value.round()),
+            semanticFormatterCallback: (value) => l10n.commute_stops(value.round()),
             onChanged: (value) => onStops(value.round()),
           ),
         ),
@@ -232,7 +238,7 @@ class _Controls extends StatelessWidget {
             ),
             Flexible(
               child: Text(
-                deal == Deal.rent ? words.homes_to_rent(total) : words.homes_to_buy(total),
+                deal == Deal.rent ? l10n.homes_to_rent(total) : l10n.homes_to_buy(total),
                 style: context.bodyText.onNavy,
               ),
             ),
@@ -240,7 +246,7 @@ class _Controls extends StatelessWidget {
         ),
         const SizedBox(height: s20),
         AppButton(
-          label: words.commute_show,
+          label: l10n.commute_show,
           look: ButtonLook.bronze,
           isWide: true,
           onPressed: onShow,
@@ -250,9 +256,9 @@ class _Controls extends StatelessWidget {
   }
 }
 
-/// Which colour is which line. Each one leads to the homes along it.
-class _LineKey extends StatelessWidget {
-  const _LineKey({required this.lines, required this.onChoose});
+/// Line legend. Tapping a line searches for homes along it.
+class _LineLegend extends StatelessWidget {
+  const _LineLegend({required this.lines, required this.onChoose});
 
   final List<TransitLine> lines;
   final ValueChanged<String> onChoose;

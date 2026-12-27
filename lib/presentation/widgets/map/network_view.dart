@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../core/utils/geo.dart';
 import '../../../domain/models/place.dart';
 
-/// The real positions of the stations on a flat drawing, north up and to scale.
+/// Station coordinates projected onto a flat canvas. North is up and distances are to scale.
 class NetworkLayout {
   factory NetworkLayout.of(CityMap map) {
     final positions = [for (final station in map.stations.values) station.position];
@@ -12,17 +14,17 @@ class NetworkLayout {
     final south = positions.map((position) => position.lat).reduce(math.min);
     final west = positions.map((position) => position.lon).reduce(math.min);
     final east = positions.map((position) => position.lon).reduce(math.max);
-    // A degree of longitude is shorter than one of latitude away from the equator.
-    final narrowing = math.cos(north * math.pi / 180);
-    final scale = (_width - _margin * 2) / math.max((east - west) * narrowing, _least);
+    // Longitude degrees get shorter away from the equator.
+    final lonScale = math.cos(north * math.pi / 180);
+    final scale = (_width - _margin * 2) / math.max((east - west) * lonScale, _minSpan);
 
-    Offset place(GeoPoint position) => Offset(
-      _margin + (position.lon - west) * narrowing * scale,
+    Offset project(GeoPoint position) => Offset(
+      _margin + (position.lon - west) * lonScale * scale,
       _margin + (north - position.lat) * scale,
     );
     return NetworkLayout._(
       size: Size(_width, _margin * 2 + (north - south) * scale),
-      points: {for (final station in map.stations.values) station.id: place(station.position)},
+      points: {for (final station in map.stations.values) station.id: project(station.position)},
     );
   }
 
@@ -31,12 +33,12 @@ class NetworkLayout {
   static const double _width = 1000;
   static const double _margin = 40;
 
-  /// A line that runs straight north still needs a width.
-  static const double _least = 0.001;
+  /// Avoids dividing by zero for a line that runs straight north.
+  static const double _minSpan = 0.001;
 
   final Size size;
 
-  /// Where each station is, by its id.
+  /// Station positions by ID.
   final Map<String, Offset> points;
 
   String nearestTo(Offset point) {
@@ -51,7 +53,7 @@ class NetworkLayout {
   }
 }
 
-/// Where the drawing lies in its frame: as large as it fits, and in the middle.
+/// Scales the layout to fit its frame and centers it.
 class DrawingFit {
   DrawingFit(NetworkLayout layout, Size frame)
     : scale = math.min(frame.width / layout.size.width, frame.height / layout.size.height) {
@@ -64,11 +66,12 @@ class DrawingFit {
   Offset toDrawing(Offset position) => (position - corner) / scale;
 }
 
-/// Which part of the network fills the drawing: the point at its corner, and how enlarged it is.
+/// Visible part of the network: zoom level and top-left corner.
+@immutable
 class NetworkView {
   const NetworkView({required this.zoom, required this.corner});
 
-  /// Moves in on some stations, with room around them for their names.
+  /// Zooms in on the given stations and leaves room for their labels.
   factory NetworkView.around(NetworkLayout layout, Iterable<String> stationIds) {
     final inside = [for (final id in stationIds) ?layout.points[id]];
     if (inside.isEmpty) return whole;
@@ -78,74 +81,73 @@ class NetworkView {
 
     final Size(:width, :height) = layout.size;
     final zoom = [
-      _chosenZoom,
-      width * _share / math.max(area.width, 1),
-      height * _share / math.max(area.height, 1),
-    ].reduce(math.min).clamp(1.0, _chosenZoom);
+      _maxSelectionZoom,
+      width * _contentFraction / math.max(area.width, 1),
+      height * _contentFraction / math.max(area.height, 1),
+    ].reduce(math.min).clamp(1.0, _maxSelectionZoom);
 
-    // Never past the edge of the drawing, where there is nothing to see.
-    double keep(double corner, double size) => corner.clamp(0.0, size - size / zoom);
+    // Clamp to the edges of the layout.
+    double clampCorner(double corner, double size) => corner.clamp(0.0, size - size / zoom);
     return NetworkView(
       zoom: zoom,
       corner: Offset(
-        keep(area.center.dx - width / zoom / 2, width),
-        keep(area.center.dy - height / zoom / 2, height),
+        clampCorner(area.center.dx - width / zoom / 2, width),
+        clampCorner(area.center.dy - height / zoom / 2, height),
       ),
     );
   }
 
-  /// The view that keeps the point [held] of the network at the point [at] of the drawing.
+  /// Zooms to [closeness] while keeping the network point [held] under the canvas point [at].
   ///
-  /// Dragging changes where the fingers are and pinching how close it is, and either way what they
-  /// took hold of stays under them.
+  /// Used for both panning and pinching, so whatever the user grabbed stays under their fingers.
   factory NetworkView.holding(
     NetworkLayout layout, {
     required double closeness,
     required Offset held,
     required Offset at,
   }) {
-    final zoom = closeness.clamp(1.0, _mostZoom);
-    final slack = _slack * math.min(zoom - 1, 1);
-    double keep(double corner, double size) {
-      final spare = size / zoom * slack;
-      return corner.clamp(-spare, size - size / zoom + spare);
+    final zoom = closeness.clamp(1.0, _maxZoom);
+    final overscroll = _overscroll * math.min(zoom - 1, 1);
+    double clampCorner(double corner, double size) {
+      final extra = size / zoom * overscroll;
+      return corner.clamp(-extra, size - size / zoom + extra);
     }
 
     return NetworkView(
       zoom: zoom,
       corner: Offset(
-        keep(held.dx - at.dx / zoom, layout.size.width),
-        keep(held.dy - at.dy / zoom, layout.size.height),
+        clampCorner(held.dx - at.dx / zoom, layout.size.width),
+        clampCorner(held.dy - at.dy / zoom, layout.size.height),
       ),
     );
   }
 
   static const NetworkView whole = NetworkView(zoom: 1, corner: Offset.zero);
 
-  /// How close a choice of station goes, and how close someone can go by hand.
-  static const double _chosenZoom = 5;
-  static const double _mostZoom = 9;
+  /// Max zoom for a selection, and max zoom by hand.
+  static const double _maxSelectionZoom = 5;
+  static const double _maxZoom = 9;
 
-  /// The part of the drawing that the stations take up. The rest is for their names.
-  static const double _share = 0.62;
+  /// Share of the canvas used by the stations. The rest is for labels.
+  static const double _contentFraction = 0.62;
 
-  /// How far the edge of the network can be pulled in, as a share of the drawing.
-  static const double _slack = 0.2;
+  /// How far the user can drag past the edge, relative to the canvas.
+  static const double _overscroll = 0.2;
 
   final double zoom;
   final Offset corner;
 
   bool get isWhole => zoom == 1;
 
-  /// The point of the network at a point of the drawing.
+  /// Canvas to network coordinates.
   Offset toNetwork(Offset at) => corner + at / zoom;
 
-  /// The point of the drawing where a point of the network lies.
+  /// Network to canvas coordinates.
   Offset toDrawing(Offset point) => (point - corner) * zoom;
 
   static NetworkView lerp(NetworkView from, NetworkView to, double t) {
     final zoom = lerpDouble(from.zoom, to.zoom, t)!;
-    // The shift on the drawing is what moves evenly, not the point at the corner.
+    // Interpolate the canvas offset, not the corner. Otherwise the motion isn't linear on screen.
     return NetworkView(
       zoom: zoom,
       corner: Offset.lerp(from.corner * from.zoom, to.corner * to.zoom, t)! / zoom,

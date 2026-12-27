@@ -14,13 +14,13 @@ import '../common/page_parts.dart';
 import '../common/pressable.dart';
 import '../common/section_title.dart';
 
-/// What somebody wrote to agents and to the team.
+/// Enquiries the user has sent to agents and the team.
 class SentEnquiriesSection extends ConsumerWidget {
   const SentEnquiriesSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     return AsyncView(
       value: ref.watch(sentEnquiriesProvider),
       onRetry: () => ref.invalidate(sentEnquiriesProvider),
@@ -28,16 +28,16 @@ class SentEnquiriesSection extends ConsumerWidget {
       builder: (enquiries) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(words.sent_enquiries),
+          SectionTitle(l10n.sent_enquiries),
           const SizedBox(height: s8),
           if (enquiries.isEmpty)
-            Text(words.sent_enquiries_empty, style: context.bodyText.muted)
+            Text(l10n.sent_enquiries_empty, style: context.bodyText.muted)
           else
             Padding(
               padding: const EdgeInsets.only(top: s12),
               child: Column(
                 spacing: s12,
-                children: [for (final enquiry in enquiries) _EnquiryLine(enquiry)],
+                children: [for (final enquiry in enquiries) _EnquiryTile(enquiry)],
               ),
             ),
         ],
@@ -46,8 +46,8 @@ class SentEnquiriesSection extends ConsumerWidget {
   }
 }
 
-class _EnquiryLine extends StatelessWidget {
-  const _EnquiryLine(this.enquiry);
+class _EnquiryTile extends StatelessWidget {
+  const _EnquiryTile(this.enquiry);
 
   final SentEnquiry enquiry;
 

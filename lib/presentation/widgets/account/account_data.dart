@@ -13,7 +13,7 @@ import '../../extensions/enquiry.dart';
 import '../common/app_button.dart';
 import '../common/section_title.dart';
 
-/// A copy of everything the site keeps about somebody, and the way to have it deleted.
+/// Data export and account deletion.
 class AccountDataSection extends ConsumerStatefulWidget {
   const AccountDataSection({super.key});
 
@@ -24,14 +24,14 @@ class AccountDataSection extends ConsumerStatefulWidget {
 class _AccountDataSectionState extends ConsumerState<AccountDataSection> {
   static const String _fileName = 'next-key-data.json';
 
-  bool _isBusy = false;
+  bool _isDownloading = false;
   bool _hasFailed = false;
 
   Future<void> _download() async {
     final session = ref.read(sessionProvider);
     if (session == null) return;
     setState(() {
-      _isBusy = true;
+      _isDownloading = true;
       _hasFailed = false;
     });
     var hasFailed = false;
@@ -46,22 +46,22 @@ class _AccountDataSectionState extends ConsumerState<AccountDataSection> {
     }
     if (!mounted) return;
     setState(() {
-      _isBusy = false;
+      _isDownloading = false;
       _hasFailed = hasFailed;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(words.account_data),
+        SectionTitle(l10n.account_data),
         const SizedBox(height: s8),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: Text(words.account_data_how, style: context.bodyText.muted),
+          child: Text(l10n.account_data_how, style: context.bodyText.muted),
         ),
         const SizedBox(height: s20),
         Wrap(
@@ -70,12 +70,12 @@ class _AccountDataSectionState extends ConsumerState<AccountDataSection> {
           children: [
             if (canSaveFiles)
               AppButton(
-                label: words.download_data,
+                label: l10n.download_data,
                 look: ButtonLook.outline,
-                onPressed: _isBusy ? null : _download,
+                onPressed: _isDownloading ? null : _download,
               ),
             AppButton(
-              label: words.delete_account,
+              label: l10n.delete_account,
               look: ButtonLook.outline,
               onPressed: () => deleteAccount(context.languageCode),
             ),
@@ -83,7 +83,7 @@ class _AccountDataSectionState extends ConsumerState<AccountDataSection> {
         ),
         if (_hasFailed) ...[
           const SizedBox(height: s12),
-          Text(words.failure_advice, style: context.strongText),
+          Text(l10n.failure_advice, style: context.strongText),
         ],
       ],
     );

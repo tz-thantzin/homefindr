@@ -15,56 +15,56 @@ import '../common/page_parts.dart';
 import '../common/pressable.dart';
 import '../common/select_field.dart';
 
-/// Every place of a city under its heading, with a field to narrow the list.
+/// Searchable list of every place in a city, grouped by type.
 class PlacePicker extends ConsumerStatefulWidget {
   const PlacePicker({super.key, required this.cityId, required this.value, required this.onChosen});
 
   final String cityId;
   final String? value;
 
-  /// Null means anywhere in the city.
+  /// Called with null for "anywhere in the city".
   final ValueChanged<String?> onChosen;
 
   @override
   ConsumerState<PlacePicker> createState() => _PlacePickerState();
 }
 
-/// A line of the list. Without a place it is a heading.
+/// List row. A null place means it's a group header.
 typedef _Row = ({String text, Place? place});
 
 class _PlacePickerState extends ConsumerState<PlacePicker> {
-  String _typed = '';
+  String _query = '';
 
-  List<_Row> _rowsOf(CityMap map) {
-    final words = context.localization;
-    final wanted = _typed.trim().toLowerCase();
+  List<_Row> _buildRows(CityMap map) {
+    final l10n = context.localization;
+    final query = _query.trim().toLowerCase();
     bool matches(Named name) =>
-        name.nameEn.toLowerCase().contains(wanted) || name.nameTh.contains(wanted);
+        name.nameEn.toLowerCase().contains(query) || name.nameTh.contains(query);
 
     final rows = <_Row>[];
     String? heading;
     for (final place in map.places) {
       if (!matches(place.name)) continue;
       final group = switch (place.kind) {
-        PlaceKind.district => words.districts,
+        PlaceKind.district => l10n.districts,
         PlaceKind.line || PlaceKind.station => context.nameOf(place.line!),
-        PlaceKind.mall => words.shopping_centers,
-        PlaceKind.building => words.buildings,
+        PlaceKind.mall => l10n.shopping_centers,
+        PlaceKind.building => l10n.buildings,
       };
       if (group != heading) rows.add((text: heading = group, place: null));
-      rows.add((text: words.placeLabel(place), place: place));
+      rows.add((text: l10n.placeLabel(place), place: place));
     }
     return rows;
   }
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final map = ref.watch(cityMapProvider(widget.cityId)).value;
     final city = ref.watch(cityProvider(widget.cityId)).value;
     if (map == null || city == null) return const Skeleton(height: kFieldHeight);
 
-    final rows = _rowsOf(map);
+    final rows = _buildRows(map);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,21 +75,21 @@ class _PlacePickerState extends ConsumerState<PlacePicker> {
             autofocus: true,
             style: context.bodyText,
             decoration: InputDecoration(
-              hintText: map.hasTrains ? words.place_example : words.place_example_no_trains,
+              hintText: map.hasTrains ? l10n.place_example : l10n.place_example_no_trains,
             ),
-            onChanged: (typed) => setState(() => _typed = typed),
+            onChanged: (value) => setState(() => _query = value),
           ),
         ),
-        if (_typed.isEmpty)
+        if (_query.isEmpty)
           OptionTile(
-            label: words.anywhere(context.cityName(city)),
+            label: l10n.anywhere(context.cityName(city)),
             isChosen: widget.value == null,
             onTap: () => widget.onChosen(null),
           ),
         if (rows.isEmpty)
           Padding(
             padding: const EdgeInsets.all(s16),
-            child: Text(words.no_place, style: context.bodyText.muted),
+            child: Text(l10n.no_place, style: context.bodyText.muted),
           )
         else
           Flexible(
@@ -118,7 +118,7 @@ class _PlacePickerState extends ConsumerState<PlacePicker> {
   }
 }
 
-/// A field that opens the [PlacePicker] under it.
+/// Form field that opens a [PlacePicker].
 class PlaceField extends ConsumerWidget {
   const PlaceField({
     super.key,
@@ -130,25 +130,25 @@ class PlaceField extends ConsumerWidget {
   final PropertyFilters filters;
   final ValueChanged<PropertyFilters> onChanged;
 
-  /// Names the field inside its own frame, as the bar above the results does.
+  /// Draws the label inside the field, as in the filter bar.
   final bool isInFrame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final map = ref.watch(cityMapProvider(filters.cityId)).value;
     final city = ref.watch(cityProvider(filters.cityId)).value;
     final place = map?.placeOf(filters.near);
-    final hint = (map?.hasTrains ?? true) ? words.place_example : words.place_example_no_trains;
-    final chosen = place == null ? null : words.placeLabel(place);
+    final hint = (map?.hasTrains ?? true) ? l10n.place_example : l10n.place_example_no_trains;
+    final chosen = place == null ? null : l10n.placeLabel(place);
 
     return AppPopover(
       width: isInFrame ? 360 : null,
       padding: EdgeInsets.zero,
       anchorBuilder: (context, toggle) => isInFrame
           ? FieldButton(
-              caption: words.place,
-              text: chosen ?? (city == null ? words.any : words.anywhere(context.cityName(city))),
+              caption: l10n.place,
+              text: chosen ?? (city == null ? l10n.any : l10n.anywhere(context.cityName(city))),
               isUsed: place != null,
               onTap: toggle,
             )
@@ -180,7 +180,7 @@ class PlaceField extends ConsumerWidget {
   }
 }
 
-/// How far from the station a home may be, in stops of the train.
+/// Max number of train stops from the station.
 class StopsChoice extends StatelessWidget {
   const StopsChoice({super.key, required this.filters, required this.onChanged});
 
@@ -189,12 +189,12 @@ class StopsChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return SelectField<int>(
-      label: words.commute,
+      label: l10n.commute,
       options: [
         for (final stops in PropertyFilters.stopChoices)
-          (value: stops, label: words.stops_option(stops)),
+          (value: stops, label: l10n.stops_option(stops)),
       ],
       value: filters.stops,
       onChanged: (stops) => onChanged(filters.copyWith(stops: stops)),
@@ -202,7 +202,7 @@ class StopsChoice extends StatelessWidget {
   }
 }
 
-/// Places to press instead of typing.
+/// Quick links to popular places.
 class PlaceLinks extends StatelessWidget {
   const PlaceLinks({super.key, required this.label, required this.options, required this.onChosen});
 

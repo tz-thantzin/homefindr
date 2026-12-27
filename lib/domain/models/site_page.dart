@@ -5,7 +5,7 @@ import 'site_settings.dart';
 part 'site_page.freezed.dart';
 part 'site_page.g.dart';
 
-/// Words that the team wrote, such as the privacy policy.
+/// A page written by the team, e.g. the privacy policy.
 @freezed
 abstract class SitePage with _$SitePage {
   const SitePage._();
@@ -15,14 +15,14 @@ abstract class SitePage with _$SitePage {
     required Map<String, String> title,
     @Default(<String, String>{}) Map<String, String> body,
 
-    /// Nobody with the right training has checked it yet.
+    /// Not legally reviewed yet.
     @Default(false) bool isDraft,
     DateTime? updatedAt,
   }) = _SitePage;
 
   factory SitePage.fromJson(Map<String, dynamic> json) => _$SitePageFromJson(json);
 
-  /// The two that belong beside each form that asks for personal details.
+  /// Pages to link next to any form that collects personal data.
   static const Set<String> policies = {'privacy', 'terms'};
 
   String titleIn(String languageCode) => wordsIn(title, languageCode) ?? id;

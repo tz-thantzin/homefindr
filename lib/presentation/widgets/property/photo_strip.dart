@@ -8,7 +8,7 @@ import '../../../domain/models/property.dart';
 import '../common/pressable.dart';
 import '../common/property_photo_view.dart';
 
-/// The photos of a card, one at a time. Only the first loads until someone asks for the next.
+/// Card photo carousel. Loads one photo at a time to save bandwidth.
 class PhotoStrip extends StatefulWidget {
   const PhotoStrip({super.key, required this.photos, required this.onTap});
 
@@ -23,7 +23,7 @@ class _PhotoStripState extends State<PhotoStrip> {
   int _index = 0;
   bool _isHovered = false;
 
-  void _move(int steps) => setState(() => _index = (_index + steps) % widget.photos.length);
+  void _changePhoto(int steps) => setState(() => _index = (_index + steps) % widget.photos.length);
 
   @override
   Widget build(BuildContext context) {
@@ -49,18 +49,18 @@ class _PhotoStripState extends State<PhotoStrip> {
           if (hasMore && _isHovered) ...[
             Align(
               alignment: Alignment.centerLeft,
-              child: _Arrow(
+              child: _ArrowButton(
                 icon: Icons.chevron_left,
                 label: context.localization.previous_photo,
-                onTap: () => _move(-1),
+                onTap: () => _changePhoto(-1),
               ),
             ),
             Align(
               alignment: Alignment.centerRight,
-              child: _Arrow(
+              child: _ArrowButton(
                 icon: Icons.chevron_right,
                 label: context.localization.next_photo,
-                onTap: () => _move(1),
+                onTap: () => _changePhoto(1),
               ),
             ),
           ],
@@ -68,9 +68,9 @@ class _PhotoStripState extends State<PhotoStrip> {
             Positioned(
               right: s10,
               bottom: s10,
-              // A phone has no resting mouse, so there the count is the button.
+              // There's no hover on touch devices, so the counter doubles as the next button.
               child: Pressable(
-                onTap: () => _move(1),
+                onTap: () => _changePhoto(1),
                 label: context.localization.next_photo,
                 focusRadius: kRadiusPhoto,
                 builder: (context, _) => Container(
@@ -92,8 +92,8 @@ class _PhotoStripState extends State<PhotoStrip> {
   }
 }
 
-class _Arrow extends StatelessWidget {
-  const _Arrow({required this.icon, required this.label, required this.onTap});
+class _ArrowButton extends StatelessWidget {
+  const _ArrowButton({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;

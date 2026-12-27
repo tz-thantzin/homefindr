@@ -15,7 +15,7 @@ import '../common/pressable.dart';
 import 'compare_toggle.dart';
 import 'property_badges.dart';
 
-/// The price, what it takes to move in, and who to ask.
+/// Price, upfront costs and contact options.
 class PricePanel extends StatelessWidget {
   const PricePanel({
     super.key,
@@ -30,7 +30,7 @@ class PricePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final gone = property.goneReason(DateTime.now());
     final agent = property.agent;
 
@@ -42,31 +42,31 @@ class PricePanel extends StatelessWidget {
         children: [
           PriceText(
             formatMoney(property.price, city.currency),
-            period: property.isRent ? words.a_month : null,
+            period: property.isRent ? l10n.a_month : null,
             style: context.priceText.copyWith(fontSize: tx32),
           ),
-          Text(words.pricePerSqm(property, city), style: context.bodyText.muted),
+          Text(l10n.pricePerSqm(property, city), style: context.bodyText.muted),
           const SizedBox(height: s12),
           if (gone == null) ...[
-            ConfirmedBadge(words.confirmed(property)),
+            ConfirmedBadge(l10n.confirmed(property)),
             const SizedBox(height: s20),
-            _Costs(costs: words.costsOf(property, city)),
-            if (words.loanFor(property, city) != null)
+            _Costs(costs: l10n.costsOf(property, city)),
+            if (l10n.loanFor(property, city) != null)
               TextLink(
-                words.loan_change,
+                l10n.loan_change,
                 isUnderlined: true,
                 style: context.smallText,
                 onTap: onChangeLoan,
               ),
           ] else
-            Text(words.listing_gone(gone.name), style: context.strongText),
+            Text(l10n.listing_gone(gone.name), style: context.strongText),
           if (agent != null) ...[
             const SizedBox(height: s20),
             const Divider(),
             const SizedBox(height: s20),
-            _AgentLine(agent: agent),
+            _AgentTile(agent: agent),
           ],
-          if (gone == null) ..._actions(context),
+          if (gone == null) ...[const SizedBox(height: s20), _ContactActions(property: property)],
           const SizedBox(height: s12),
           Wrap(
             spacing: s24,
@@ -79,39 +79,48 @@ class PricePanel extends StatelessWidget {
       ),
     );
   }
+}
 
-  List<Widget> _actions(BuildContext context) {
-    final words = context.localization;
+class _ContactActions extends StatelessWidget {
+  const _ContactActions({required this.property});
+
+  final Property property;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.localization;
     final lineId = property.lineId;
-    return [
-      const SizedBox(height: s20),
-      // The bar at the bottom of a phone already has this button.
-      if (context.isDesktop)
-        AppButton(
-          label: words.send_enquiry,
-          look: ButtonLook.bronze,
-          isWide: true,
-          onPressed: () => enquireAboutProperty(property, context.languageCode),
-        ),
-      if (lineId != null) ...[
-        const SizedBox(height: s12),
-        LineButton(
-          lineId: lineId,
-          label: words.chat_on_line,
-          about: words.line_about(context.nameOf(property.building)),
-          isWide: true,
-        ),
-        const SizedBox(height: s8),
-        // Someone without LINE on this device can type it into their phone.
-        SelectableText.rich(
-          TextSpan(
-            text: '${words.line_id} ',
-            style: context.smallText.muted,
-            children: [TextSpan(text: lineId, style: context.smallText)],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Smaller screens have this button in the bottom bar.
+        if (context.isDesktop)
+          AppButton(
+            label: l10n.send_enquiry,
+            look: ButtonLook.bronze,
+            isWide: true,
+            onPressed: () => enquireAboutProperty(property, context.languageCode),
           ),
-        ),
+        if (lineId != null) ...[
+          const SizedBox(height: s12),
+          LineButton(
+            lineId: lineId,
+            label: l10n.chat_on_line,
+            about: l10n.line_about(context.nameOf(property.building)),
+            isWide: true,
+          ),
+          const SizedBox(height: s8),
+          // For people who have LINE on a different device.
+          SelectableText.rich(
+            TextSpan(
+              text: '${l10n.line_id} ',
+              style: context.smallText.muted,
+              children: [TextSpan(text: lineId, style: context.smallText)],
+            ),
+          ),
+        ],
       ],
-    ];
+    );
   }
 }
 
@@ -134,14 +143,14 @@ class _Costs extends StatelessWidget {
   }
 }
 
-class _AgentLine extends StatelessWidget {
-  const _AgentLine({required this.agent});
+class _AgentTile extends StatelessWidget {
+  const _AgentTile({required this.agent});
 
   final Agent agent;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: s14,
@@ -164,9 +173,9 @@ class _AgentLine extends StatelessWidget {
             children: [
               Text(agent.name, style: context.strongText),
               for (final line in [
-                agent.agencyName ?? words.independent_agent,
-                if (agent.isVerified) words.verified,
-                if (agent.languages.isNotEmpty) words.speaksOf(agent),
+                agent.agencyName ?? l10n.independent_agent,
+                if (agent.isVerified) l10n.verified,
+                if (agent.languages.isNotEmpty) l10n.speaksOf(agent),
               ])
                 Text(line, style: context.smallText.muted),
             ],
@@ -177,7 +186,7 @@ class _AgentLine extends StatelessWidget {
   }
 }
 
-/// Keeps the price and the main action in view below a desktop.
+/// Bottom bar with the price and the main action, used below desktop.
 class PriceBar extends StatelessWidget {
   const PriceBar({
     super.key,

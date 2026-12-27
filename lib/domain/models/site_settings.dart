@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'site_settings.freezed.dart';
 part 'site_settings.g.dart';
 
-/// What the team decides about the site itself.
+/// Site-wide settings managed by the team.
 @freezed
 abstract class SiteSettings with _$SiteSettings {
   const SiteSettings._();
@@ -16,17 +16,17 @@ abstract class SiteSettings with _$SiteSettings {
     String? instagramUrl,
     @Default(<String, String>{}) Map<String, String> address,
 
-    /// News from the people behind the site, by language.
+    /// Announcement banner text by language.
     @Default(<String, String>{}) Map<String, String> notice,
     @Default(false) bool isNoticeShown,
 
-    /// A page of this site when it starts with a slash.
+    /// Internal link if it starts with a slash.
     String? noticeUrl,
 
-    /// Parts of the front page that are switched off.
+    /// Home page sections that are switched off.
     @Default(<String>[]) List<String> hiddenSections,
 
-    /// The homes are invented, and the foot of every page has to say so.
+    /// Listings are sample data, and the footer has to say so.
     @Default(true) bool isPreview,
   }) = _SiteSettings;
 
@@ -43,7 +43,7 @@ abstract class SiteSettings with _$SiteSettings {
   bool shows(String section) => !hiddenSections.contains(section);
 }
 
-/// What the team wrote in one language. English stands in for one that nobody has written yet.
+/// Picks the text for a language, falling back to English. Null if there's neither.
 String? wordsIn(Map<String, String> words, String languageCode) {
   final own = words[languageCode] ?? '';
   final text = own.isEmpty ? words['en'] ?? '' : own;

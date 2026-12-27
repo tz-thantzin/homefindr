@@ -5,7 +5,7 @@ import 'property.dart';
 
 part 'property_filters.freezed.dart';
 
-/// [apiName] is what `search_homes` calls it, [order] the same for PostgREST.
+/// [apiName] is the sort key for `search_homes`, [order] the matching PostgREST clause.
 enum PropertySort {
   confirmed('confirmed', 'confirmed_at.desc,id.desc'),
   priceLow('price-low', 'price.asc,id.asc'),
@@ -18,8 +18,7 @@ enum PropertySort {
   final String order;
 }
 
-/// Filters beyond place, price and bedrooms, with the only values each one takes. The names are
-/// those of the API.
+/// Secondary filters and their allowed values. Case names match the API.
 enum ExtraFilter {
   minSize(['30', '40', '60', '80', '120']),
   minBathrooms(['2', '3']),
@@ -35,8 +34,8 @@ enum ExtraFilter {
 
   final List<String> options;
 
-  /// A lease length means nothing to a buyer, nor the ownership quota of Thailand to a tenant or
-  /// in another country, nor a walk to the station where there is none.
+  /// Hides filters that don't apply: lease length when buying, foreign quota outside Thai sales,
+  /// and walking distance in cities without trains.
   static List<ExtraFilter> available({
     required Deal deal,
     required bool isInThailand,
@@ -55,7 +54,7 @@ enum ExtraFilter {
   }
 }
 
-/// One search. The address of the page is the source of truth, and this is how the app reads it.
+/// A single search. The URL is the source of truth, and this is its parsed form.
 @freezed
 abstract class PropertyFilters with _$PropertyFilters {
   const PropertyFilters._();
@@ -64,10 +63,10 @@ abstract class PropertyFilters with _$PropertyFilters {
     @Default(City.firstId) String cityId,
     @Default(Deal.rent) Deal deal,
 
-    /// The id of a [Place].
+    /// ID of a `Place`.
     String? near,
 
-    /// How many stops from the station the home may be. 0 is at the station itself.
+    /// Max train stops from the station. 0 means the station itself.
     @Default(0) int stops,
     int? maxPrice,
 
@@ -77,7 +76,7 @@ abstract class PropertyFilters with _$PropertyFilters {
     @Default(PropertySort.confirmed) PropertySort sort,
   }) = _PropertyFilters;
 
-  /// Leaves out whatever the API would refuse, because anyone can type an address.
+  /// Drops anything invalid, since the URL is user input.
   factory PropertyFilters.fromQuery(Deal deal, Map<String, String> query) {
     int? number(String key, {required int most}) {
       final value = int.tryParse(query[key] ?? '');
@@ -109,7 +108,7 @@ abstract class PropertyFilters with _$PropertyFilters {
     );
   }
 
-  /// Reads back what [toSearch] wrote. A search without a city is one in the first city.
+  /// Inverse of [toSearch]. A missing city means the default one.
   factory PropertyFilters.fromSearch(Map<String, dynamic> search) => PropertyFilters(
     cityId: search['city'] as String? ?? City.firstId,
     deal: Deal.values.byName(search['deal'] as String),
@@ -129,60 +128,26 @@ abstract class PropertyFilters with _$PropertyFilters {
   static const List<int> stopChoices = [0, 1, 2, 3, 4, 6, 8, mostStops];
   static const int mostStops = 10;
 
+  // Budget presets, in thousands for rent and millions for sale.
+  static const _thbRents = [10, 12, 15, 18, 20, 25, 30, 35, 40, 50, 60, 80, 100];
+  static const _mmkRents = [500, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, 8000];
+  static const _thbPrices = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30];
+  static const _mmkPrices = [100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000];
+
   static List<int> budgets(Deal deal, Currency currency) {
-    return switch ((currency, deal)) {
-      (Currency.thb, Deal.rent) => _times(1000, [
-        10,
-        12,
-        15,
-        18,
-        20,
-        25,
-        30,
-        35,
-        40,
-        50,
-        60,
-        80,
-        100,
-      ]),
-      (Currency.thb, Deal.sale) => _times(1000000, [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30]),
-      (Currency.mmk, Deal.rent) => _times(1000, [
-        500,
-        800,
-        1000,
-        1200,
-        1500,
-        2000,
-        2500,
-        3000,
-        4000,
-        5000,
-        8000,
-      ]),
-      (Currency.mmk, Deal.sale) => _times(1000000, [
-        100,
-        150,
-        200,
-        300,
-        400,
-        500,
-        700,
-        1000,
-        1500,
-        2000,
-      ]),
+    final (presets, unit) = switch ((deal, currency)) {
+      (Deal.rent, Currency.thb) => (_thbRents, 1000),
+      (Deal.rent, Currency.mmk) => (_mmkRents, 1000),
+      (Deal.sale, Currency.thb) => (_thbPrices, 1000000),
+      (Deal.sale, Currency.mmk) => (_mmkPrices, 1000000),
     };
+    return [for (final amount in presets) amount * unit];
   }
 
-  static List<int> _times(int unit, List<int> amounts) => [
-    for (final amount in amounts) amount * unit,
-  ];
-
-  /// Everything a phone keeps behind one button. The place has its own.
+  /// Badge count for the filter button on mobile. The place isn't included, it has its own button.
   int get usedCount => extras.length + (maxPrice == null ? 0 : 1) + (bedrooms == null ? 0 : 1);
 
-  /// The same search for the other deal. A budget for one says nothing about the other.
+  /// Switches between rent and sale. The budget is reset because the ranges don't compare.
   PropertyFilters withDeal(Deal deal) {
     return copyWith(
       deal: deal,
@@ -194,7 +159,7 @@ abstract class PropertyFilters with _$PropertyFilters {
     );
   }
 
-  /// Null takes the filter away.
+  /// Pass null to remove the filter.
   PropertyFilters withExtra(ExtraFilter extra, String? value) {
     return copyWith(
       extras: {
@@ -205,11 +170,11 @@ abstract class PropertyFilters with _$PropertyFilters {
     );
   }
 
-  /// The same place without any other filter.
+  /// Keeps the place and drops every other filter.
   PropertyFilters cleared() =>
       PropertyFilters(cityId: cityId, deal: deal, near: near, stops: stops, sort: sort);
 
-  /// The object that `search_homes` and `search_buildings` read. It leaves out empty filters.
+  /// Payload for `search_homes` and `search_buildings`. Unset filters are left out.
   Map<String, Object> toSearch() => {
     'city': cityId,
     'deal': deal.name,

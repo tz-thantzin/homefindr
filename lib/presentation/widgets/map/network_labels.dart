@@ -3,16 +3,16 @@ import 'package:flutter/painting.dart';
 import '../../../core/constants/constant_colors.dart';
 import 'network_view.dart';
 
-/// Names the stations and says how large a dot each one gets.
+/// What the map needs to draw a station. `homes` determines the dot size.
 typedef NetworkStation = ({String id, String name, int homes});
 
-/// The names of the stations at one zoom. Dragging moves them as one piece, so they are laid out
-/// once for all of it.
+/// Station names laid out for one zoom level. Panning just translates them, so there's no need to
+/// lay them out again.
 class NetworkLabels {
   NetworkLabels._(this._labels);
 
-  /// Names go right or left of their station. One that would cover an earlier one is left out, so
-  /// the stations nearest to [origin] come first.
+  /// Places each name to the right or left of its station and skips any that would overlap.
+  /// Stations closest to [origin] get priority.
   factory NetworkLabels.place({
     required NetworkLayout layout,
     required double zoom,
@@ -22,22 +22,22 @@ class NetworkLabels {
     required TextStyle style,
     required bool isCompact,
 
-    /// A station between these two keeps its name between them. Those outside have a name too, for
-    /// when they are dragged in.
+    /// Names of stations inside these bounds have to stay inside. The rest are placed freely, ready
+    /// for when the user pans to them.
     required ({double left, double right}) bounds,
   }) {
-    final taken = [
+    final occupied = [
       for (final point in layout.points.values)
-        Rect.fromCenter(center: point * zoom, width: _dot, height: _dot),
+        Rect.fromCenter(center: point * zoom, width: _dotSize, height: _dotSize),
     ];
     int distanceOf(NetworkStation station) => reached[station.id] ?? stations.length;
-    final named = [
+    final candidates = [
       for (final station in stations)
-        if (zoom >= _roomy || reached.containsKey(station.id)) station,
-    ]..sort((one, other) => distanceOf(one).compareTo(distanceOf(other)));
+        if (zoom >= _showAllZoom || reached.containsKey(station.id)) station,
+    ]..sort((a, b) => distanceOf(a).compareTo(distanceOf(b)));
 
     final labels = <_Label>[];
-    for (final (:id, :name, homes: _) in named) {
+    for (final (:id, :name, homes: _) in candidates) {
       final isOrigin = id == origin;
       final label = _Label(
         name,
@@ -48,35 +48,35 @@ class NetworkLabels {
         ),
         reached.containsKey(id) ? kAlabaster : kAlabasterMuted,
       );
-      final spot = _findSpot(layout.points[id]! * zoom, label.size, bounds, taken);
-      if (spot == null) {
+      final rect = _findFreeRect(layout.points[id]! * zoom, label.size, bounds, occupied);
+      if (rect == null) {
         label.dispose();
         continue;
       }
-      taken.add(spot);
-      labels.add(label..corner = spot.topLeft);
+      occupied.add(rect);
+      labels.add(label..corner = rect.topLeft);
     }
     return NetworkLabels._(labels);
   }
 
-  /// From here on there is room to name the stations that are out of reach as well.
-  static const double _roomy = 2;
-  static const double _dot = 24;
+  /// From this zoom on there's enough room to label unreachable stations too.
+  static const double _showAllZoom = 2;
+  static const double _dotSize = 24;
   static const double _gap = 32;
 
   final List<_Label> _labels;
 
-  static Rect? _findSpot(
+  static Rect? _findFreeRect(
     Offset point,
     Size size,
     ({double left, double right}) bounds,
-    List<Rect> taken,
+    List<Rect> occupied,
   ) {
     final isInside = point.dx >= bounds.left && point.dx <= bounds.right;
     for (final left in [point.dx + _gap, point.dx - _gap - size.width]) {
-      final spot = Offset(left, point.dy - size.height / 2) & size;
-      final isCut = isInside && (spot.left < bounds.left || spot.right > bounds.right);
-      if (!isCut && !taken.any(spot.overlaps)) return spot;
+      final rect = Offset(left, point.dy - size.height / 2) & size;
+      final isClipped = isInside && (rect.left < bounds.left || rect.right > bounds.right);
+      if (!isClipped && !occupied.any(rect.overlaps)) return rect;
     }
     return null;
   }
@@ -94,11 +94,11 @@ class NetworkLabels {
   }
 }
 
-/// A name with navy around its letters, so that a line behind it does not make it hard to read.
+/// Station name with a navy outline to keep it readable on top of the lines.
 class _Label {
   _Label(String name, TextStyle style, Color color)
-    : _letters = _layOut(name, style.copyWith(color: color)),
-      _edge = _layOut(
+    : _fill = _createPainter(name, style.copyWith(color: color)),
+      _outline = _createPainter(
         name,
         style.merge(
           TextStyle(
@@ -111,24 +111,24 @@ class _Label {
         ),
       );
 
-  final TextPainter _letters;
-  final TextPainter _edge;
+  final TextPainter _fill;
+  final TextPainter _outline;
   Offset corner = Offset.zero;
 
-  Size get size => _letters.size;
+  Size get size => _fill.size;
 
-  static TextPainter _layOut(String name, TextStyle style) => TextPainter(
+  static TextPainter _createPainter(String name, TextStyle style) => TextPainter(
     text: TextSpan(text: name, style: style),
     textDirection: TextDirection.ltr,
   )..layout();
 
   void paint(Canvas canvas) {
-    _edge.paint(canvas, corner);
-    _letters.paint(canvas, corner);
+    _outline.paint(canvas, corner);
+    _fill.paint(canvas, corner);
   }
 
   void dispose() {
-    _letters.dispose();
-    _edge.dispose();
+    _fill.dispose();
+    _outline.dispose();
   }
 }

@@ -10,16 +10,16 @@ import '../common/page_parts.dart';
 import '../common/pressable.dart';
 import '../common/property_photo_view.dart';
 
-/// The first photos of a home side by side. A press opens all of them.
+/// Lead photos of a home. Opens the full-screen viewer on tap.
 class PhotoMosaic extends StatelessWidget {
   const PhotoMosaic({super.key, required this.photos});
 
   static const double _height = 480;
-  static const double _phoneHeight = 388;
+  static const double _mobileHeight = 388;
 
   final List<PropertyPhoto> photos;
 
-  void _open(BuildContext context, int index) => showDialog<void>(
+  void _openViewer(BuildContext context, int index) => showDialog<void>(
     context: context,
     useSafeArea: false,
     builder: (_) => _PhotoViewer(photos: photos, start: index),
@@ -27,18 +27,14 @@ class PhotoMosaic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPhone = context.isMobile;
-    final shown = photos.take(isPhone ? 1 : 3).toList();
+    final isMobile = context.isMobile;
+    final shown = photos.take(isMobile ? 1 : 3).toList();
 
-    Widget photo(int index) => Pressable(
-      onTap: () => _open(context, index),
-      focusRadius: 0,
-      builder: (context, _) =>
-          PropertyPhotoView(photos[index], alt: photos[index].altIn(context.languageCode)),
-    );
+    Widget tile(int index) =>
+        _PhotoTile(photo: photos[index], onTap: () => _openViewer(context, index));
 
     final frame = SizedBox(
-      height: isPhone ? _phoneHeight : _height,
+      height: isMobile ? _mobileHeight : _height,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -49,14 +45,14 @@ class PhotoMosaic extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: s8,
               children: [
-                Expanded(flex: 2, child: photo(0)),
+                Expanded(flex: 2, child: tile(0)),
                 if (shown.length > 1)
                   Expanded(
                     child: Column(
                       spacing: s8,
                       children: [
                         for (var index = 1; index < shown.length; index++)
-                          Expanded(child: photo(index)),
+                          Expanded(child: tile(index)),
                       ],
                     ),
                   ),
@@ -67,7 +63,7 @@ class PhotoMosaic extends StatelessWidget {
               right: s16,
               bottom: s16,
               child: Pressable(
-                onTap: () => _open(context, 0),
+                onTap: () => _openViewer(context, 0),
                 builder: (context, isHovered) => Container(
                   height: kTouchTarget,
                   padding: const EdgeInsets.symmetric(horizontal: s16),
@@ -89,14 +85,30 @@ class PhotoMosaic extends StatelessWidget {
       ),
     );
 
-    if (isPhone) return frame;
+    if (isMobile) return frame;
     return Gutter(
       child: ClipRRect(borderRadius: BorderRadius.circular(kRadiusSheet), child: frame),
     );
   }
 }
 
-/// One photo at a time on navy, moved by button, key or swipe.
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({required this.photo, required this.onTap});
+
+  final PropertyPhoto photo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      focusRadius: 0,
+      builder: (context, _) => PropertyPhotoView(photo, alt: photo.altIn(context.languageCode)),
+    );
+  }
+}
+
+/// Full-screen photo viewer. Supports buttons, arrow keys and swipes.
 class _PhotoViewer extends StatefulWidget {
   const _PhotoViewer({required this.photos, required this.start});
 
@@ -110,24 +122,24 @@ class _PhotoViewer extends StatefulWidget {
 class _PhotoViewerState extends State<_PhotoViewer> {
   late int _index = widget.start;
 
-  void _move(int steps) => setState(() => _index = (_index + steps) % widget.photos.length);
+  void _changePhoto(int steps) => setState(() => _index = (_index + steps) % widget.photos.length);
 
-  void _swipe(DragEndDetails details) {
-    final speed = details.primaryVelocity ?? 0;
-    if (speed != 0) _move(speed < 0 ? 1 : -1);
+  void _onSwipeEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity != 0) _changePhoto(velocity < 0 ? 1 : -1);
   }
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final photos = widget.photos;
     final photo = photos[_index];
     final hasMore = photos.length > 1;
 
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _move(-1),
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _move(1),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _changePhoto(-1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _changePhoto(1),
       },
       child: Focus(
         autofocus: true,
@@ -142,13 +154,13 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                     children: [
                       Expanded(
                         child: Text(
-                          words.photo_of(_index + 1, photos.length),
+                          l10n.photo_of(_index + 1, photos.length),
                           style: context.bodyText.onNavy.tabular,
                         ),
                       ),
                       _RoundButton(
                         icon: Icons.close,
-                        label: words.close_photos,
+                        label: l10n.close_photos,
                         onTap: () => Navigator.pop(context),
                       ),
                     ],
@@ -157,7 +169,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                 Expanded(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onHorizontalDragEnd: hasMore ? _swipe : null,
+                    onHorizontalDragEnd: hasMore ? _onSwipeEnd : null,
                     child: PropertyPhotoView(
                       photo,
                       key: ValueKey(photo.path),
@@ -183,13 +195,13 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                           children: [
                             _RoundButton(
                               icon: Icons.arrow_back,
-                              label: words.previous_photo,
-                              onTap: () => _move(-1),
+                              label: l10n.previous_photo,
+                              onTap: () => _changePhoto(-1),
                             ),
                             _RoundButton(
                               icon: Icons.arrow_forward,
-                              label: words.next_photo,
-                              onTap: () => _move(1),
+                              label: l10n.next_photo,
+                              onTap: () => _changePhoto(1),
                             ),
                           ],
                         ),

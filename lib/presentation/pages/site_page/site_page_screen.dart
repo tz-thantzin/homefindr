@@ -10,14 +10,15 @@ import '../../../domain/models/site_page.dart';
 import '../../widgets/common/async_view.dart';
 import '../../widgets/common/markup_view.dart';
 import '../../widgets/common/page_parts.dart';
+import '../../widgets/common/section_title.dart';
 import '../../widgets/layout/site_scaffold.dart';
 import '../../widgets/page_not_found.dart';
 
-/// A page that the team wrote, such as the privacy policy.
+/// A page written by the team, e.g. the privacy policy.
 class SitePageScreen extends ConsumerWidget {
   const SitePageScreen({super.key, required this.pageId});
 
-  static const double _lineLength = 680;
+  static const double _maxTextWidth = 680;
 
   final String pageId;
 
@@ -38,8 +39,8 @@ class SitePageScreen extends ConsumerWidget {
               builder: (page) => Align(
                 alignment: Alignment.centerLeft,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _lineLength),
-                  child: _Words(page!),
+                  constraints: const BoxConstraints(maxWidth: _maxTextWidth),
+                  child: _PageContent(page!),
                 ),
               ),
             ),
@@ -50,30 +51,30 @@ class SitePageScreen extends ConsumerWidget {
   }
 }
 
-class _Words extends StatelessWidget {
-  const _Words(this.page);
+class _PageContent extends StatelessWidget {
+  const _PageContent(this.page);
 
   final SitePage page;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final language = context.languageCode;
     final updatedAt = page.updatedAt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(page.titleIn(language), style: context.displayText)),
+        PageTitle(page.titleIn(language)),
         if (updatedAt != null) ...[
           const SizedBox(height: s8),
           Text(
-            words.page_changed(DateFormat.yMMMMd(language).format(updatedAt.toLocal())),
+            l10n.page_changed(DateFormat.yMMMMd(language).format(updatedAt.toLocal())),
             style: context.bodyText.muted,
           ),
         ],
         if (page.isDraft) ...[
           const SizedBox(height: s8),
-          Text(words.page_draft, style: context.strongText),
+          Text(l10n.page_draft, style: context.strongText),
         ],
         const SizedBox(height: s28),
         MarkupView(page.bodyIn(language)),

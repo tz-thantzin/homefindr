@@ -1,7 +1,7 @@
-/// A piece of a line. A link has an address.
+/// A run of text with one style. Links have an `href`.
 typedef MarkupPiece = ({String text, bool isBold, String? href});
 
-/// A part of a page that the team wrote.
+/// A block of team-written content.
 sealed class MarkupBlock {
   const MarkupBlock();
 }
@@ -29,8 +29,8 @@ final RegExp _safe = RegExp(r'^(https://|mailto:|tel:|/(?!/))');
 final RegExp _heading = RegExp(r'^#{1,6}\s+');
 final RegExp _item = RegExp(r'^[-*•]\s+');
 
-/// Reads the few marks that the admin app offers: `## heading`, `- list`, `**bold**` and
-/// `[link](https://…)`. An empty line starts a new paragraph.
+/// Parses the small Markdown subset the admin app supports: `## heading`, `- list`, `**bold**` and
+/// `[link](https://…)`. A blank line starts a new paragraph.
 List<MarkupBlock> readMarkup(String source) {
   final blocks = <MarkupBlock>[];
   var isNew = true;

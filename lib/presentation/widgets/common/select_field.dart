@@ -9,7 +9,7 @@ import 'app_popover.dart';
 import 'choice.dart';
 import 'pressable.dart';
 
-/// A field that shows its value and opens something to change it.
+/// Button styled as a form field. Shows the current value.
 class FieldButton extends StatelessWidget {
   const FieldButton({
     super.key,
@@ -24,7 +24,7 @@ class FieldButton extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
 
-  /// Names the field inside its own frame.
+  /// Label drawn inside the field.
   final String? caption;
   final bool isHint;
   final bool isUsed;
@@ -80,7 +80,7 @@ class FieldButton extends StatelessWidget {
   }
 }
 
-/// One value out of a list.
+/// Labeled dropdown for picking one option.
 class SelectField<T> extends StatelessWidget {
   const SelectField({
     super.key,
@@ -97,7 +97,7 @@ class SelectField<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
-  /// The heading that an option stands under.
+  /// Group header for an option, if the list is grouped.
   final String Function(T value)? groupOf;
   final bool isOnNavy;
 
@@ -134,7 +134,49 @@ class SelectField<T> extends StatelessWidget {
   }
 }
 
-/// The lines of an open menu, built as they come into view because some lists are long.
+/// Dropdown with its label inside the field, for bars where space is tight.
+class MenuField<T> extends StatelessWidget {
+  const MenuField({
+    super.key,
+    required this.caption,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.text,
+  });
+
+  final String caption;
+  final List<Option<T>> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  /// Replaces the label of the selected option, e.g. with a shorter one.
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPopover(
+      width: 240,
+      padding: const EdgeInsets.symmetric(vertical: s8),
+      anchorBuilder: (context, toggle) => FieldButton(
+        caption: caption,
+        text: text ?? options.firstWhere((option) => option.value == value).label,
+        isUsed: value != null,
+        onTap: toggle,
+      ),
+      panelBuilder: (context, close) => OptionList<T>(
+        options: options,
+        value: value,
+        onChosen: (value) {
+          close();
+          onChanged(value);
+        },
+      ),
+    );
+  }
+}
+
+/// Dropdown content. Built lazily because some lists are long.
 class OptionList<T> extends StatelessWidget {
   const OptionList({
     super.key,

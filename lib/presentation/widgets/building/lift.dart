@@ -18,14 +18,14 @@ import '../common/section_title.dart';
 import '../property/building_elevation.dart';
 import '../property/property_card.dart';
 
-/// Ride it up and down the building, and each floor shows its homes.
+/// Interactive floor picker that lists the homes on the selected floor.
 class Lift extends StatefulWidget {
   const Lift({super.key, required this.building, required this.homes, this.askedFloor});
 
   final Building building;
   final List<Property> homes;
 
-  /// Where to start. The lowest floor with a home when null.
+  /// Initial floor. Defaults to the lowest floor with an available home.
   final int? askedFloor;
 
   @override
@@ -33,18 +33,18 @@ class Lift extends StatefulWidget {
 }
 
 class _LiftState extends State<Lift> {
-  late int _floor = _startFloor();
+  late int _floor = _initialFloor();
 
-  int _startFloor() {
-    final asked = widget.askedFloor;
-    if (asked != null && asked >= 1 && asked <= widget.building.floors) return asked;
-    return widget.homes.map((home) => home.floor).nonNulls.fold<int?>(null, (lowest, floor) {
-          return lowest == null || floor < lowest ? floor : lowest;
-        }) ??
-        1;
+  int _initialFloor() {
+    final requested = widget.askedFloor;
+    if (requested != null && requested >= 1 && requested <= widget.building.floors) {
+      return requested;
+    }
+    final floors = widget.homes.map((home) => home.floor).nonNulls;
+    return floors.isEmpty ? 1 : floors.reduce(math.min);
   }
 
-  void _rideTo(int floor) {
+  void _selectFloor(int floor) {
     if (floor != _floor) setState(() => _floor = floor);
   }
 
@@ -54,22 +54,22 @@ class _LiftState extends State<Lift> {
     for (final home in widget.homes) {
       if (home.floor case final floor?) byFloor.putIfAbsent(floor, () => []).add(home);
     }
-    final here = byFloor[_floor] ?? const <Property>[];
-    final title = context.localization.floor_homes(_floor, here.length);
+    final homesOnFloor = byFloor[_floor] ?? const <Property>[];
+    final title = context.localization.floor_homes(_floor, homesOnFloor.length);
 
-    final shaft = _LiftPanel(
+    final panel = _LiftPanel(
       building: widget.building,
       lit: {for (final MapEntry(:key, :value) in byFloor.entries) key: value.length},
       floor: _floor,
       floorLabel: title,
-      onRide: _rideTo,
+      onRide: _selectFloor,
     );
     final floor = _FloorHomes(
       title: title,
       litFloors: byFloor.keys.toList()..sort(),
       floor: _floor,
-      homes: here,
-      onRide: _rideTo,
+      homes: homesOnFloor,
+      onRide: _selectFloor,
     );
 
     return Gutter(
@@ -78,20 +78,20 @@ class _LiftState extends State<Lift> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: s32,
               children: [
-                Expanded(flex: 5, child: shaft),
+                Expanded(flex: 5, child: panel),
                 Expanded(flex: 6, child: floor),
               ],
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: s32,
-              children: [shaft, floor],
+              children: [panel, floor],
             ),
     );
   }
 }
 
-/// The number of the floor beside the building.
+/// Navy panel with the current floor number and the draggable building.
 class _LiftPanel extends StatelessWidget {
   const _LiftPanel({
     required this.building,
@@ -109,7 +109,7 @@ class _LiftPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final padding = context.isMobile ? s20 : s32;
     final numberSize = (context.screenWidth * 0.06).clamp(56.0, 88.0);
     final height = context.isDesktop
@@ -132,14 +132,14 @@ class _LiftPanel extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SectionTitle(words.lift_title, color: kAlabaster),
+                      SectionTitle(l10n.lift_title, color: kAlabaster),
                       const SizedBox(height: s12),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 280),
-                        child: Text(words.lift_how, style: context.bodyText.mutedOnNavy),
+                        child: Text(l10n.lift_how, style: context.bodyText.mutedOnNavy),
                       ),
                       SizedBox(height: context.isDesktop ? s56 : s32),
-                      Text(words.floor, style: context.bodyText.onNavy),
+                      Text(l10n.floor, style: context.bodyText.onNavy),
                       RollingNumber(
                         floor,
                         style: context.displayText.onNavy.copyWith(
@@ -167,7 +167,7 @@ class _LiftPanel extends StatelessWidget {
   }
 }
 
-/// The building with a knob at its side. Drag anywhere along it, or use the keys.
+/// Vertical slider drawn as a building. Supports dragging, tapping and the keyboard.
 class LiftShaft extends StatefulWidget {
   const LiftShaft({
     super.key,
@@ -183,10 +183,10 @@ class LiftShaft extends StatefulWidget {
   final Map<int, int> lit;
   final int floor;
 
-  /// The floor and its homes in words.
+  /// Spoken value for screen readers.
   final String floorLabel;
 
-  /// A low building would otherwise take the whole panel.
+  /// Caps the width. Otherwise a low building would scale up to fill the panel.
   final double widest;
   final ValueChanged<int> onRide;
 
@@ -196,33 +196,33 @@ class LiftShaft extends StatefulWidget {
 
 class _LiftShaftState extends State<LiftShaft> {
   static const double _railWidth = s56;
-  static const int _leap = 5;
+  static const int _pageStep = 5;
 
   bool _isDragging = false;
   bool _isFocused = false;
 
-  int get _floors => widget.building.floors;
+  int get _floorCount => widget.building.floors;
 
-  static final Map<LogicalKeyboardKey, int> _steps = {
+  static final Map<LogicalKeyboardKey, int> _keySteps = {
     LogicalKeyboardKey.arrowUp: 1,
     LogicalKeyboardKey.arrowRight: 1,
     LogicalKeyboardKey.arrowDown: -1,
     LogicalKeyboardKey.arrowLeft: -1,
-    LogicalKeyboardKey.pageUp: _leap,
-    LogicalKeyboardKey.pageDown: -_leap,
+    LogicalKeyboardKey.pageUp: _pageStep,
+    LogicalKeyboardKey.pageDown: -_pageStep,
   };
 
-  void _rideBy(int step) => widget.onRide((widget.floor + step).clamp(1, _floors));
+  void _moveBy(int step) => widget.onRide((widget.floor + step).clamp(1, _floorCount));
 
-  KeyEventResult _rideByKey(FocusNode _, KeyEvent event) {
+  KeyEventResult _onKeyEvent(FocusNode _, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.home:
         widget.onRide(1);
       case LogicalKeyboardKey.end:
-        widget.onRide(_floors);
-      case final key when _steps.containsKey(key):
-        _rideBy(_steps[key]!);
+        widget.onRide(_floorCount);
+      case final key when _keySteps.containsKey(key):
+        _moveBy(_keySteps[key]!);
       default:
         return KeyEventResult.ignored;
     }
@@ -239,28 +239,28 @@ class _LiftShaftState extends State<LiftShaft> {
           widget.widest / drawing.width,
         );
         final Size(:width, :height) = drawing * scale;
-        void rideTo(Offset position) =>
-            widget.onRide(BuildingElevation.floorAt(position.dy / height, _floors));
+        void selectFloorAt(Offset position) =>
+            widget.onRide(BuildingElevation.floorAt(position.dy / height, _floorCount));
 
         return Semantics(
           slider: true,
           label: context.localization.floor,
           value: widget.floorLabel,
-          increasedValue: '${math.min(widget.floor + 1, _floors)}',
+          increasedValue: '${math.min(widget.floor + 1, _floorCount)}',
           decreasedValue: '${math.max(widget.floor - 1, 1)}',
-          onIncrease: () => _rideBy(1),
-          onDecrease: () => _rideBy(-1),
+          onIncrease: () => _moveBy(1),
+          onDecrease: () => _moveBy(-1),
           child: Focus(
-            onKeyEvent: _rideByKey,
+            onKeyEvent: _onKeyEvent,
             onFocusChange: (isFocused) => setState(() => _isFocused = isFocused),
             child: MouseRegion(
               cursor: _isDragging ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                // Down, not start: a press takes the lift there without any dragging.
-                onVerticalDragDown: (details) => rideTo(details.localPosition),
+                // Use `down` instead of `start` so a plain tap also selects a floor.
+                onVerticalDragDown: (details) => selectFloorAt(details.localPosition),
                 onVerticalDragStart: (_) => setState(() => _isDragging = true),
-                onVerticalDragUpdate: (details) => rideTo(details.localPosition),
+                onVerticalDragUpdate: (details) => selectFloorAt(details.localPosition),
                 onVerticalDragEnd: (_) => setState(() => _isDragging = false),
                 onVerticalDragCancel: () => setState(() => _isDragging = false),
                 child: SizedBox(
@@ -286,7 +286,7 @@ class _LiftShaftState extends State<LiftShaft> {
                         curve: kMotionCurve,
                         left: width,
                         top:
-                            BuildingElevation.placeOf(widget.floor, _floors) * height -
+                            BuildingElevation.placeOf(widget.floor, _floorCount) * height -
                             kTouchTarget / 2,
                         child: _Knob(isHeld: _isDragging, isFocused: _isFocused),
                       ),
@@ -333,7 +333,7 @@ class _Knob extends StatelessWidget {
   }
 }
 
-/// The floors with a light, and the homes on the one where the lift is.
+/// Floor shortcuts and the homes on the current floor.
 class _FloorHomes extends StatelessWidget {
   const _FloorHomes({
     required this.title,
@@ -378,14 +378,14 @@ class _FloorHomes extends StatelessWidget {
           const SizedBox(height: s24),
           if (cards.isNotEmpty)
             TweenAnimationBuilder(
-              // Another floor, so its homes arrive anew.
+              // Restarts the entrance animation on every floor change.
               key: ValueKey(floor),
               duration: context.prefersReducedMotion ? Duration.zero : kMotionSettle,
               curve: kMotionCurve,
               tween: Tween<double>(begin: 0, end: 1),
-              builder: (context, arrived, child) => Opacity(
-                opacity: arrived,
-                child: Transform.translate(offset: Offset(0, s16 * (1 - arrived)), child: child),
+              builder: (context, progress, child) => Opacity(
+                opacity: progress,
+                child: Transform.translate(offset: Offset(0, s16 * (1 - progress)), child: child),
               ),
               child: cards.length > 1
                   ? EvenGrid(columns: context.isMobile ? 1 : 2, children: cards)

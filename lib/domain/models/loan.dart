@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-/// Equal monthly payments. Real loans often start with a lower rate for the first few years.
+/// Fixed-rate loan with equal monthly payments. Real ones often start with a few cheaper years.
 class Loan {
   const Loan({
     required this.price,
@@ -9,7 +9,7 @@ class Loan {
     this.rate = usualRate,
   });
 
-  /// Usual figures in Thailand.
+  /// Typical terms in Thailand.
   static const int usualDownPayment = 20;
   static const int usualYears = 25;
   static const double usualRate = 6;
@@ -18,7 +18,7 @@ class Loan {
   final int downPaymentPercent;
   final int years;
 
-  /// Percent a year.
+  /// Annual interest rate in percent.
   final double rate;
 
   double get downPayment => price * downPaymentPercent / 100;

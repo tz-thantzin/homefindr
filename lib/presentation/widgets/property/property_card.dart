@@ -20,10 +20,10 @@ import 'photo_strip.dart';
 import 'property_badges.dart';
 
 enum PropertyCardLayout {
-  /// Photo on top, for a grid.
+  /// Photo on top. For grids.
   tall,
 
-  /// Photo on the left, for a list.
+  /// Photo on the left. For lists.
   wide,
 }
 
@@ -81,7 +81,7 @@ class _CardPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final gone = property.goneReason(DateTime.now());
     return Stack(
       children: [
@@ -96,8 +96,8 @@ class _CardPhoto extends StatelessWidget {
             alignment: Alignment.topLeft,
             child: IgnorePointer(
               child: gone == null
-                  ? ConfirmedBadge(words.confirmed(property))
-                  : PaperBadge(words.listing_gone_short(gone.name)),
+                  ? ConfirmedBadge(l10n.confirmed(property))
+                  : PaperBadge(l10n.listing_gone_short(gone.name)),
             ),
           ),
         ),
@@ -120,9 +120,9 @@ class _CardFacts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final name = context.nameOf(property.building);
-    final terms = words.termsOf(property, city);
+    final terms = l10n.termsOf(property, city);
     final lineId = property.goneReason(DateTime.now()) == null ? property.lineId : null;
 
     final description = Pressable(
@@ -133,9 +133,9 @@ class _CardFacts extends StatelessWidget {
         children: [
           PriceText(
             formatMoney(property.price, city.currency),
-            period: property.isRent ? words.a_month : null,
+            period: property.isRent ? l10n.a_month : null,
           ),
-          Text(words.pricePerSqm(property, city), style: context.smallText.muted),
+          Text(l10n.pricePerSqm(property, city), style: context.smallText.muted),
           if (terms != null)
             Padding(
               padding: const EdgeInsets.only(top: s4),
@@ -146,14 +146,9 @@ class _CardFacts extends StatelessWidget {
             name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: context.strongText.copyWith(
-              fontSize: tx18,
-              decoration: isHovered ? TextDecoration.underline : null,
-              decorationColor: kBronze,
-              decorationThickness: 2,
-            ),
+            style: context.strongText.copyWith(fontSize: tx18).underlinedOnHover(isHovered),
           ),
-          Text(words.placeOf(property.building, city), style: context.bodyText.muted),
+          Text(l10n.placeOf(property.building, city), style: context.bodyText.muted),
           const SizedBox(height: s12),
           _FactIcons(property: property),
         ],
@@ -178,7 +173,7 @@ class _CardFacts extends StatelessWidget {
                 ),
               ),
               if (lineId != null)
-                LineButton(lineId: lineId, label: 'LINE', about: words.line_about(name)),
+                LineButton(lineId: lineId, label: 'LINE', about: l10n.line_about(name)),
             ],
           ),
         ],

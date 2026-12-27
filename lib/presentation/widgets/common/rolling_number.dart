@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/constant_motion.dart';
 import '../../../core/extensions/context_ex.dart';
 
-/// Each digit turns to its new value like the wheel of a counter.
+/// Number whose digits roll like an odometer.
 class RollingNumber extends StatelessWidget {
   const RollingNumber(this.value, {super.key, required this.style});
 
@@ -20,7 +20,8 @@ class RollingNumber extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (index, digit) in digits.indexed)
-            // Counting from the right keeps the units in place when a digit is added.
+            // Key from the right, so the ones digit stays the same wheel when the number gets
+            // longer.
             _Wheel(key: ValueKey(digits.length - index), digit: digit, style: style),
         ],
       ),

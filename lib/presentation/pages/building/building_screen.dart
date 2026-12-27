@@ -26,13 +26,13 @@ import '../../widgets/common/section_title.dart';
 import '../../widgets/layout/site_scaffold.dart';
 import '../../widgets/page_not_found.dart';
 
-/// One building: what it costs to live there, and a lift to every home in it.
+/// Building overview, with a floor picker and every available home.
 class BuildingScreen extends ConsumerWidget {
   const BuildingScreen({super.key, required this.buildingId, this.askedFloor});
 
   final String buildingId;
 
-  /// The floor in the address.
+  /// Floor from the URL.
   final int? askedFloor;
 
   @override
@@ -46,28 +46,14 @@ class BuildingScreen extends ConsumerWidget {
     final (city, units) = (cityResult?.value, homes.value);
 
     if (building == null || city == null || units == null) {
-      final hasFailed = [
-        result,
-        homes,
-        ?cityResult,
-      ].any((value) => value.hasError && !value.isLoading);
-      return SiteScaffold(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Gutter(
-              vertical: s48,
-              child: hasFailed
-                  ? Notice.failure(
-                      context,
-                      onRetry: () => ref
-                        ..invalidate(buildingProvider(buildingId))
-                        ..invalidate(buildingHomesProvider(buildingId))
-                        ..invalidate(citiesProvider),
-                    )
-                  : const Skeleton(height: 560, radius: kRadiusSheet),
-            ),
-          ),
-        ],
+      return SiteScaffold.pending(
+        context,
+        results: [result, homes, ?cityResult],
+        skeletonHeight: 560,
+        onRetry: () => ref
+          ..invalidate(buildingProvider(buildingId))
+          ..invalidate(buildingHomesProvider(buildingId))
+          ..invalidate(citiesProvider),
       );
     }
 
@@ -92,7 +78,7 @@ class BuildingScreen extends ConsumerWidget {
   }
 }
 
-/// The name, and in a few lines what it costs and what is there.
+/// Building name with its price ranges and facilities.
 class _Facts extends StatelessWidget {
   const _Facts({required this.building, required this.homes, required this.city});
 
@@ -100,7 +86,7 @@ class _Facts extends StatelessWidget {
   final List<Property> homes;
   final City city;
 
-  /// From the cheapest to the dearest, or [none] when there is no home.
+  /// Price range for a deal, or [none] if there are no homes.
   String _pricesOf(BuildContext context, Deal deal, String none) {
     final prices = [
       for (final home in homes)
@@ -114,24 +100,24 @@ class _Facts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(context.nameOf(building), style: context.displayText)),
+        PageTitle(context.nameOf(building)),
         const SizedBox(height: s16),
-        Text(words.buildingLead(building, city), style: context.titleText.muted),
+        Text(l10n.buildingLead(building, city), style: context.titleText.muted),
       ],
     );
     final facts = Column(
       children: [
         for (final (label, value, isStrong) in [
-          (words.rent_range, _pricesOf(context, Deal.rent, words.none_to_rent), true),
-          (words.sale_range, _pricesOf(context, Deal.sale, words.none_for_sale), true),
-          if (words.shoppingCenterOf(building) case final center?)
-            (words.nearest_shopping_center, center, false),
+          (l10n.rent_range, _pricesOf(context, Deal.rent, l10n.none_to_rent), true),
+          (l10n.sale_range, _pricesOf(context, Deal.sale, l10n.none_for_sale), true),
+          if (l10n.shoppingCenterOf(building) case final center?)
+            (l10n.nearest_shopping_center, center, false),
           if (building.facilities.isNotEmpty)
-            (words.facilities, building.facilities.map(words.facility).join(', '), false),
+            (l10n.facilities, building.facilities.map(l10n.facility).join(', '), false),
         ])
           Container(
             width: double.infinity,
@@ -181,21 +167,21 @@ class _AllHomes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
-    final around = words.nameAround(building, city);
+    final l10n = context.localization;
+    final around = l10n.nameAround(building, city);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(words.building_all_homes(homes.length)),
+        SectionTitle(l10n.building_all_homes(homes.length)),
         if (homes.isNotEmpty) ...[
           const SizedBox(height: s28),
           UnitList(homes: homes, city: city),
         ] else ...[
           const SizedBox(height: s12),
-          Text(words.building_empty(around), style: context.bodyText),
+          Text(l10n.building_empty(around), style: context.bodyText),
           const SizedBox(height: s28),
           AppButton(
-            label: words.homes_nearby(building.whereKind, around),
+            label: l10n.homes_nearby(building.whereKind, around),
             onPressed: () => context.go(
               RoutePath.landing(PropertyFilters(cityId: city.id, near: placeAround(building))),
             ),

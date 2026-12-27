@@ -17,7 +17,7 @@ import '../network/api_client.dart';
 import '../network/supabase_api.dart';
 import 'session_provider.dart';
 
-/// Tests replace this one to answer without a network.
+/// Overridden in tests to stub the network.
 final httpClientProvider = Provider<http.Client>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
@@ -28,12 +28,12 @@ final apiClientProvider = Provider<ApiClient>(
   (ref) => ApiClient(client: ref.watch(httpClientProvider)),
 );
 
-/// Asks as a stranger, which is all that a public page needs.
+/// Anonymous access. Enough for every public page.
 final supabaseApiProvider = Provider<SupabaseApi>(
   (ref) => SupabaseApi(ref.watch(apiClientProvider)),
 );
 
-/// Asks as whoever is signed in.
+/// Same API, authenticated as the signed-in user.
 final visitorApiProvider = Provider<SupabaseApi>(
   (ref) => SupabaseApi(
     ref.watch(apiClientProvider),

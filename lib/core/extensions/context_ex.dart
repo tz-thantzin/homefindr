@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../domain/models/city.dart';
@@ -6,31 +8,25 @@ import '../../l10n/app_localizations.dart';
 import '../constants/constant_sizes.dart';
 
 extension ContextX on BuildContext {
+  static const double _tabletMinWidth = 780;
+  static const double _desktopMinWidth = 1100;
+
   double get screenWidth => MediaQuery.sizeOf(this).width;
   double get screenHeight => MediaQuery.sizeOf(this).height;
 
-  /// mobile < 780
-  bool get isMobile => screenWidth < 780;
+  bool get isMobile => screenWidth < _tabletMinWidth;
+  bool get isTablet => !isMobile && !isDesktop;
+  bool get isDesktop => screenWidth >= _desktopMinWidth;
 
-  /// tablet >= 780 and < 1100
-  bool get isTablet => screenWidth >= 780 && screenWidth < 1100;
-
-  /// desktop >= 1100
-  bool get isDesktop => screenWidth >= 1100;
-
-  /// One of three values, by the width of the screen.
+  /// Picks a value for the current breakpoint. Tablet falls back to desktop.
   T responsive<T>({required T mobile, T? tablet, required T desktop}) {
     if (isMobile) return mobile;
     return isDesktop ? desktop : tablet ?? desktop;
   }
 
-  /// The space beside the one centred column that every page uses. It is padding, so a background
-  /// or a scrolling row can still reach the edge of the screen.
-  double get gutter {
-    final least = isMobile ? s16 : s32;
-    final beside = (screenWidth - kMaxContentWidth) / 2;
-    return beside > least ? beside : least;
-  }
+  /// Horizontal inset that centers page content. Applied as padding rather than a max width, so
+  /// backgrounds and horizontal scrollers can still run edge to edge.
+  double get gutter => math.max(isMobile ? s16 : s32, (screenWidth - kMaxContentWidth) / 2);
 
   bool get prefersReducedMotion => MediaQuery.disableAnimationsOf(this);
 

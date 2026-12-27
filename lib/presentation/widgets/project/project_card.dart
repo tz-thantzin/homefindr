@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/constant_colors.dart';
 import '../../../core/constants/constant_sizes.dart';
 import '../../../core/extensions/context_ex.dart';
 import '../../../core/extensions/theme_ex.dart';
@@ -26,7 +25,7 @@ class ProjectCard extends ConsumerWidget {
     final city = ref.watch(cityProvider(project.cityId)).value;
     if (city == null) return const Skeleton(height: 420);
 
-    final words = context.localization;
+    final l10n = context.localization;
     final photo = project.photos.firstOrNull;
     final district = project.district;
 
@@ -44,7 +43,7 @@ class ProjectCard extends ConsumerWidget {
                 fit: StackFit.expand,
                 children: [
                   PropertyPhotoView(photo, alt: photo?.altIn(context.languageCode) ?? ''),
-                  Positioned(top: s12, left: s12, child: PaperBadge(words.readyOf(project))),
+                  Positioned(top: s12, left: s12, child: PaperBadge(l10n.readyOf(project))),
                 ],
               ),
             ),
@@ -54,16 +53,13 @@ class ProjectCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PriceText(words.project_from(formatMoney(project.priceFrom, city.currency))),
+                    PriceText(l10n.project_from(formatMoney(project.priceFrom, city.currency))),
                     const SizedBox(height: s8),
                     Text(
                       context.nameOf(project),
-                      style: context.strongText.copyWith(
-                        fontSize: tx18,
-                        decoration: isHovered ? TextDecoration.underline : null,
-                        decorationColor: kBronze,
-                        decorationThickness: 2,
-                      ),
+                      style: context.strongText
+                          .copyWith(fontSize: tx18)
+                          .underlinedOnHover(isHovered),
                     ),
                     Text(
                       district == null ? context.cityName(city) : context.nameOf(district),
@@ -75,9 +71,9 @@ class ProjectCard extends ConsumerWidget {
                       spacing: s16,
                       children: [
                         for (final fact in [
-                          words.project_kind(project.kind),
-                          ?words.bedroomsOf(project),
-                          ?words.sizesOf(project),
+                          l10n.project_kind(project.kind),
+                          ?l10n.bedroomsOf(project),
+                          ?l10n.sizesOf(project),
                         ])
                           Text(fact, style: context.smallText),
                       ],

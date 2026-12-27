@@ -12,13 +12,13 @@ import '../config/app_config.dart';
 import '../network/api_client.dart';
 import 'api_providers.dart';
 
-// Places and settings change a few times a week, so each is asked for once and kept.
+// Places and settings rarely change, so these are fetched once and kept for the session.
 
 final citiesProvider = FutureProvider<List<City>>(
   (ref) => ref.watch(placeRepositoryProvider).cities(),
 );
 
-/// An address can name any city. An unknown or closed one becomes the first.
+/// Falls back to the first city if the ID is unknown or the city is closed.
 final cityProvider = FutureProvider.family<City, String>((ref, id) async {
   final cities = await ref.watch(citiesProvider.future);
   return cities.firstWhere((city) => city.id == id, orElse: () => cities.first);
@@ -36,7 +36,7 @@ final siteSettingsProvider = FutureProvider<SiteSettings>(
   (ref) => ref.watch(siteRepositoryProvider).settings(),
 );
 
-/// The pages that the foot of the site links to, without their text.
+/// Footer pages, titles only. Use [sitePageProvider] for the body.
 final sitePagesProvider = FutureProvider<List<SitePage>>(
   (ref) => ref.watch(siteRepositoryProvider).pages(),
 );
@@ -49,7 +49,7 @@ final projectsProvider = FutureProvider<List<Project>>(
   (ref) => ref.watch(projectRepositoryProvider).all(),
 );
 
-/// How to draw the streets of the world. Without an answer the trains still have their map.
+/// Base map style. Null on failure, and the train lines still draw without it.
 final streetsProvider = FutureProvider<Json?>((ref) async {
   final client = ref.watch(httpClientProvider);
   try {
@@ -60,7 +60,7 @@ final streetsProvider = FutureProvider<Json?>((ref) async {
   }
 });
 
-/// The city a visitor last looked at, for the pages that name none.
+/// Last city the user looked at. Used by pages that aren't tied to one.
 class LastCityNotifier extends Notifier<String> {
   @override
   String build() => City.firstId;

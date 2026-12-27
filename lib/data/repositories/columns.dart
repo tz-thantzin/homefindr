@@ -1,4 +1,4 @@
-/// What to ask the API for. The names on the left of a colon are ours.
+/// PostgREST select lists. `ours:theirs` renames a column or relation in the response.
 abstract final class Columns {
   static const String station = 'id,name_en,name_th,lat,lon';
   static const String area = 'id,name_en,name_th';

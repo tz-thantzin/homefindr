@@ -16,7 +16,7 @@ import '../common/pressable.dart';
 import '../common/section_title.dart';
 import '../property/building_elevation.dart';
 
-/// The buildings with the most homes, each drawn with its own number of floors.
+/// Buildings with the most homes, drawn to their actual number of floors.
 class BuildingsSection extends ConsumerWidget {
   const BuildingsSection({super.key, required this.city});
 
@@ -51,7 +51,7 @@ class _BuildingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final (:building, :homes, :lowestRent) = busy;
 
     return Pressable(
@@ -85,27 +85,24 @@ class _BuildingCard extends StatelessWidget {
                     children: [
                       Text(
                         context.nameOf(building),
-                        style: context.strongText.copyWith(
-                          fontSize: tx18,
-                          decoration: isHovered ? TextDecoration.underline : null,
-                          decorationColor: kBronze,
-                          decorationThickness: 2,
-                        ),
+                        style: context.strongText
+                            .copyWith(fontSize: tx18)
+                            .underlinedOnHover(isHovered),
                       ),
                       Text(
-                        words.building_place(
+                        l10n.building_place(
                           building.floors,
                           building.whereKind,
-                          words.nameAround(building, city),
+                          l10n.nameAround(building, city),
                         ),
                         style: context.smallText.muted,
                       ),
                       const SizedBox(height: s24),
                       const Spacer(),
-                      Text(words.homes_count(homes), style: context.bodyText),
+                      Text(l10n.homes_count(homes), style: context.bodyText),
                       if (lowestRent != null)
                         Text(
-                          words.building_from(formatMoney(lowestRent, city.currency)),
+                          l10n.building_from(formatMoney(lowestRent, city.currency)),
                           style: context.strongText.tabular,
                         ),
                     ],

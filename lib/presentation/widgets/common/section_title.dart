@@ -6,7 +6,19 @@ import '../../../core/extensions/theme_ex.dart';
 import 'app_button.dart';
 import 'page_parts.dart';
 
-/// The heading of a part of a page, for screen readers as well.
+/// Page heading, marked as a header for screen readers.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(header: true, child: Text(text, style: context.displayText));
+  }
+}
+
+/// Section heading, marked as a header for screen readers.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.color});
 
@@ -22,7 +34,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// Cards in a grid, or in a row to swipe where the screen is narrow, under their heading.
+/// Titled group of cards. A grid on wide screens, a horizontal scroller on mobile.
 class CardSection extends StatelessWidget {
   const CardSection({
     super.key,

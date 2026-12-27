@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The building under the pointer. The homes in the list and the prices on the map share it.
+/// The hovered building, shared by the result list and the map.
 class HighlightedBuildingNotifier extends Notifier<String?> {
   @override
   String? build() => null;
 
   void show(String buildingId) => state = buildingId;
 
-  /// Only the one that is lit goes out, because the next may light up before the last says so.
+  /// Only clears its own highlight. The next item's enter can fire before this one's exit.
   void hide(String buildingId) {
     if (state == buildingId) state = null;
   }

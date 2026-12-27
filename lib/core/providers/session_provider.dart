@@ -6,58 +6,58 @@ import '../../domain/models/session.dart';
 import 'api_providers.dart';
 import 'storage_provider.dart';
 
-/// Who is signed in on this device. Null for a stranger.
+/// The signed-in session, or null.
 class SessionNotifier extends Notifier<Session?> {
-  static const String _key = 'session';
+  static const String _storageKey = 'session';
 
-  Future<Session>? _renewal;
+  Future<Session>? _pendingRenewal;
 
   @override
   Session? build() => _read();
 
   Session? _read() {
-    final text = ref.read(storageProvider).getString(_key);
+    final text = ref.read(storageProvider).getString(_storageKey);
     if (text == null) return null;
     try {
       return Session.fromJson(jsonDecode(text) as Map<String, dynamic>);
     } on Object {
-      // Written by an older version. Signing in again puts it right.
+      // Saved by an older version. The user just signs in again.
       return null;
     }
   }
 
-  Future<void> _keep(Session? session) async {
+  Future<void> _save(Session? session) async {
     state = session;
     final storage = ref.read(storageProvider);
     if (session == null) {
-      await storage.remove(_key);
+      await storage.remove(_storageKey);
     } else {
-      await storage.setString(_key, jsonEncode(session.toJson()));
+      await storage.setString(_storageKey, jsonEncode(session.toJson()));
     }
   }
 
   Future<void> signIn({required String email, required String code}) async {
-    await _keep(await ref.read(authRepositoryProvider).tradeCode(email, code));
+    await _save(await ref.read(authRepositoryProvider).tradeCode(email, code));
   }
 
   Future<void> signOut() async {
-    final ended = state;
-    await _keep(null);
-    if (ended == null) return;
+    final session = state;
+    await _save(null);
+    if (session == null) return;
     try {
-      await ref.read(authRepositoryProvider).end(ended);
+      await ref.read(authRepositoryProvider).end(session);
     } on Exception {
-      // This device has forgotten it either way, and it runs out by itself.
+      // Already signed out locally, and the token expires on its own.
     }
   }
 
-  /// A token that still works for the next request. Throws [SignedOut] when there is none.
+  /// Returns a valid access token, renewing it if needed. Throws [SignedOut] if there's no session.
   Future<String> freshToken() async {
     final session = state;
     if (session == null) throw const SignedOut();
     if (!session.isSpent(DateTime.now())) return session.accessToken;
-    // Each renewal spends the last one, so requests made together share it.
-    final renewed = await (_renewal ??= _renew().whenComplete(() => _renewal = null));
+    // Refresh tokens are single use, so concurrent requests have to share one renewal.
+    final renewed = await (_pendingRenewal ??= _renew().whenComplete(() => _pendingRenewal = null));
     return renewed.accessToken;
   }
 
@@ -68,7 +68,7 @@ class SessionNotifier extends Notifier<Session?> {
     final renewed = stored == null || !stored.isSpent(DateTime.now())
         ? stored
         : await ref.read(authRepositoryProvider).renew(stored);
-    await _keep(renewed);
+    await _save(renewed);
     if (renewed == null) throw const SignedOut();
     return renewed;
   }

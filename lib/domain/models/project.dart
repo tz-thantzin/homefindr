@@ -8,7 +8,7 @@ import 'property.dart';
 part 'project.freezed.dart';
 part 'project.g.dart';
 
-/// What a developer sells, before it is built or just after. Null is what nobody has said.
+/// A new development. Null fields haven't been announced by the developer.
 @freezed
 abstract class Project with _$Project implements Named {
   const Project._();
@@ -38,12 +38,12 @@ abstract class Project with _$Project implements Named {
     int? homes,
     int? floors,
 
-    /// The first day of the month it should be ready in.
+    /// First day of the expected completion month.
     DateTime? readyOn,
     int? bookingFee,
     int? downPaymentPercent,
 
-    /// What may be paid to the developer after moving in.
+    /// Paid to the developer after moving in.
     int? installmentPercent,
     int? installmentMonths,
     double? installmentInterest,
@@ -55,10 +55,15 @@ abstract class Project with _$Project implements Named {
 
   String aboutIn(String languageCode) => about[languageCode] ?? about['en'] ?? '';
 
-  /// What [percent] of the cheapest home costs.
+  int daysSinceConfirmed(DateTime now) {
+    final days = now.difference(confirmedAt).inDays;
+    return days < 0 ? 0 : days;
+  }
+
+  /// [percent] of the starting price.
   int shareOf(int percent) => (priceFrom * percent / 100).round();
 
-  /// Left to pay when moving in. Null while the developer has not said how the price is paid.
+  /// Percent due when moving in. Null if the developer hasn't published a payment plan.
   int? get restPercent {
     if (downPaymentPercent == null && installmentPercent == null) return null;
     final rest = 100 - (downPaymentPercent ?? 0) - (installmentPercent ?? 0);

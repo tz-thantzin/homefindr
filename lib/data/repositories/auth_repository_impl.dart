@@ -8,7 +8,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   static const String _path = 'auth/v1';
 
-  /// The languages of the emails.
+  /// Languages we have email templates for.
   static const Set<String> _emailLanguages = {'en', 'th', 'my', 'ja'};
 
   final ApiClient _client;

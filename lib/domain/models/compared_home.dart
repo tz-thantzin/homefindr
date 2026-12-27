@@ -1,7 +1,7 @@
 import 'named.dart';
 import 'property.dart';
 
-/// A home that somebody ticked to compare. The tray shows it before anything is asked again.
+/// Just enough of a home to draw the compare tray without refetching it.
 class ComparedHome implements Named {
   const ComparedHome({required this.slug, required this.nameEn, required this.nameTh, this.photo});
 
@@ -19,10 +19,10 @@ class ComparedHome implements Named {
   @override
   final String nameTh;
 
-  /// The path of its main photo.
+  /// Path of the main photo.
   final String? photo;
 
-  /// Null for anything written by hand or by an older version.
+  /// Returns null for anything malformed or saved by an older version.
   static ComparedHome? tryParse(Object? json) => switch (json) {
     {'slug': final String slug, 'name_en': final String nameEn, 'name_th': final String nameTh} =>
       ComparedHome(

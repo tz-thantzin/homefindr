@@ -6,7 +6,7 @@ import '../../../core/extensions/theme_ex.dart';
 import '../../../domain/models/markup.dart';
 import '../../extensions/navigation.dart';
 
-/// Shows what the team wrote, with its headings, lists and links.
+/// Renders team-written markup.
 class MarkupView extends StatelessWidget {
   const MarkupView(this.source, {super.key});
 

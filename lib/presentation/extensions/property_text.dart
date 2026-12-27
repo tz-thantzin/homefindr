@@ -14,15 +14,15 @@ import '../widgets/common/app_glyph.dart';
 
 typedef Fact = ({String label, String value});
 
-/// What someone pays, in the order they pay it. The total is the line to remember.
+/// Cost breakdown in the order things get paid.
 typedef Costs = ({List<Fact> lines, Fact total, String? note});
 
 extension BuildingWhere on Building {
-  /// Which of the two sentences about the place fits. The names are those of the translations.
+  /// Selects the right sentence in the translations.
   String get whereKind => station == null ? 'district' : 'station';
 }
 
-/// How a home is put into words. The translations have the sentences, this has the rules.
+/// Formats listing data for display. Wording lives in the ARB files, the rules live here.
 extension PropertyText on AppLocalizations {
   String pricePerSqm(Property property, City city) =>
       price_per_sqm(formatMoney(property.price / property.sizeSqm, city.currency));
@@ -30,7 +30,7 @@ extension PropertyText on AppLocalizations {
   String confirmed(Property property) =>
       confirmed_days(property.daysSinceConfirmed(DateTime.now()));
 
-  /// Metres to the station, or the district and city where there is no train.
+  /// Walking distance to the station, or the district and city if there isn't one nearby.
   String placeOf(Building building, City city) {
     final station = building.station;
     final metres = building.metresToStation;
@@ -48,7 +48,7 @@ extension PropertyText on AppLocalizations {
     '${building.builtIn}',
   );
 
-  /// The name to put after "near" or "in".
+  /// Station, district or city, whichever is the most specific.
   String nameAround(Building building, City city) {
     final Named? around = building.station ?? building.district;
     return around?.nameIn(localeName) ?? city.nameIn(localeName);
@@ -94,7 +94,7 @@ extension PropertyText on AppLocalizations {
     if (property.quota case final owner?) (label: quota, value: quota_value(owner)),
   ];
 
-  /// The usual loan is one of Thailand, so elsewhere there is none to show.
+  /// The default terms are Thai, so other countries don't get an estimate.
   Loan? loanFor(Property property, City city) {
     if (property.isRent || !city.isInThailand) return null;
     return Loan(
@@ -103,7 +103,7 @@ extension PropertyText on AppLocalizations {
     );
   }
 
-  /// Deposit and advance, or down payment and monthly payments, in one line for a card.
+  /// One-line payment terms for a card. Null if the agent left them out.
   String? termsOf(Property property, City city) {
     if (property.isRent) {
       final (deposit, advance) = (property.depositMonths, property.advanceMonths);
@@ -164,7 +164,7 @@ extension PropertyText on AppLocalizations {
 
 String formatRate(double rate) => NumberFormat('0.##', 'en_US').format(rate);
 
-/// How a search is put into words.
+/// Formats search filters for display.
 extension FilterText on AppLocalizations {
   String placeLabel(Place place) {
     final name = place.name.nameIn(localeName);
@@ -179,14 +179,14 @@ extension FilterText on AppLocalizations {
     city.nameIn(localeName),
   );
 
-  /// The filters that the heading leaves out.
+  /// Active filters that [headingOf] doesn't mention.
   List<String> detailsOf(PropertyFilters filters, City city) => [
     if (filters.maxPrice case final price?) up_to(formatMoney(price, city.currency)),
     if (filters.bedrooms case final count?) bedrooms_option(count),
     for (final MapEntry(:key, :value) in filters.extras.entries) extraValue(key, value),
   ];
 
-  /// The heading of a search with an address in words, which says all of it.
+  /// Heading for a landing page, which has to cover the entire search.
   String landingHeadingOf(PropertyFilters filters, City city, Place? place) {
     final heading = headingOf(filters, city, place);
     if (filters.bedrooms case final count?) return with_bedrooms(heading, count);
@@ -228,9 +228,9 @@ extension FilterText on AppLocalizations {
   };
 }
 
-/// How a new project is put into words.
+/// Formats project data for display.
 extension ProjectText on AppLocalizations {
-  /// A month that is over is no news, and does not mean that people can move in.
+  /// A completion month in the past doesn't mean the project is finished, so don't show it.
   String readyOf(Project project) {
     if (project.isReady) return project_ready;
     final month = project.readyOn;

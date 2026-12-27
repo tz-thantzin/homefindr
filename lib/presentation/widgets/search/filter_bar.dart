@@ -23,37 +23,35 @@ import 'filter_sheet.dart';
 import 'place_picker.dart';
 import 'save_search.dart';
 
-/// Says in words what is searched for.
+/// Page heading that describes the current search.
 class SearchHeading extends ConsumerWidget {
   const SearchHeading({super.key, required this.filters, this.isLanding = false});
 
   final PropertyFilters filters;
 
-  /// Puts the whole search into the heading, where another leaves some of it to the fields.
+  /// Landing pages put every filter in the heading, regular searches only the main ones.
   final bool isLanding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final city = ref.watch(cityProvider(filters.cityId)).value;
     final place = ref.watch(cityMapProvider(filters.cityId)).value?.placeOf(filters.near);
+    final title = switch (city) {
+      null => '',
+      final city when isLanding => l10n.landingHeadingOf(filters, city, place),
+      final city => l10n.headingOf(filters, city, place),
+    };
     return Container(
       width: double.infinity,
       color: kPaper,
       padding: EdgeInsets.fromLTRB(context.gutter, s20, context.gutter, s8),
-      child: Semantics(
-        header: true,
-        child: Text(switch (city) {
-          null => '',
-          final city when isLanding => words.landingHeadingOf(filters, city, place),
-          final city => words.headingOf(filters, city, place),
-        }, style: context.sectionText),
-      ),
+      child: Semantics(header: true, child: Text(title, style: context.sectionText)),
     );
   }
 }
 
-/// How many homes there are, and everything that changes it.
+/// Filter controls, result count and sorting.
 class FilterBar extends ConsumerWidget {
   const FilterBar({super.key, required this.filters, required this.onChanged});
 
@@ -77,7 +75,7 @@ class FilterBar extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (context.isMobile)
-            _PhoneFields(filters: filters, city: city, map: map, onChanged: onChanged)
+            _MobileFields(filters: filters, city: city, map: map, onChanged: onChanged)
           else
             _WideFields(filters: filters, city: city, map: map, onChanged: onChanged),
           const SizedBox(height: s12),
@@ -87,7 +85,7 @@ class FilterBar extends ConsumerWidget {
           ),
           if (filters.extras.isNotEmpty) ...[
             const SizedBox(height: s8),
-            _UsedFilters(filters: filters, onChanged: onChanged),
+            _ActiveFilters(filters: filters, onChanged: onChanged),
           ],
         ],
       ),
@@ -110,13 +108,12 @@ class _WideFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final maxPrice = filters.maxPrice;
-    final bedrooms = filters.bedrooms;
     final extras = filters.extras.length;
 
     return ConstrainedBox(
-      // On a desktop each field is as wide as its number says.
+      // Sum of the desktop field widths below, plus the gaps.
       constraints: const BoxConstraints(maxWidth: 176 + 320 + 192 + 160 + 144 + s10 * 4),
       child: Row(
         spacing: s10,
@@ -124,35 +121,34 @@ class _WideFields extends StatelessWidget {
           SizedBox(
             width: 176,
             child: ChoiceBar<Deal>(
-              options: words.dealOptions,
+              options: l10n.dealOptions,
               value: filters.deal,
               onChanged: (deal) => onChanged(filters.withDeal(deal)),
             ),
           ),
           Expanded(
-            // A tablet has no room to spare, and the names of places are cut short best.
+            // Tight on tablets. Place names truncate best, so they give up the space.
             flex: context.isDesktop ? 320 : 200,
             child: PlaceField(filters: filters, onChanged: onChanged, isInFrame: true),
           ),
           Expanded(
             flex: 192,
-            child: _MenuField<int?>(
-              caption: words.budget,
+            child: MenuField<int?>(
+              caption: l10n.budget,
               text: maxPrice == null
-                  ? words.any_price
-                  : words.up_to(formatShortMoney(maxPrice, city.currency)),
-              options: words.budgetOptions(filters, city),
+                  ? l10n.any_price
+                  : l10n.up_to(formatShortMoney(maxPrice, city.currency)),
+              options: l10n.budgetOptions(filters, city),
               value: maxPrice,
               onChanged: (price) => onChanged(filters.copyWith(maxPrice: price)),
             ),
           ),
           Expanded(
             flex: 160,
-            child: _MenuField<int?>(
-              caption: words.bedrooms,
-              text: bedrooms == null ? words.any : words.bedrooms_option(bedrooms),
-              options: words.bedroomOptions,
-              value: bedrooms,
+            child: MenuField<int?>(
+              caption: l10n.bedrooms,
+              options: l10n.bedroomOptions,
+              value: filters.bedrooms,
               onChanged: (count) => onChanged(filters.copyWith(bedrooms: count)),
             ),
           ),
@@ -163,8 +159,8 @@ class _WideFields extends StatelessWidget {
               maxHeight: 520,
               padding: EdgeInsets.zero,
               anchorBuilder: (context, toggle) => FieldButton(
-                caption: words.more_filters,
-                text: words.more_used(extras),
+                caption: l10n.more_filters,
+                text: l10n.more_used(extras),
                 isUsed: extras > 0,
                 onTap: toggle,
               ),
@@ -185,44 +181,9 @@ class _WideFields extends StatelessWidget {
   }
 }
 
-/// A framed field with a list of options under it.
-class _MenuField<T> extends StatelessWidget {
-  const _MenuField({
-    required this.caption,
-    required this.text,
-    required this.options,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String caption;
-  final String text;
-  final List<Option<T>> options;
-  final T value;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppPopover(
-      width: 240,
-      padding: const EdgeInsets.symmetric(vertical: s8),
-      anchorBuilder: (context, toggle) =>
-          FieldButton(caption: caption, text: text, isUsed: value != null, onTap: toggle),
-      panelBuilder: (context, close) => OptionList<T>(
-        options: options,
-        value: value,
-        onChosen: (value) {
-          close();
-          onChanged(value);
-        },
-      ),
-    );
-  }
-}
-
-/// A phone keeps the place in view and the rest behind one button.
-class _PhoneFields extends StatelessWidget {
-  const _PhoneFields({
+/// Place button plus a single button for all other filters.
+class _MobileFields extends StatelessWidget {
+  const _MobileFields({
     required this.filters,
     required this.city,
     required this.map,
@@ -234,14 +195,14 @@ class _PhoneFields extends StatelessWidget {
   final CityMap map;
   final FiltersChanged onChanged;
 
-  Future<void> _open(BuildContext context, Widget sheet) async {
+  Future<void> _openSheet(BuildContext context, Widget sheet) async {
     final changed = await showAppSheet<PropertyFilters>(context, builder: (_) => sheet);
     if (changed != null && changed != filters) onChanged(changed);
   }
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final place = map.placeOf(filters.near);
     return Row(
       spacing: s10,
@@ -249,26 +210,26 @@ class _PhoneFields extends StatelessWidget {
         Expanded(
           flex: 19,
           child: FieldButton(
-            caption: words.place,
+            caption: l10n.place,
             text: switch (place) {
-              null => words.anywhere(context.cityName(city)),
-              final place when filters.stops > 0 => words.place_with_stops(
+              null => l10n.anywhere(context.cityName(city)),
+              final place when filters.stops > 0 => l10n.place_with_stops(
                 context.nameOf(place.name),
                 filters.stops,
               ),
-              final place => words.placeLabel(place),
+              final place => l10n.placeLabel(place),
             },
             isUsed: place != null,
-            onTap: () => _open(context, PlaceSheet(filters: filters)),
+            onTap: () => _openSheet(context, PlaceSheet(filters: filters)),
           ),
         ),
         Expanded(
           flex: 10,
           child: FieldButton(
-            caption: words.filters,
-            text: words.more_used(filters.usedCount),
+            caption: l10n.filters,
+            text: l10n.more_used(filters.usedCount),
             isUsed: filters.usedCount > 0,
-            onTap: () => _open(context, FilterSheet(filters: filters)),
+            onTap: () => _openSheet(context, FilterSheet(filters: filters)),
           ),
         ),
       ],
@@ -284,7 +245,7 @@ class _CountAndSort extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final homes = ref.watch(buildingMatchesProvider(filters)).value?.totalHomes;
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
@@ -294,7 +255,7 @@ class _CountAndSort extends ConsumerWidget {
         Semantics(
           liveRegion: true,
           child: Text(
-            homes == null ? words.updating : words.homes_found(homes),
+            homes == null ? l10n.updating : l10n.homes_found(homes),
             style: context.strongText.tabular,
           ),
         ),
@@ -319,7 +280,7 @@ class _SortMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return AppPopover(
       width: 260,
       padding: const EdgeInsets.symmetric(vertical: s8),
@@ -331,8 +292,8 @@ class _SortMenu extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: s8,
             children: [
-              if (!context.isMobile) Text(words.sort_by, style: context.smallText),
-              Text(words.sortName(filters.sort), style: context.smallStrongText),
+              if (!context.isMobile) Text(l10n.sort_by, style: context.smallText),
+              Text(l10n.sortName(filters.sort), style: context.smallStrongText),
               const GlyphIcon(AppGlyph.chevron, height: s6),
             ],
           ),
@@ -340,7 +301,7 @@ class _SortMenu extends StatelessWidget {
       ),
       panelBuilder: (context, close) => OptionList<PropertySort>(
         options: [
-          for (final sort in PropertySort.values) (value: sort, label: words.sortName(sort)),
+          for (final sort in PropertySort.values) (value: sort, label: l10n.sortName(sort)),
         ],
         value: filters.sort,
         onChosen: (sort) {
@@ -352,16 +313,16 @@ class _SortMenu extends StatelessWidget {
   }
 }
 
-/// The filters nobody can see in the bar, each with a way to take it off.
-class _UsedFilters extends StatelessWidget {
-  const _UsedFilters({required this.filters, required this.onChanged});
+/// Removable chips for filters that aren't visible in the bar.
+class _ActiveFilters extends StatelessWidget {
+  const _ActiveFilters({required this.filters, required this.onChanged});
 
   final PropertyFilters filters;
   final FiltersChanged onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Wrap(
       spacing: s8,
       runSpacing: s8,
@@ -369,7 +330,7 @@ class _UsedFilters extends StatelessWidget {
         for (final MapEntry(key: extra, :value) in filters.extras.entries)
           Pressable(
             onTap: () => onChanged(filters.withExtra(extra, null)),
-            label: words.remove_filter(words.extraValue(extra, value)),
+            label: l10n.remove_filter(l10n.extraValue(extra, value)),
             builder: (context, isHovered) => ExcludeSemantics(
               child: Container(
                 constraints: const BoxConstraints(minHeight: kTouchTarget),
@@ -382,7 +343,7 @@ class _UsedFilters extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: s8,
                   children: [
-                    Flexible(child: Text(words.extraValue(extra, value), style: context.smallText)),
+                    Flexible(child: Text(l10n.extraValue(extra, value), style: context.smallText)),
                     const Icon(Icons.close, size: s16, color: kNavy),
                   ],
                 ),
@@ -390,7 +351,7 @@ class _UsedFilters extends StatelessWidget {
             ),
           ),
         TextLink(
-          words.clear_filters,
+          l10n.clear_filters,
           isUnderlined: true,
           style: context.smallText,
           onTap: () => onChanged(filters.cleared()),

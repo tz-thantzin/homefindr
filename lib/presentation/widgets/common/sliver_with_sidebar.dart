@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 enum SidebarSlot { content, sidebar }
 
-/// A long sliver with a box beside it that stays in view while the sliver scrolls.
+/// Sliver with a sticky sidebar next to it.
 class SliverWithSidebar extends SlottedMultiChildRenderObjectWidget<SidebarSlot, RenderObject> {
   const SliverWithSidebar({
     super.key,
@@ -21,7 +21,7 @@ class SliverWithSidebar extends SlottedMultiChildRenderObjectWidget<SidebarSlot,
   final double sidebarWidth;
   final double gap;
 
-  /// The space above the sidebar once it sticks.
+  /// Distance from the top of the viewport while stuck.
   final double stickyTop;
 
   @override
@@ -108,7 +108,7 @@ class RenderSliverWithSidebar extends RenderSliver
     final height = _sidebar.size.height;
     final extent = math.max(content.scrollExtent, height);
     final offset = constraints.scrollOffset;
-    // Follows the page until it sticks, and leaves together with the end of the content.
+    // Scrolls with the page until it sticks, then gets pushed out by the end of the content.
     _sidebarTop = math.min(
       math.max(-offset, constraints.overlap + stickyTop),
       extent - height - offset,

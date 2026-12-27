@@ -15,40 +15,40 @@ import '../common/page_parts.dart';
 
 typedef _Payment = ({String label, String value, String? note});
 
-/// From which price, and how it is paid over the years.
+/// Starting price and payment plan.
 class ProjectPricePanel extends StatelessWidget {
   const ProjectPricePanel({super.key, required this.project, required this.city});
 
   final Project project;
   final City city;
 
-  List<_Payment> _planOf(AppLocalizations words) {
+  List<_Payment> _paymentsOf(AppLocalizations l10n) {
     String money(int amount) => formatMoney(amount, city.currency);
     return [
       if (project.bookingFee case final fee?)
-        (label: words.project_booking, value: money(fee), note: null),
+        (label: l10n.project_booking, value: money(fee), note: null),
       if (project.downPaymentPercent case final percent?)
-        (label: words.project_down(percent), value: money(project.shareOf(percent)), note: null),
+        (label: l10n.project_down(percent), value: money(project.shareOf(percent)), note: null),
       if (project.restPercent case final percent?)
         (
-          label: words.project_rest(percent),
+          label: l10n.project_rest(percent),
           value: money(project.shareOf(percent)),
-          note: words.project_rest_how,
+          note: l10n.project_rest_how,
         ),
       if ((project.installmentPercent, project.installmentMonths) case (
         final percent?,
         final months?,
       ))
         (
-          label: words.project_later(percent),
+          label: l10n.project_later(percent),
           value: money(project.shareOf(percent)),
           note: switch (project.installmentInterest) {
-            null => words.project_later_open(months),
-            0 => words.project_later_free(
+            null => l10n.project_later_open(months),
+            0 => l10n.project_later_free(
               months,
               money((project.shareOf(percent) / months).round()),
             ),
-            final rate => words.project_later_rate(months, formatRate(rate)),
+            final rate => l10n.project_later_rate(months, formatRate(rate)),
           },
         ),
     ];
@@ -56,9 +56,9 @@ class ProjectPricePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
-    final plan = _planOf(words);
-    final days = DateTime.now().difference(project.confirmedAt).inDays;
+    final l10n = context.localization;
+    final plan = _paymentsOf(l10n);
+    final days = project.daysSinceConfirmed(DateTime.now());
 
     return Panel(
       radius: kRadiusSheet,
@@ -67,15 +67,15 @@ class ProjectPricePanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PriceText(
-            words.project_from(formatMoney(project.priceFrom, city.currency)),
+            l10n.project_from(formatMoney(project.priceFrom, city.currency)),
             style: context.priceText.copyWith(fontSize: tx32),
           ),
           const SizedBox(height: s4),
-          Text(words.readyOf(project), style: context.strongText),
-          Text(words.project_confirmed(days < 0 ? 0 : days), style: context.bodyText.muted),
+          Text(l10n.readyOf(project), style: context.strongText),
+          Text(l10n.project_confirmed(days), style: context.bodyText.muted),
           if (plan.isNotEmpty) ...[
             const SizedBox(height: s20),
-            Text(words.project_plan, style: context.titleText.copyWith(fontWeight: semiBold)),
+            Text(l10n.project_plan, style: context.titleText.copyWith(fontWeight: semiBold)),
             const SizedBox(height: s8),
             for (final (:label, :value, :note) in plan) ...[
               FactRow(label: label, value: value, rule: kRule),
@@ -87,12 +87,12 @@ class ProjectPricePanel extends StatelessWidget {
             ],
             const Divider(),
             const SizedBox(height: s10),
-            Text(words.project_plan_how, style: context.smallText.muted),
+            Text(l10n.project_plan_how, style: context.smallText.muted),
           ],
           if (context.isDesktop) ...[
             const SizedBox(height: s20),
             AppButton(
-              label: words.project_ask,
+              label: l10n.project_ask,
               look: ButtonLook.bronze,
               isWide: true,
               onPressed: () => enquireAboutProject(project, context.languageCode),

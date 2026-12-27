@@ -15,7 +15,7 @@ import '../common/app_button.dart';
 import '../common/pressable.dart';
 import '../common/property_photo_view.dart';
 
-/// Follows the visitor from page to page once a home is chosen to compare.
+/// Tray with the homes picked for comparison. Stays visible across pages.
 class CompareTray extends ConsumerWidget {
   const CompareTray({super.key});
 
@@ -44,10 +44,10 @@ class _Tray extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final isMobile = context.isMobile;
     final button = AppButton(
-      label: words.compare_homes(compared.length),
+      label: l10n.compare_homes(compared.length),
       look: ButtonLook.bronze,
       padding: s16,
       isWide: isMobile,
@@ -56,8 +56,8 @@ class _Tray extends ConsumerWidget {
 
     return Semantics(
       container: true,
-      label: words.compare_tray,
-      // Painted on its own for the same reason as a panel: the photos in it.
+      label: l10n.compare_tray,
+      // Separate layer because of the photos, see [Panel].
       child: RepaintBoundary(
         child: Container(
           margin: isMobile ? null : const EdgeInsets.only(right: s32, bottom: s24),
@@ -79,7 +79,7 @@ class _Tray extends ConsumerWidget {
               ),
               if (isMobile) Expanded(child: button) else button,
               TextLink(
-                words.compare_clear,
+                l10n.compare_clear,
                 isUnderlined: true,
                 style: context.bodyText.onNavy,
                 onTap: ref.read(comparedHomesProvider.notifier).clear,

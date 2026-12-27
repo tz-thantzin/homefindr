@@ -6,7 +6,7 @@ import 'package:flutter/painting.dart';
 import '../../../core/constants/constant_colors.dart';
 import '../../../core/constants/constant_sizes.dart';
 
-/// Draws a price as a picture for the street map, which cannot show widgets.
+/// Renders a price pin to a PNG. The map can only display images, not widgets.
 Future<Uint8List> drawPricePin(
   String price, {
   required TextStyle style,

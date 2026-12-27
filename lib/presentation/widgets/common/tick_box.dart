@@ -7,7 +7,7 @@ import '../../../core/extensions/theme_ex.dart';
 import 'app_glyph.dart';
 import 'pressable.dart';
 
-/// A box with words beside it. The words can be pressed as well.
+/// Checkbox with a tappable label.
 class TickBox extends StatelessWidget {
   const TickBox({
     super.key,
@@ -22,7 +22,7 @@ class TickBox extends StatelessWidget {
   final String label;
   final bool isTicked;
 
-  /// The box cannot be changed when null.
+  /// Null disables the checkbox.
   final ValueChanged<bool>? onChanged;
   final TextStyle? style;
 

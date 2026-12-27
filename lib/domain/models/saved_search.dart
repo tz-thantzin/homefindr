@@ -1,6 +1,6 @@
 import 'property_filters.dart';
 
-/// A search somebody keeps, and whether it may send emails about new homes.
+/// A saved search, optionally with email alerts for new homes.
 class SavedSearch {
   const SavedSearch({required this.id, required this.filters, required this.emailsAlerts});
 
@@ -12,6 +12,6 @@ class SavedSearch {
 enum SaveSearchResult {
   saved,
 
-  /// Thirty is the most.
+  /// The account already has the maximum of 30.
   full,
 }

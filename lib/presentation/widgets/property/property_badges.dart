@@ -15,7 +15,7 @@ import '../../extensions/navigation.dart';
 import '../common/app_glyph.dart';
 import '../common/pressable.dart';
 
-/// Light through the keyhole. The lamp needs navy behind it and words beside it.
+/// "Confirmed available" badge.
 class ConfirmedBadge extends StatelessWidget {
   const ConfirmedBadge(this.label, {super.key});
 
@@ -45,7 +45,7 @@ class ConfirmedBadge extends StatelessWidget {
   }
 }
 
-/// White words on a photo, for what is not a promise.
+/// Neutral white badge for use on photos.
 class PaperBadge extends StatelessWidget {
   const PaperBadge(this.label, {super.key});
 
@@ -61,7 +61,7 @@ class PaperBadge extends StatelessWidget {
   }
 }
 
-/// The heart. With [hasLabel] it says in words what it did.
+/// Heart button. Pass [hasLabel] to show text next to it.
 class SaveButton extends ConsumerWidget {
   const SaveButton({super.key, required this.propertyId, this.hasLabel = false});
 
@@ -79,7 +79,7 @@ class SaveButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final isSaved = ref.watch(favoritesProvider.select((ids) => ids.contains(propertyId)));
     final heart = AnimatedSwitcher(
       duration: kMotionQuick,
@@ -93,7 +93,7 @@ class SaveButton extends ConsumerWidget {
 
     return Pressable(
       onTap: () => _toggle(context, ref),
-      label: words.save,
+      label: l10n.save,
       isSelected: isSaved,
       focusRadius: hasLabel ? kRadiusControl : kTouchTarget,
       builder: (context, isHovered) {
@@ -114,7 +114,7 @@ class SaveButton extends ConsumerWidget {
             spacing: s8,
             children: [
               heart,
-              Text(isSaved ? words.saved : words.save, style: context.smallText),
+              Text(isSaved ? l10n.saved : l10n.save, style: context.smallText),
             ],
           ),
         );
@@ -123,7 +123,7 @@ class SaveButton extends ConsumerWidget {
   }
 }
 
-/// Opens the app on a phone. On a computer LINE shows a code for the phone to scan.
+/// Opens a LINE chat. On desktop LINE shows a QR code instead.
 class LineButton extends StatelessWidget {
   const LineButton({
     super.key,
@@ -136,7 +136,7 @@ class LineButton extends StatelessWidget {
   final String lineId;
   final String label;
 
-  /// What a screen reader says, with the name of the home in it.
+  /// Semantic label, should mention the home.
   final String about;
   final bool isWide;
 

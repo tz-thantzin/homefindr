@@ -8,7 +8,7 @@ import 'pressable.dart';
 
 typedef Option<T> = ({T value, String label});
 
-/// A few options side by side, with a navy key that slides under the chosen one.
+/// Segmented control with a sliding highlight.
 class ChoiceBar<T> extends StatelessWidget {
   const ChoiceBar({super.key, required this.options, required this.value, required this.onChanged});
 
@@ -75,7 +75,7 @@ class ChoiceBar<T> extends StatelessWidget {
   }
 }
 
-/// The same for longer lists: the options wrap onto as many lines as they need.
+/// Like [ChoiceBar], for longer lists. Options wrap onto multiple lines.
 class ChoiceWrap<T> extends StatelessWidget {
   const ChoiceWrap({
     super.key,

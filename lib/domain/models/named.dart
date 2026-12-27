@@ -1,5 +1,5 @@
-/// Something with a name in English and Thai. Signs in Thailand and Myanmar show the English name
-/// too, so the other languages use that one.
+/// Anything with an English and a Thai name. Other languages use the English one, which is also
+/// what local signs show.
 abstract interface class Named {
   String get nameEn;
   String get nameTh;

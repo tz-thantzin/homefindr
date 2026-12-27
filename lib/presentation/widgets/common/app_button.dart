@@ -9,7 +9,7 @@ import 'pressable.dart';
 enum ButtonLook {
   solid(kNavy, kNavyRaised, kAlabaster),
 
-  /// The one main action of a page.
+  /// Primary action. One per page.
   bronze(kBronze, kBronzeLight, kNavy),
   outline(kPaper, kPaper, kNavy);
 
@@ -37,11 +37,11 @@ class AppButton extends StatelessWidget {
   final ButtonLook look;
   final Widget? leading;
 
-  /// Takes all the room there is.
+  /// Stretches to the available width.
   final bool isWide;
   final double height;
 
-  /// The space on either side of the words.
+  /// Horizontal padding.
   final double padding;
 
   @override

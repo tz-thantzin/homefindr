@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'page_parts.dart';
 
-/// Shows a value from the API, its placeholder while it is on its way, or a way to try again.
+/// Renders an [AsyncValue]: data, placeholder while loading, or an error with a retry button.
 class AsyncView<T> extends StatelessWidget {
   const AsyncView({
     super.key,

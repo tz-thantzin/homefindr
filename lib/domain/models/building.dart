@@ -11,7 +11,7 @@ enum Crown { tank, steps, slope, mast }
 
 enum Glazing { punched, ribbon, tall }
 
-/// A district or a shopping center, where only the name matters.
+/// A district or a shopping center.
 @freezed
 abstract class Area with _$Area implements Named {
   const factory Area({required String id, required String nameEn, required String nameTh}) = _Area;
@@ -42,7 +42,7 @@ abstract class Building with _$Building implements Named {
     @JsonKey(name: 'area') Area? district,
     @JsonKey(name: 'center') Area? shoppingCenter,
 
-    /// Only a home brings the whole station along.
+    /// Only included when fetched as part of a home or a single building.
     Station? station,
   }) = _Building;
 
@@ -51,7 +51,7 @@ abstract class Building with _$Building implements Named {
   GeoPoint get position => (lat: lat, lon: lon);
 }
 
-/// How many homes a search finds in one building, and the lowest price there.
+/// Number of matching homes in a building, and the cheapest of them.
 @freezed
 abstract class BuildingMatch with _$BuildingMatch {
   const factory BuildingMatch({

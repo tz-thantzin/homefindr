@@ -3,11 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 extension NavigationX on BuildContext {
-  /// The page on show. It has no `GoRouterState` when its address does not exist.
+  /// URL of the current page. Read from the router because `GoRouterState` isn't available on
+  /// unknown routes.
   Uri get location => GoRouter.of(this).routerDelegate.currentConfiguration.uri;
 
-  /// Follows a link that the team wrote. One of this site may still start with a language, which
-  /// this app keeps out of its addresses.
+  /// Opens a link from team-written content. Internal links may carry the site's language prefix,
+  /// which this app doesn't use.
   Future<void> followLink(String href) async {
     if (!href.startsWith('/')) {
       await launchUrl(Uri.parse(href));

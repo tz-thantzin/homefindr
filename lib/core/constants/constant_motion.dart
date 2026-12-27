@@ -1,6 +1,6 @@
 import 'package:flutter/animation.dart';
 
-// Every animation uses one of these. `open` is for the keyhole alone.
+// Shared animation durations. `kMotionOpen` is only for the keyhole transition.
 const Duration kMotionQuick = Duration(milliseconds: 140);
 const Duration kMotionSettle = Duration(milliseconds: 280);
 const Duration kMotionTravel = Duration(milliseconds: 480);

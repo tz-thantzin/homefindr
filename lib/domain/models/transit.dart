@@ -30,10 +30,10 @@ abstract class TransitLine with _$TransitLine implements Named {
     required String nameEn,
     required String nameTh,
 
-    /// As on the signs, such as `#65B724`.
+    /// Official line color, e.g. `#65B724`.
     required String colour,
 
-    /// In the order the train calls at them.
+    /// In travel order.
     @JsonKey(name: 'stops', fromJson: _stationsOfStops) required List<Station> stations,
   }) = _TransitLine;
 
@@ -45,7 +45,7 @@ List<Station> _stationsOfStops(List<dynamic> stops) => [
     Station.fromJson(stop['station'] as Map<String, dynamic>),
 ];
 
-/// One hop of the network. Changing lines on foot costs no stops.
+/// A direct connection between two stations. Walking transfers cost 0 stops.
 @freezed
 abstract class StationLink with _$StationLink {
   const factory StationLink({required String fromId, required String toId, required int stops}) =
@@ -54,11 +54,11 @@ abstract class StationLink with _$StationLink {
   factory StationLink.fromJson(Map<String, dynamic> json) => _$StationLinkFromJson(json);
 }
 
-/// How many stops away each station is, up to a limit. The database answers the same question for
-/// a search, so the two have to agree.
+/// Stations reachable within [most] stops, with the distance to each. Has to match the search
+/// function in the database.
 Map<String, int> stationsWithin(List<StationLink> links, String origin, int most) {
   final reached = {origin: 0};
-  // At zero stops a search returns the station alone, without its interchange.
+  // At 0 stops the search matches only the station itself, not its interchange.
   if (most == 0) return reached;
 
   var frontier = {origin};

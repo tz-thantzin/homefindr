@@ -3,11 +3,11 @@ import '../models/city.dart';
 import '../models/place.dart';
 
 abstract interface class PlaceRepository {
-  /// The open cities, in the order the team chose.
+  /// Open cities, in display order.
   Future<List<City>> cities();
 
   Future<CityMap> cityMap(String cityId);
 
-  /// With its station. Null when there is no such building.
+  /// Includes its station. Null if not found.
   Future<Building?> building(String id);
 }

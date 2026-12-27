@@ -6,7 +6,7 @@ import '../../../core/extensions/theme_ex.dart';
 import 'page_parts.dart';
 import 'pressable.dart';
 
-/// The way back. The last step is the page itself and leads nowhere.
+/// Breadcrumb trail. The current page is plain text.
 class Breadcrumbs extends StatelessWidget {
   const Breadcrumbs({super.key, required this.steps, required this.current});
 

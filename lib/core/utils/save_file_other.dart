@@ -1,4 +1,4 @@
-/// Only a browser can hand somebody a file without asking where to put it.
+/// Downloads are only supported on the web.
 const bool canSaveFiles = false;
 
 void saveTextFile(String name, String text) => throw UnsupportedError('Needs a browser');

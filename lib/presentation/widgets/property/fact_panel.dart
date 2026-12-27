@@ -8,7 +8,7 @@ import '../../view_models/property_view_model.dart';
 import '../common/page_parts.dart';
 import '../common/section_title.dart';
 
-/// Everything known about a home or a project, in two columns where they fit.
+/// Key facts, in two columns when there's room.
 class FactPanel extends StatelessWidget {
   const FactPanel({super.key, required this.facts});
 
@@ -59,7 +59,7 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// The nearest stations and the nearest shopping center, with how far they are.
+/// Nearest stations and shopping center with their distances.
 class NearbyPlaces extends StatelessWidget {
   const NearbyPlaces({super.key, required this.stations, this.shoppingCenter});
 
@@ -68,7 +68,7 @@ class NearbyPlaces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final shoppingCenter = this.shoppingCenter;
     if (stations.isEmpty && shoppingCenter == null) return const SizedBox.shrink();
 
@@ -76,18 +76,18 @@ class NearbyPlaces extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (stations.isNotEmpty) ...[
-          SectionTitle(words.nearest_stations),
+          SectionTitle(l10n.nearest_stations),
           const SizedBox(height: s8),
           for (final station in stations) _Distance(station),
         ],
         if (shoppingCenter != null) ...[
           if (stations.isNotEmpty) const SizedBox(height: s28),
-          SectionTitle(words.nearest_shopping_center),
+          SectionTitle(l10n.nearest_shopping_center),
           const SizedBox(height: s8),
           _Distance(shoppingCenter),
         ],
         const SizedBox(height: s12),
-        Text(words.straight_line, style: context.smallText.muted),
+        Text(l10n.straight_line, style: context.smallText.muted),
       ],
     );
   }

@@ -9,8 +9,7 @@ import '../../domain/models/sent_enquiry.dart';
 import '../../domain/repositories/visitor_repository.dart';
 import 'columns.dart';
 
-/// Each request acts as the person who is signed in, so row level security keeps everyone to their
-/// own rows.
+/// Runs as the signed-in user, so row level security scopes every query to their own rows.
 class VisitorRepositoryImpl implements VisitorRepository {
   const VisitorRepositoryImpl(this._api);
 
@@ -93,7 +92,7 @@ class VisitorRepositoryImpl implements VisitorRepository {
   Future<void> forgetSearch(String searchId) =>
       _api.delete('saved_searches', where: {'id': 'eq.$searchId'});
 
-  /// An agent can also read what others wrote to them, so the sender is named here.
+  /// Agents can also read enquiries sent to them, so filter by sender explicitly.
   @override
   Future<List<SentEnquiry>> sentEnquiries(String userId) async {
     final rows = await _api.select(

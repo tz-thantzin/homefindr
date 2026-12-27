@@ -16,7 +16,7 @@ import '../common/app_popover.dart';
 import '../common/pressable.dart';
 import '../common/tick_box.dart';
 
-/// Keeps the search, and asks separately whether it may send emails. That tick is the consent.
+/// Saves the current search. Email alerts are a separate opt-in, since that needs explicit consent.
 class SaveSearch extends StatelessWidget {
   const SaveSearch({super.key, required this.filters});
 
@@ -34,14 +34,14 @@ class SaveSearch extends StatelessWidget {
         onTap: toggle,
       ),
       panelBuilder: (context, close) => SingleChildScrollView(
-        // Another search has not been saved yet.
+        // Reset the form when the search changes.
         child: _SaveSearchForm(key: ValueKey(filters), filters: filters, onLeave: close),
       ),
     );
   }
 }
 
-enum _Answer { saved, full, failed }
+enum _SaveStatus { saved, full, failed }
 
 class _SaveSearchForm extends ConsumerStatefulWidget {
   const _SaveSearchForm({super.key, required this.filters, required this.onLeave});
@@ -56,51 +56,51 @@ class _SaveSearchForm extends ConsumerStatefulWidget {
 class _SaveSearchFormState extends ConsumerState<_SaveSearchForm> {
   bool _emailsAlerts = false;
   bool _isSaving = false;
-  _Answer? _answer;
+  _SaveStatus? _status;
 
-  void _signInFirst() {
+  void _goToSignIn() {
     widget.onLeave();
     context.go(RoutePath.accountThen(RoutePath.searchFor(widget.filters)));
   }
 
   Future<void> _save() async {
-    if (ref.read(sessionProvider) == null) return _signInFirst();
+    if (ref.read(sessionProvider) == null) return _goToSignIn();
     setState(() => _isSaving = true);
-    _Answer answer;
+    _SaveStatus status;
     try {
       final result = await ref
           .read(savedSearchesProvider.notifier)
           .save(widget.filters, emailsAlerts: _emailsAlerts);
-      answer = result == SaveSearchResult.saved ? _Answer.saved : _Answer.full;
+      status = result == SaveSearchResult.saved ? _SaveStatus.saved : _SaveStatus.full;
     } on SignedOut {
-      if (mounted) _signInFirst();
+      if (mounted) _goToSignIn();
       return;
     } on Exception {
-      answer = _Answer.failed;
+      status = _SaveStatus.failed;
     }
     if (!mounted) return;
     setState(() {
       _isSaving = false;
-      _answer = answer;
+      _status = status;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // Kept while the panel is open, so that saving does not start on a provider about to go.
+    // Keep the auto-dispose provider alive while the panel is open, or saving could outlive it.
     if (ref.watch(sessionProvider) != null) ref.watch(savedSearchesProvider);
-    final words = context.localization;
+    final l10n = context.localization;
     final title = context.titleText.copyWith(fontWeight: semiBold);
 
-    if (_answer == _Answer.saved) {
+    if (_status == _SaveStatus.saved) {
       return Semantics(
         liveRegion: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(words.search_saved, style: title),
+            Text(l10n.search_saved, style: title),
             TextLink(
-              words.see_saved_searches,
+              l10n.see_saved_searches,
               isUnderlined: true,
               style: context.bodyText,
               onTap: () {
@@ -115,25 +115,25 @@ class _SaveSearchFormState extends ConsumerState<_SaveSearchForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(words.save_search, style: title),
+        Text(l10n.save_search, style: title),
         const SizedBox(height: s12),
         TickBox(
-          label: words.email_me,
+          label: l10n.email_me,
           isTicked: _emailsAlerts,
           onChanged: (isTicked) => setState(() => _emailsAlerts = isTicked),
         ),
-        if (_answer case final answer?) ...[
+        if (_status case final status?) ...[
           const SizedBox(height: s8),
           Semantics(
             liveRegion: true,
             child: Text(
-              answer == _Answer.full ? words.searches_full : words.save_failed,
+              status == _SaveStatus.full ? l10n.searches_full : l10n.save_failed,
               style: context.strongText,
             ),
           ),
         ],
         const SizedBox(height: s16),
-        AppButton(label: words.save, isWide: true, onPressed: _isSaving ? null : _save),
+        AppButton(label: l10n.save, isWide: true, onPressed: _isSaving ? null : _save),
       ],
     );
   }

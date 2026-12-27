@@ -25,12 +25,12 @@ abstract class City with _$City {
 
   factory City.fromJson(Map<String, dynamic> json) => _$CityFromJson(json);
 
-  /// The city of an address that names none. It is always open.
+  /// Default city when the URL doesn't name one. Always open.
   static const String firstId = 'bangkok';
 
   bool get isInThailand => country == 'th';
 
-  /// Cities are the only places with a name in Burmese and Japanese as well.
+  /// Cities are the only places with Burmese and Japanese names.
   String nameIn(String languageCode) {
     final name = switch (languageCode) {
       'th' => nameTh,

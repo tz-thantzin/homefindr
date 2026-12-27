@@ -29,8 +29,8 @@ abstract final class AppRouter {
         path: RoutePath.initial,
         name: RouteName.home,
         pageBuilder: (context, state) {
-          final cityId = _cityOf(state);
-          // Another city starts at the top of its page, with a search of its own.
+          final cityId = _cityIdOf(state);
+          // Keyed by city, so switching resets the scroll position and the search form.
           return NoTransitionPage(
             key: ValueKey('home-$cityId'),
             child: HomeScreen(cityId: cityId),
@@ -41,18 +41,18 @@ abstract final class AppRouter {
         path: RoutePath.rent,
         name: RouteName.rent,
         pageBuilder: (context, state) => _searchPage(state, Deal.rent),
-        routes: _landings(Deal.rent),
+        routes: _landingRoutes(Deal.rent),
       ),
       GoRoute(
         path: RoutePath.buy,
         name: RouteName.buy,
         pageBuilder: (context, state) => _searchPage(state, Deal.sale),
-        routes: _landings(Deal.sale),
+        routes: _landingRoutes(Deal.sale),
       ),
       GoRoute(
         path: RoutePath.search,
         name: RouteName.search,
-        // Links from before there was one page for each deal.
+        // Legacy links from before Rent and Buy were separate pages.
         redirect: (context, state) =>
             state.uri.queryParameters['status'] == 'For Sale' ? RoutePath.buy : RoutePath.rent,
       ),
@@ -72,7 +72,7 @@ abstract final class AppRouter {
         name: RouteName.projects,
         pageBuilder: (context, state) => NoTransitionPage(
           child: ProjectsScreen(
-            filters: ProjectFilters.fromQuery(_cityOf(state), state.uri.queryParameters),
+            filters: ProjectFilters.fromQuery(_cityIdOf(state), state.uri.queryParameters),
           ),
         ),
       ),
@@ -115,7 +115,7 @@ abstract final class AppRouter {
           child: AccountScreen(next: RoutePath.safeReturn(state.uri.queryParameters['next'])),
         ),
       ),
-      // Saved homes had a page of their own before there were accounts.
+      // Legacy route from before accounts existed.
       GoRoute(path: RoutePath.saved, redirect: (context, state) => RoutePath.account),
       GoRoute(
         path: RoutePath.sitePage,
@@ -131,14 +131,15 @@ abstract final class AppRouter {
     ],
   );
 
-  /// Rent and Buy share a key, so an open filter and the place on the page survive a change.
+  /// Rent and Buy share a key, so open filters and the scroll position survive switching between
+  /// them.
   static Page<void> _searchPage(GoRouterState state, Deal deal) => NoTransitionPage(
     key: const ValueKey('search'),
     child: SearchScreen(filters: PropertyFilters.fromQuery(deal, state.uri.queryParameters)),
   );
 
-  /// The searches with an address in words, such as `/rent/bangkok/ari/2-bedrooms`.
-  static List<RouteBase> _landings(Deal deal) => [
+  /// Readable search URLs, e.g. `/rent/bangkok/ari/2-bedrooms`.
+  static List<RouteBase> _landingRoutes(Deal deal) => [
     for (final path in [':city', ':city/:place', ':city/:place/:choice'])
       GoRoute(
         path: path,
@@ -154,7 +155,7 @@ abstract final class AppRouter {
       ),
   ];
 
-  static String _cityOf(GoRouterState state) =>
+  static String _cityIdOf(GoRouterState state) =>
       PropertyFilters.fromQuery(Deal.rent, state.uri.queryParameters).cityId;
 }
 
@@ -182,16 +183,19 @@ abstract final class RoutePath {
   static String comparison(Iterable<String> slugs) =>
       slugs.isEmpty ? compare : '$compare?homes=${slugs.join(',')}';
 
-  /// Signing in leads back to [next].
+  /// Account page that returns to [next] after sign-in.
   static String accountThen(String next) => withQuery(account, {'next': next});
 
-  static String home(String cityId) =>
-      withQuery(initial, {if (cityId != City.firstId) 'city': cityId});
+  static String home(String cityId) => inCity(initial, cityId);
+
+  /// Adds the city to [path]. The default city is left out to keep URLs short.
+  static String inCity(String path, String cityId) =>
+      withQuery(path, {if (cityId != City.firstId) 'city': cityId});
 
   static String searchFor(PropertyFilters filters) =>
       withQuery(_searchPath(filters.deal), filters.toQuery());
 
-  /// The address in words. Only for the filters that such an address can hold.
+  /// Readable URL for a search. Only works for filters that [landingSegments] can express.
   static String landing(PropertyFilters filters) =>
       [_searchPath(filters.deal), ...landingSegments(filters)].join('/');
 
@@ -200,11 +204,11 @@ abstract final class RoutePath {
   static String withQuery(String path, Map<String, String> query) =>
       Uri(path: path, queryParameters: query.isEmpty ? null : query).toString();
 
-  static final RegExp _ownAddress = RegExp(r'^/(?![/\\])[\w\-/?=&,.%+]*$');
+  static final RegExp _internalPath = RegExp(r'^/(?![/\\])[\w\-/?=&,.%+]*$');
 
-  /// Anyone can write an address, so one that would lead away from this site is ignored.
+  /// Guards against open redirects. Anything that isn't a path on this site is ignored.
   static String safeReturn(String? address) =>
-      address != null && _ownAddress.hasMatch(address) ? address : account;
+      address != null && _internalPath.hasMatch(address) ? address : account;
 
   static String _searchPath(Deal deal) => deal == Deal.rent ? rent : buy;
 }

@@ -6,7 +6,7 @@ import '../../domain/models/sent_enquiry.dart';
 import 'api_providers.dart';
 import 'session_provider.dart';
 
-/// The searches of whoever is signed in.
+/// Saved searches of the signed-in user.
 class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
   @override
   Future<List<SavedSearch>> build() {
@@ -22,24 +22,30 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
     return result;
   }
 
-  Future<void> setAlerts(SavedSearch search, {required bool emailsAlerts}) => _change(
-    [
-      for (final other in state.value ?? const <SavedSearch>[])
-        other.id == search.id
-            ? SavedSearch(id: other.id, filters: other.filters, emailsAlerts: emailsAlerts)
-            : other,
-    ],
-    () =>
-        ref.read(visitorRepositoryProvider).setSearchAlerts(search.id, emailsAlerts: emailsAlerts),
-  );
+  Future<void> setAlerts(SavedSearch search, {required bool emailsAlerts}) {
+    final updated = SavedSearch(id: search.id, filters: search.filters, emailsAlerts: emailsAlerts);
+    return _updateOptimistically(
+      [for (final other in _searches) other.id == search.id ? updated : other],
+      () => ref
+          .read(visitorRepositoryProvider)
+          .setSearchAlerts(search.id, emailsAlerts: emailsAlerts),
+    );
+  }
 
-  Future<void> remove(SavedSearch search) => _change([
-    for (final other in state.value ?? const <SavedSearch>[])
-      if (other.id != search.id) other,
-  ], () => ref.read(visitorRepositoryProvider).forgetSearch(search.id));
+  Future<void> remove(SavedSearch search) {
+    return _updateOptimistically(
+      _searches.where((other) => other.id != search.id).toList(),
+      () => ref.read(visitorRepositoryProvider).forgetSearch(search.id),
+    );
+  }
 
-  /// Shows the change at once, and what the server really has if it says no.
-  Future<void> _change(List<SavedSearch> searches, Future<void> Function() send) async {
+  List<SavedSearch> get _searches => state.value ?? const [];
+
+  /// Applies the change optimistically, and reloads from the server if the request fails.
+  Future<void> _updateOptimistically(
+    List<SavedSearch> searches,
+    Future<void> Function() send,
+  ) async {
     state = AsyncData(searches);
     try {
       await send();

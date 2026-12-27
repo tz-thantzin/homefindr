@@ -6,7 +6,7 @@ import '../../../core/extensions/context_ex.dart';
 import '../../../core/extensions/theme_ex.dart';
 import 'app_button.dart';
 
-/// The one centred column of every page.
+/// Applies the page's horizontal inset.
 class Gutter extends StatelessWidget {
   const Gutter({super.key, required this.child, this.vertical = 0});
 
@@ -22,7 +22,7 @@ class Gutter extends StatelessWidget {
   }
 }
 
-/// White, with a hairline around it. Homes, buildings and forms lie on one.
+/// White card with a hairline border.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -39,9 +39,9 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A photo is an <img> element, and what lies on it needs another canvas on top. Painted on its
-    // own, every panel shares one such canvas. Together, each photo would need its own, and the
-    // engine stops after eight.
+    // Photos are `<img>` platform views, and anything drawn over one needs an extra canvas layer.
+    // The repaint boundary lets each panel share a single layer. Without it every photo gets its
+    // own, and the engine stops at eight.
     return RepaintBoundary(
       child: Container(
         clipBehavior: Clip.antiAlias,
@@ -57,7 +57,7 @@ class Panel extends StatelessWidget {
   }
 }
 
-/// Children in columns, each row as high as its highest child.
+/// Grid with equal-height rows.
 class EvenGrid extends StatelessWidget {
   const EvenGrid({super.key, required this.columns, required this.children, this.gap = s16});
 
@@ -88,7 +88,7 @@ class EvenGrid extends StatelessWidget {
   }
 }
 
-/// A row to swipe, for a phone where a grid would push everything else away.
+/// Horizontally scrolling row of cards.
 class SwipeRow extends StatelessWidget {
   const SwipeRow({super.key, required this.children, required this.itemWidth, this.controller});
 
@@ -113,7 +113,7 @@ class SwipeRow extends StatelessWidget {
   }
 }
 
-/// A label with its value at the other end of the line.
+/// Label on the left, value on the right.
 class FactRow extends StatelessWidget {
   const FactRow({
     super.key,
@@ -127,7 +127,7 @@ class FactRow extends StatelessWidget {
   final String value;
   final bool isStrong;
 
-  /// The line above. There is none when null.
+  /// Color of the top divider, if any.
   final Color? rule;
 
   @override
@@ -162,7 +162,7 @@ class FactRow extends StatelessWidget {
   }
 }
 
-/// A price with what it is for beside it.
+/// Price with an optional period, e.g. "a month".
 class PriceText extends StatelessWidget {
   const PriceText(this.price, {super.key, this.period, this.style});
 
@@ -189,7 +189,6 @@ class PriceText extends StatelessWidget {
   }
 }
 
-/// Holds the place of something that is still on its way.
 class Skeleton extends StatelessWidget {
   const Skeleton({super.key, this.height, this.radius = kRadiusControl});
 
@@ -205,17 +204,17 @@ class Skeleton extends StatelessWidget {
   }
 }
 
-/// Says what went wrong or what is missing, and what to do next.
+/// Empty or error message with optional actions.
 class Notice extends StatelessWidget {
   const Notice({super.key, required this.title, this.advice, this.actions = const []});
 
-  /// Something did not load.
+  /// Generic "couldn't load" message with a retry button.
   factory Notice.failure(BuildContext context, {required VoidCallback onRetry}) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Notice(
-      title: words.failure_title,
-      advice: words.failure_advice,
-      actions: [AppButton(label: words.failure_retry, onPressed: onRetry)],
+      title: l10n.failure_title,
+      advice: l10n.failure_advice,
+      actions: [AppButton(label: l10n.failure_retry, onPressed: onRetry)],
     );
   }
 

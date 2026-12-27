@@ -18,7 +18,7 @@ import '../../widgets/layout/site_scaffold.dart';
 import '../../widgets/project/project_card.dart';
 import '../../widgets/project/project_filter_bar.dart';
 
-/// The new projects of a city, and which other cities have some.
+/// New developments in a city, with links to other cities that have some.
 class ProjectsScreen extends ConsumerWidget {
   const ProjectsScreen({super.key, required this.filters});
 
@@ -26,7 +26,7 @@ class ProjectsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final columns = context.responsive(mobile: 1, tablet: 2, desktop: 3);
 
     return SiteScaffold(
@@ -42,17 +42,11 @@ class ProjectsScreen extends ConsumerWidget {
               builder: (city) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      words.projects_title(context.cityName(city)),
-                      style: context.displayText,
-                    ),
-                  ),
+                  PageTitle(l10n.projects_title(context.cityName(city))),
                   const SizedBox(height: s8),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 640),
-                    child: Text(words.projects_how, style: context.bodyText.muted),
+                    child: Text(l10n.projects_how, style: context.bodyText.muted),
                   ),
                   const SizedBox(height: s24),
                   AsyncView(
@@ -64,7 +58,7 @@ class ProjectsScreen extends ConsumerWidget {
                         for (var card = 0; card < columns; card++) const Skeleton(height: 440),
                       ],
                     ),
-                    builder: (projects) => _Projects(
+                    builder: (projects) => _ProjectList(
                       projects: projects,
                       filters: filters,
                       city: city,
@@ -81,8 +75,8 @@ class ProjectsScreen extends ConsumerWidget {
   }
 }
 
-class _Projects extends StatelessWidget {
-  const _Projects({
+class _ProjectList extends StatelessWidget {
+  const _ProjectList({
     required this.projects,
     required this.filters,
     required this.city,
@@ -96,7 +90,7 @@ class _Projects extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final hasAny = projects.any((project) => project.cityId == city.id);
     final found = projects.where(filters.matches).toList();
 
@@ -120,18 +114,18 @@ class _Projects extends StatelessWidget {
         else
           Notice(
             title: hasAny
-                ? words.projects_empty_search(context.cityName(city))
-                : words.projects_empty(context.cityName(city)),
+                ? l10n.projects_empty_search(context.cityName(city))
+                : l10n.projects_empty(context.cityName(city)),
             actions: [
               if (hasAny)
                 AppButton(
-                  label: words.projects_clear,
+                  label: l10n.projects_clear,
                   onPressed: () =>
                       context.go(RoutePath.projectsFor(ProjectFilters(cityId: city.id))),
                 ),
             ],
           ),
-        _Elsewhere(
+        _OtherCities(
           cityIds: {
             for (final project in projects)
               if (project.cityId != city.id) project.cityId,
@@ -142,9 +136,9 @@ class _Projects extends StatelessWidget {
   }
 }
 
-/// The other cities with new projects.
-class _Elsewhere extends ConsumerWidget {
-  const _Elsewhere({required this.cityIds});
+/// Links to other cities with projects.
+class _OtherCities extends ConsumerWidget {
+  const _OtherCities({required this.cityIds});
 
   final Set<String> cityIds;
 

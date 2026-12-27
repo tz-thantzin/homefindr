@@ -8,7 +8,7 @@ import 'api_exception.dart';
 
 typedef Json = Map<String, dynamic>;
 
-/// Sends requests to Supabase, and turns every kind of failure into an [ApiException].
+/// Thin HTTP client for Supabase. Every failure surfaces as an [ApiException].
 class ApiClient {
   ApiClient({
     required http.Client client,
@@ -22,7 +22,7 @@ class ApiClient {
   final String baseUrl;
   final String publishableKey;
 
-  /// The answer as JSON, or null when there is none to read.
+  /// Returns the decoded JSON body, or null if the response was empty.
   Future<Object?> send(
     String method,
     String path, {
@@ -53,15 +53,20 @@ class ApiClient {
       throw ApiException(path, message: error.message);
     }
 
-    // The header names no charset for some answers, and `body` would then guess Latin-1.
+    // Some responses omit the charset, and `response.body` would then fall back to Latin-1.
     final text = utf8.decode(response.bodyBytes);
     if (response.statusCode < 200 || response.statusCode > 299) {
-      throw ApiException(path, statusCode: response.statusCode, code: _codeIn(text), message: text);
+      throw ApiException(
+        path,
+        statusCode: response.statusCode,
+        code: _errorCodeOf(text),
+        message: text,
+      );
     }
     return text.isEmpty ? null : jsonDecode(text);
   }
 
-  static String? _codeIn(String text) {
+  static String? _errorCodeOf(String text) {
     try {
       final error = jsonDecode(text);
       return error is Map ? error['code']?.toString() : null;

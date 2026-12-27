@@ -5,7 +5,7 @@ import 'named.dart';
 part 'sent_enquiry.freezed.dart';
 part 'sent_enquiry.g.dart';
 
-/// The names of a building or a project, where nothing else about it matters.
+/// Just the names of a building.
 @freezed
 abstract class Names with _$Names implements Named {
   const factory Names({required String nameEn, required String nameTh}) = _Names;
@@ -13,7 +13,7 @@ abstract class Names with _$Names implements Named {
   factory Names.fromJson(Map<String, dynamic> json) => _$NamesFromJson(json);
 }
 
-/// The home that a message was about.
+/// The home an enquiry was about.
 @freezed
 abstract class EnquiredHome with _$EnquiredHome {
   const factory EnquiredHome({required String slug, required Names building}) = _EnquiredHome;
@@ -21,7 +21,7 @@ abstract class EnquiredHome with _$EnquiredHome {
   factory EnquiredHome.fromJson(Map<String, dynamic> json) => _$EnquiredHomeFromJson(json);
 }
 
-/// The new project that a message was about.
+/// The project an enquiry was about.
 @freezed
 abstract class EnquiredProject with _$EnquiredProject implements Named {
   const factory EnquiredProject({
@@ -33,8 +33,8 @@ abstract class EnquiredProject with _$EnquiredProject implements Named {
   factory EnquiredProject.fromJson(Map<String, dynamic> json) => _$EnquiredProjectFromJson(json);
 }
 
-/// A message to an agent, or to the team about a project. Both are null once what it was about is
-/// no longer on show.
+/// An enquiry the user sent to an agent or, for projects, to the team. Both [home] and [project]
+/// are null once the listing has been taken down.
 @freezed
 abstract class SentEnquiry with _$SentEnquiry {
   const factory SentEnquiry({

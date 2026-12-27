@@ -11,7 +11,6 @@ import '../../extensions/property_text.dart';
 import '../common/page_parts.dart';
 import '../common/section_title.dart';
 
-/// What a loan for this home would cost each month.
 class LoanCalculator extends StatefulWidget {
   const LoanCalculator({super.key, required this.loan, required this.currency});
 
@@ -25,7 +24,7 @@ class LoanCalculator extends StatefulWidget {
 class _LoanCalculatorState extends State<LoanCalculator> {
   late Loan _loan = widget.loan;
 
-  void _change({int? down, int? years, double? rate}) => setState(() {
+  void _updateLoan({int? down, int? years, double? rate}) => setState(() {
     _loan = Loan(
       price: _loan.price,
       downPaymentPercent: down ?? _loan.downPaymentPercent,
@@ -36,7 +35,7 @@ class _LoanCalculatorState extends State<LoanCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     String money(num amount) => formatMoney(amount, widget.currency);
 
     return Panel(
@@ -45,44 +44,44 @@ class _LoanCalculatorState extends State<LoanCalculator> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionTitle(words.loan_title),
+          SectionTitle(l10n.loan_title),
           const SizedBox(height: s20),
           _LoanSlider(
-            label: words.loan_down,
-            valueText: words.loan_down_value(_loan.downPaymentPercent, money(_loan.downPayment)),
+            label: l10n.loan_down,
+            valueText: l10n.loan_down_value(_loan.downPaymentPercent, money(_loan.downPayment)),
             value: _loan.downPaymentPercent.toDouble(),
             max: 80,
             divisions: 16,
-            onChanged: (value) => _change(down: value.round()),
+            onChanged: (value) => _updateLoan(down: value.round()),
           ),
           _LoanSlider(
-            label: words.loan_years,
-            valueText: words.loan_years_value(_loan.years),
+            label: l10n.loan_years,
+            valueText: l10n.loan_years_value(_loan.years),
             value: _loan.years.toDouble(),
             min: 5,
             max: 35,
             divisions: 30,
-            onChanged: (value) => _change(years: value.round()),
+            onChanged: (value) => _updateLoan(years: value.round()),
           ),
           _LoanSlider(
-            label: words.loan_rate,
-            valueText: words.loan_rate_value(formatRate(_loan.rate)),
+            label: l10n.loan_rate,
+            valueText: l10n.loan_rate_value(formatRate(_loan.rate)),
             value: _loan.rate,
             min: 1,
             max: 12,
             divisions: 44,
-            onChanged: (value) => _change(rate: value),
+            onChanged: (value) => _updateLoan(rate: value),
           ),
           const SizedBox(height: s8),
-          FactRow(label: words.loan_borrowed, value: money(_loan.borrowed), rule: kRule),
-          FactRow(label: words.loan_interest, value: money(_loan.interest), rule: kRule),
+          FactRow(label: l10n.loan_borrowed, value: money(_loan.borrowed), rule: kRule),
+          FactRow(label: l10n.loan_interest, value: money(_loan.interest), rule: kRule),
           FactRow(
-            label: words.monthly_loan,
+            label: l10n.monthly_loan,
             value: money(_loan.monthly),
             isStrong: true,
             rule: kNavy,
           ),
-          Text(words.loan_estimate, style: context.smallText.muted),
+          Text(l10n.loan_estimate, style: context.smallText.muted),
         ],
       ),
     );

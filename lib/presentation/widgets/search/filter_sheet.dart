@@ -16,7 +16,7 @@ import '../common/pressable.dart';
 import 'filter_fields.dart';
 import 'place_picker.dart';
 
-/// Opens a sheet that covers most of a phone.
+/// Bottom sheet that covers most of the screen.
 Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
   return showModalBottomSheet<T>(
     context: context,
@@ -31,7 +31,7 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
   );
 }
 
-/// The heading of a sheet with a button to close it.
+/// Sheet title with a close button.
 class SheetHeader extends StatelessWidget {
   const SheetHeader(this.title, {super.key});
 
@@ -58,7 +58,7 @@ class SheetHeader extends StatelessWidget {
   }
 }
 
-/// Chooses a place on a phone. Pops with the changed filters.
+/// Place picker for mobile. Pops with the updated filters.
 class PlaceSheet extends StatelessWidget {
   const PlaceSheet({super.key, required this.filters});
 
@@ -81,7 +81,7 @@ class PlaceSheet extends StatelessWidget {
   }
 }
 
-/// Every other filter on a phone. The button counts the homes before it is pressed.
+/// All other filters for mobile. Pops with the updated filters.
 class FilterSheet extends ConsumerStatefulWidget {
   const FilterSheet({super.key, required this.filters});
 
@@ -94,11 +94,11 @@ class FilterSheet extends ConsumerStatefulWidget {
 class _FilterSheetState extends ConsumerState<FilterSheet> {
   late PropertyFilters _filters = widget.filters;
 
-  void _change(PropertyFilters filters) => setState(() => _filters = filters);
+  void _updateFilters(PropertyFilters filters) => setState(() => _filters = filters);
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final city = ref.watch(cityProvider(_filters.cityId)).value;
     final map = ref.watch(cityMapProvider(_filters.cityId)).value;
     if (city == null || map == null) return const SizedBox.shrink();
@@ -106,7 +106,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
     final homes = ref.watch(buildingMatchesProvider(_filters)).value?.totalHomes;
     return Column(
       children: [
-        SheetHeader(words.filters),
+        SheetHeader(l10n.filters),
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(s16, s8, s16, s24),
@@ -115,36 +115,36 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               spacing: s24,
               children: [
                 ChoiceBar<Deal>(
-                  options: words.dealOptions,
+                  options: l10n.dealOptions,
                   value: _filters.deal,
-                  onChanged: (deal) => _change(_filters.withDeal(deal)),
+                  onChanged: (deal) => _updateFilters(_filters.withDeal(deal)),
                 ),
                 if (map.placeOf(_filters.near)?.kind == PlaceKind.station)
-                  StopsChoice(filters: _filters, onChanged: _change),
+                  StopsChoice(filters: _filters, onChanged: _updateFilters),
                 ChoiceWrap<int?>(
-                  legend: _filters.deal == Deal.rent ? words.budget_rent : words.budget_sale,
-                  options: words.budgetOptions(_filters, city),
+                  legend: _filters.deal == Deal.rent ? l10n.budget_rent : l10n.budget_sale,
+                  options: l10n.budgetOptions(_filters, city),
                   value: _filters.maxPrice,
-                  onChanged: (price) => _change(_filters.copyWith(maxPrice: price)),
+                  onChanged: (price) => _updateFilters(_filters.copyWith(maxPrice: price)),
                 ),
                 ChoiceWrap<int?>(
-                  legend: words.bedrooms,
-                  options: words.bedroomOptions,
+                  legend: l10n.bedrooms,
+                  options: l10n.bedroomOptions,
                   value: _filters.bedrooms,
-                  onChanged: (count) => _change(_filters.copyWith(bedrooms: count)),
+                  onChanged: (count) => _updateFilters(_filters.copyWith(bedrooms: count)),
                 ),
                 ExtraFilterFields(
                   filters: _filters,
                   city: city,
                   hasTrains: map.hasTrains,
-                  onChanged: _change,
+                  onChanged: _updateFilters,
                 ),
                 if (_filters.usedCount > 0)
                   TextLink(
-                    words.clear_filters,
+                    l10n.clear_filters,
                     isUnderlined: true,
                     style: context.strongText,
-                    onTap: () => _change(_filters.cleared()),
+                    onTap: () => _updateFilters(_filters.cleared()),
                   ),
               ],
             ),
@@ -158,11 +158,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
           child: AppButton(
             isWide: true,
             look: ButtonLook.bronze,
-            label: switch (homes) {
-              null => words.updating,
-              0 => words.show_nearby,
-              final homes => words.show_results(homes),
-            },
+            label: l10n.showHomes(homes),
             onPressed: () => Navigator.pop(context, _filters),
           ),
         ),

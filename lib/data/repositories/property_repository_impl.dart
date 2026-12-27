@@ -9,7 +9,7 @@ class PropertyRepositoryImpl implements PropertyRepository {
   const PropertyRepositoryImpl(this._api);
 
   static const int pageSize = 20;
-  static const int _mostFeatured = 24;
+  static const int _maxFeatured = 24;
   static const int _recentHomes = 250;
   static const String _approved = 'in.(published,rented,sold)';
 
@@ -22,7 +22,7 @@ class PropertyRepositoryImpl implements PropertyRepository {
       arguments: {
         'filters': filters.toSearch(),
         'sort': filters.sort.apiName,
-        // One more than is shown, to know whether another page follows.
+        // Ask for one extra row to know if there's a next page.
         'page_size': pageSize + 1,
         if (after != null) ...{'after_value': _cursorOf(after, filters.sort), 'after_id': after.id},
       },
@@ -34,7 +34,7 @@ class PropertyRepositoryImpl implements PropertyRepository {
     );
   }
 
-  /// Dart keeps the microseconds of a moment, and the database compares them.
+  /// Timestamps keep their microseconds here. The database compares them exactly.
   static String _cursorOf(Property property, PropertySort sort) => switch (sort) {
     PropertySort.confirmed => property.confirmedAt.toUtc().toIso8601String(),
     PropertySort.priceLow || PropertySort.priceHigh => '${property.price}',
@@ -52,14 +52,14 @@ class PropertyRepositoryImpl implements PropertyRepository {
     final rows = await _api.select(
       'listings',
       query: {
-        // Joined a second time, because the filter on it must not change what `building` holds.
+        // Joined twice on purpose. Filtering on `building` would change what it returns.
         'select': '${Columns.property},place:buildings!inner(city_id)',
         'place.city_id': 'eq.$cityId',
         'featured_at': 'not.is.null',
         ..._available(),
         'order': 'featured_at.desc',
         'photos.order': 'position',
-        'limit': '$_mostFeatured',
+        'limit': '$_maxFeatured',
       },
     );
     return rows.map(Property.fromJson).toList();

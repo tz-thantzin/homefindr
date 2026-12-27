@@ -33,7 +33,7 @@ import '../../widgets/property/price_panel.dart';
 import '../../widgets/property/property_badges.dart';
 import '../../widgets/property/property_card.dart';
 
-/// Everything about one home. A home that is gone keeps its page and says so.
+/// Details of one home. Rented and sold homes keep their page, with a note.
 class PropertyDetailsScreen extends ConsumerStatefulWidget {
   const PropertyDetailsScreen({super.key, required this.slug});
 
@@ -66,29 +66,18 @@ class _PropertyDetailsScreenState extends ConsumerState<PropertyDetailsScreen> {
     final city = cityResult?.value;
 
     if (property == null || city == null) {
-      final hasFailed = [result, ?cityResult].any((value) => value.hasError && !value.isLoading);
-      return SiteScaffold(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Gutter(
-              vertical: s48,
-              child: hasFailed
-                  ? Notice.failure(
-                      context,
-                      onRetry: () => ref
-                        ..invalidate(propertyProvider(slug))
-                        ..invalidate(citiesProvider),
-                    )
-                  : const Skeleton(height: 480, radius: kRadiusSheet),
-            ),
-          ),
-        ],
+      return SiteScaffold.pending(
+        context,
+        results: [result, ?cityResult],
+        onRetry: () => ref
+          ..invalidate(propertyProvider(slug))
+          ..invalidate(citiesProvider),
       );
     }
 
     final isGone = property.goneReason(DateTime.now()) != null;
     final lineId = property.lineId;
-    final words = context.localization;
+    final l10n = context.localization;
     final panel = PricePanel(property: property, city: city, onChangeLoan: _showLoan);
     final about = SliverToBoxAdapter(
       child: _About(property: property, city: city, panel: panel, loanKey: _loan),
@@ -99,19 +88,19 @@ class _PropertyDetailsScreenState extends ConsumerState<PropertyDetailsScreen> {
           ? null
           : PriceBar(
               price: formatMoney(property.price, city.currency),
-              period: property.isRent ? words.a_month : null,
-              leading: lineId == null || context.isMobile && context.screenWidth < 360
+              period: property.isRent ? l10n.a_month : null,
+              leading: lineId == null || context.screenWidth < 360
                   ? null
                   : LineButton(
                       lineId: lineId,
-                      label: context.isMobile ? '' : words.chat_on_line,
-                      about: words.line_about(context.nameOf(property.building)),
+                      label: context.isMobile ? '' : l10n.chat_on_line,
+                      about: l10n.line_about(context.nameOf(property.building)),
                     ),
               onEnquire: () => enquireAboutProperty(property, context.languageCode),
             ),
       slivers: [
         SliverToBoxAdapter(
-          child: _Path(property: property, city: city),
+          child: _PropertyBreadcrumbs(property: property, city: city),
         ),
         SliverToBoxAdapter(child: PhotoMosaic(photos: property.photos)),
         SliverPadding(
@@ -132,26 +121,26 @@ class _PropertyDetailsScreenState extends ConsumerState<PropertyDetailsScreen> {
   }
 }
 
-class _Path extends StatelessWidget {
-  const _Path({required this.property, required this.city});
+class _PropertyBreadcrumbs extends StatelessWidget {
+  const _PropertyBreadcrumbs({required this.property, required this.city});
 
   final Property property;
   final City city;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final building = property.building;
     final everything = PropertyFilters(cityId: city.id, deal: property.deal);
     return Breadcrumbs(
       steps: [
         (label: context.cityName(city), onTap: () => context.go(RoutePath.home(city.id))),
         (
-          label: property.isRent ? words.nav_rent : words.nav_buy,
+          label: property.isRent ? l10n.nav_rent : l10n.nav_buy,
           onTap: () => context.go(RoutePath.searchFor(everything)),
         ),
         (
-          label: words.nameAround(building, city),
+          label: l10n.nameAround(building, city),
           onTap: () =>
               context.go(RoutePath.searchFor(everything.copyWith(near: placeAround(building)))),
         ),
@@ -172,35 +161,32 @@ class _About extends StatelessWidget {
   final Property property;
   final City city;
 
-  /// Stands beside this on a desktop, and in it on anything smaller.
+  /// Shown inline below desktop. On desktop the sidebar has it.
   final Widget panel;
   final GlobalKey loanKey;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
-    final loan = property.goneReason(DateTime.now()) == null ? words.loanFor(property, city) : null;
+    final l10n = context.localization;
+    final loan = property.goneReason(DateTime.now()) == null ? l10n.loanFor(property, city) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(context.nameOf(property.building), style: context.displayText),
-        ),
+        PageTitle(context.nameOf(property.building)),
         const SizedBox(height: s6),
-        Text(words.leadOf(property, city), style: context.titleText.muted),
+        Text(l10n.leadOf(property, city), style: context.titleText.muted),
         const SizedBox(height: s28),
         if (!context.isDesktop) ...[panel, const SizedBox(height: s32)],
-        FactPanel(facts: words.factsOf(property)),
+        FactPanel(facts: l10n.factsOf(property)),
         const SizedBox(height: s48),
-        _Surroundings(property: property),
+        _Neighborhood(property: property),
         if (loan != null) ...[
           const SizedBox(height: s48),
           LoanCalculator(key: loanKey, loan: loan, currency: city.currency),
         ],
         const SizedBox(height: s32),
         TextLink(
-          words.something_wrong,
+          l10n.something_wrong,
           isUnderlined: true,
           style: context.bodyText,
           onTap: () => reportProperty(property, context.languageCode),
@@ -210,9 +196,9 @@ class _About extends StatelessWidget {
   }
 }
 
-/// The building with a light in the right floor, and what is around it.
-class _Surroundings extends ConsumerWidget {
-  const _Surroundings({required this.property});
+/// Building illustration and nearby places.
+class _Neighborhood extends ConsumerWidget {
+  const _Neighborhood({required this.property});
 
   final Property property;
 
@@ -248,7 +234,7 @@ class _InBuilding extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final building = property.building;
     final floor = property.floor;
     return Row(
@@ -267,23 +253,23 @@ class _InBuilding extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionTitle(words.in_building),
+              SectionTitle(l10n.in_building),
               const SizedBox(height: s8),
               if (floor != null)
                 Text(
-                  words.above_floors(floor - 1, building.floors - floor),
+                  l10n.above_floors(floor - 1, building.floors - floor),
                   style: context.bodyText,
                 ),
               if (building.facilities.isNotEmpty) ...[
                 const SizedBox(height: s8),
                 Text(
-                  building.facilities.map(words.facility).join(', '),
+                  building.facilities.map(l10n.facility).join(', '),
                   style: context.bodyText.muted,
                 ),
               ],
               const SizedBox(height: s20),
               AppButton(
-                label: words.see_building(context.nameOf(building)),
+                label: l10n.see_building(context.nameOf(building)),
                 look: ButtonLook.outline,
                 onPressed: () => context.go(RoutePath.building(building.id, floor: floor)),
               ),

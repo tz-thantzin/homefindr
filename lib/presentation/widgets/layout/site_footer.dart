@@ -10,7 +10,6 @@ import '../../../core/extensions/context_ex.dart';
 import '../../../core/extensions/theme_ex.dart';
 import '../../../core/providers/place_providers.dart';
 import '../../../core/router/app_router.dart';
-import '../../../domain/models/city.dart';
 import '../../../domain/models/site_settings.dart';
 import '../../extensions/enquiry.dart';
 import '../common/app_glyph.dart';
@@ -23,7 +22,7 @@ class SiteFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final settings = ref.watch(siteSettingsProvider).value;
     final quiet = context.smallText.mutedOnNavy;
 
@@ -32,13 +31,13 @@ class SiteFooter extends ConsumerWidget {
       children: [
         const BrandMark(height: s48),
         const SizedBox(height: s20),
-        Text(words.site_promise, style: context.sectionText.onNavy),
+        Text(l10n.site_promise, style: context.sectionText.onNavy),
         const SizedBox(height: s8),
-        // Shares of the width, because the page asks the footer for its height beforehand, and a
-        // largest width would not count in the answer.
+        // Uses flex instead of a max width. The footer sits in a [SliverFillRemaining], which asks
+        // for its intrinsic height, and a max width isn't accounted for there.
         Row(
           children: [
-            Expanded(flex: 7, child: Text(words.site_rule, style: context.bodyText.mutedOnNavy)),
+            Expanded(flex: 7, child: Text(l10n.site_rule, style: context.bodyText.mutedOnNavy)),
             if (!context.isMobile) const Spacer(flex: 4),
           ],
         ),
@@ -74,8 +73,8 @@ class SiteFooter extends ConsumerWidget {
           const SizedBox(height: s32),
           const Divider(color: kNavyRule),
           const SizedBox(height: s20),
-          if (settings?.isPreview ?? false) Text(words.site_sample, style: quiet),
-          Text(words.site_station_source, style: quiet),
+          if (settings?.isPreview ?? false) Text(l10n.site_sample, style: quiet),
+          Text(l10n.site_station_source, style: quiet),
           if (pages.isNotEmpty) ...[
             const SizedBox(height: s8),
             Wrap(
@@ -98,7 +97,7 @@ class SiteFooter extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: s32,
               children: [
-                Text(words.site_copyright(kBrandName), style: quiet),
+                Text(l10n.site_copyright(kBrandName), style: quiet),
                 const _PoweredBy(),
               ],
             ),
@@ -114,27 +113,26 @@ class _FooterLinks extends StatelessWidget {
 
   final String cityId;
 
-  /// Without any, there is no link to them.
+  /// Hides the projects link when there's nothing to show.
   final bool hasProjects;
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
-    final city = {if (cityId != City.firstId) 'city': cityId};
+    final l10n = context.localization;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(words.site_explore, style: context.strongText.onNavy),
+        Text(l10n.site_explore, style: context.strongText.onNavy),
         const SizedBox(height: s4),
         for (final (label, open) in [
-          (words.nav_rent, () => context.go(RoutePath.withQuery(RoutePath.rent, city))),
-          (words.nav_buy, () => context.go(RoutePath.withQuery(RoutePath.buy, city))),
+          (l10n.nav_rent, () => context.go(RoutePath.inCity(RoutePath.rent, cityId))),
+          (l10n.nav_buy, () => context.go(RoutePath.inCity(RoutePath.buy, cityId))),
           if (hasProjects)
-            (words.nav_projects, () => context.go(RoutePath.withQuery(RoutePath.projects, city))),
-          (words.nav_compare, () => context.go(RoutePath.compare)),
-          (words.nav_account, () => context.go(RoutePath.account)),
-          // Adding a home needs its photos, and only the server of Next Key may store those.
-          (words.nav_agents, () => openAgentWorkspace(context.languageCode)),
+            (l10n.nav_projects, () => context.go(RoutePath.inCity(RoutePath.projects, cityId))),
+          (l10n.nav_compare, () => context.go(RoutePath.compare)),
+          (l10n.nav_account, () => context.go(RoutePath.account)),
+          // Listing a home involves photo uploads, which only the site's server can handle.
+          (l10n.nav_agents, () => openAgentWorkspace(context.languageCode)),
         ])
           TextLink(label, onTap: open, style: context.bodyText.mutedOnNavy, hoverColor: kAlabaster),
       ],
@@ -142,7 +140,7 @@ class _FooterLinks extends StatelessWidget {
   }
 }
 
-/// Who built it. Only their name is the link, and it stands elsewhere in each language.
+/// Credit line. Word order differs per language, so split the sentence around the linked name.
 class _PoweredBy extends StatelessWidget {
   const _PoweredBy();
 
@@ -169,7 +167,7 @@ class _PoweredBy extends StatelessWidget {
   }
 }
 
-/// How to reach the people behind the site. Only what the team filled in.
+/// Contact details. Only shows what the team has filled in.
 class _FooterContact extends StatelessWidget {
   const _FooterContact(this.settings);
 

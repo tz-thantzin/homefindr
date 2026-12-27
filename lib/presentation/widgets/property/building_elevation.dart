@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/constant_colors.dart';
 import '../../../domain/models/building.dart';
 
-/// The building from the street. Purely a picture: whatever shows it also says it in words.
+/// Decorative building illustration, hidden from screen readers.
 class BuildingElevation extends StatelessWidget {
   const BuildingElevation({
     super.key,
@@ -15,21 +15,21 @@ class BuildingElevation extends StatelessWidget {
 
   final Building building;
 
-  /// The floor that stands out.
+  /// Highlighted floor.
   final int? currentFloor;
 
-  /// How many windows have a light, by floor.
+  /// Number of lit windows per floor.
   final Map<int, int> lit;
 
   static Size sizeOf(Building building) =>
       Size(_ElevationPainter.width, _ElevationPainter.heightOf(building.floors));
 
-  /// The middle of a floor, as a share of the height from the top.
+  /// Vertical center of a floor, as a fraction of the total height.
   static double placeOf(int floor, int floors) =>
       (_ElevationPainter._roof + (floors - floor + 0.5) * _ElevationPainter._storey) /
       _ElevationPainter.heightOf(floors);
 
-  /// The floor at a share of the height. Above the roof is the top floor, below ground the first.
+  /// Inverse of [placeOf], clamped to valid floors.
   static int floorAt(double share, int floors) {
     final below = share * _ElevationPainter.heightOf(floors) - _ElevationPainter._roof;
     return (floors - (below / _ElevationPainter._storey).floor()).clamp(1, floors);
@@ -91,7 +91,7 @@ class _ElevationPainter extends CustomPainter {
         canvas.drawRect(Rect.fromLTWH(0, top, width, _storey), Paint()..color = kBronze);
       }
       for (var unit = 0; unit < unitsPerFloor; unit++) {
-        // The same floor always lights the same windows.
+        // Deterministic, so a floor always lights the same windows.
         final isLit = (unit * 3 + floor) % unitsPerFloor < (lit[floor] ?? 0);
         canvas.drawRect(
           Rect.fromLTWH(
@@ -125,7 +125,9 @@ class _ElevationPainter extends CustomPainter {
   };
 
   @override
-  bool shouldRepaint(_ElevationPainter old) {
-    return old.building != building || old.currentFloor != currentFloor || !mapEquals(old.lit, lit);
+  bool shouldRepaint(_ElevationPainter oldDelegate) {
+    return oldDelegate.building != building ||
+        oldDelegate.currentFloor != currentFloor ||
+        !mapEquals(oldDelegate.lit, lit);
   }
 }

@@ -6,11 +6,12 @@ import 'columns.dart';
 class ProjectRepositoryImpl implements ProjectRepository {
   const ProjectRepositoryImpl(this._api);
 
-  static const int _most = 200;
+  static const int _maxProjects = 200;
 
   final SupabaseApi _api;
 
-  /// Row level security leaves out what is hidden and what nobody confirmed for 30 days.
+  /// Row level security already hides unlisted projects and those not confirmed in the last 30
+  /// days.
   @override
   Future<List<Project>> all() async {
     final rows = await _api.select(
@@ -19,7 +20,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
         'select': Columns.project,
         'order': 'created_at.desc,id',
         'photos.order': 'position',
-        'limit': '$_most',
+        'limit': '$_maxProjects',
       },
     );
     return rows.map(Project.fromJson).toList();

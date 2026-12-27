@@ -12,7 +12,7 @@ import '../common/choice.dart';
 
 typedef FiltersChanged = ValueChanged<PropertyFilters>;
 
-/// The options of the filters, for whichever control shows them.
+/// Option lists shared by the filter controls.
 extension FilterOptions on AppLocalizations {
   List<Option<Deal>> get dealOptions => [
     (value: Deal.rent, label: deal_rent),
@@ -29,11 +29,18 @@ extension FilterOptions on AppLocalizations {
     (value: null, label: any_price),
     for (final price in {
       ...PropertyFilters.budgets(filters.deal, city.currency),
-      // An address may hold a price that is not in the list.
+      // The URL may contain a budget that isn't one of our presets.
       ?filters.maxPrice,
     }.toList()..sort())
       (value: price, label: up_to(formatMoney(price, city.currency))),
   ];
+
+  /// Submit button label with a live result count. Null while counting.
+  String showHomes(int? count) => switch (count) {
+    null => updating,
+    0 => show_nearby,
+    final count => show_results(count),
+  };
 
   List<Option<String?>> optionsOf(ExtraFilter extra) => [
     (value: null, label: any),
@@ -41,7 +48,7 @@ extension FilterOptions on AppLocalizations {
   ];
 }
 
-/// The filters beyond place, price and bedrooms.
+/// Secondary filters: size, floor, furnishing and so on.
 class ExtraFilterFields extends StatelessWidget {
   const ExtraFilterFields({
     super.key,
@@ -58,7 +65,7 @@ class ExtraFilterFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     final extras = ExtraFilter.available(
       deal: filters.deal,
       isInThailand: city.isInThailand,
@@ -70,8 +77,8 @@ class ExtraFilterFields extends StatelessWidget {
       children: [
         for (final extra in extras)
           ChoiceWrap<String?>(
-            legend: words.extraName(extra),
-            options: words.optionsOf(extra),
+            legend: l10n.extraName(extra),
+            options: l10n.optionsOf(extra),
             value: filters.extras[extra],
             onChanged: (value) => onChanged(filters.withExtra(extra, value)),
           ),

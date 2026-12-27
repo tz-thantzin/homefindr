@@ -5,7 +5,7 @@ import 'transit.dart';
 
 enum PlaceKind { district, line, station, mall, building }
 
-/// Everything a search can be near. The [id] is what the API reads.
+/// Anything you can search near. The [id] is the one the API expects.
 class Place {
   const Place({required this.id, required this.kind, required this.name, this.line});
 
@@ -16,17 +16,17 @@ class Place {
   final PlaceKind kind;
   final Named name;
 
-  /// The line a station is listed under.
+  /// The line this station is listed under.
   final TransitLine? line;
 
-  /// Some stations and districts share a name, so districts say what they are.
+  /// Prefixed because some districts share a name with a station.
   static String districtId(String areaId) => 'district-$areaId';
 }
 
-/// The rails between two stations, or the way on foot where there is no line.
+/// Track between two stations. The line is null for a walking transfer.
 typedef TrackSegment = ({Station from, Station to, TransitLine? line});
 
-/// What a city is made of. It changes a few times a week, so one answer lasts a visit.
+/// The transit network, buildings and malls of a city.
 class CityMap {
   CityMap({required this.lines, required this.links, required this.buildings, required this.malls});
 
@@ -37,16 +37,16 @@ class CityMap {
 
   bool get hasTrains => lines.isNotEmpty;
 
-  /// Each one once, however many lines stop there.
+  /// Unique stations by ID. Interchanges appear on several lines.
   late final Map<String, Station> stations = {
     for (final line in lines)
       for (final station in line.stations) station.id: station,
   };
 
-  /// What to draw between the stations. A line can branch, so the order of its stops says too little.
+  /// Built from links rather than stop order, because lines can branch.
   late final List<TrackSegment> tracks = _listTracks();
 
-  /// One for each colour, because a branch wears the colour of its line.
+  /// One line per color, for the legend. Branches share the color of their main line.
   late final List<TransitLine> linesByColour = {
     for (final line in lines.reversed) line.colour: line,
   }.values.toList().reversed.toList();
@@ -55,14 +55,14 @@ class CityMap {
     for (final building in buildings) building.id: building,
   };
 
-  /// Where a station or a building is. The other places are areas.
+  /// Null for areas such as districts, which have no single position.
   GeoPoint? positionOf(String? placeId) =>
       stations[placeId]?.position ?? buildingsById[placeId]?.position;
 
   late final List<Area> districts = {for (final building in buildings) ?building.district}.toList()
-    ..sort((one, other) => one.nameEn.compareTo(other.nameEn));
+    ..sort((a, b) => a.nameEn.compareTo(b.nameEn));
 
-  /// An interchange is listed once, under the first line that stops there.
+  /// All searchable places. An interchange is only listed under the first line that stops there.
   late final List<Place> places = _listPlaces();
 
   late final Map<String, Place> _placesById = {for (final place in places) place.id: place};
@@ -78,7 +78,7 @@ class CityMap {
     }
     return [
       for (final StationLink(:fromId, :toId, :stops) in links)
-        // Both directions are stored, and one segment is enough.
+        // Links are stored in both directions. Draw each pair once.
         if (fromId.compareTo(toId) < 0)
           if ((stations[fromId], stations[toId]) case (final from?, final to?))
             (

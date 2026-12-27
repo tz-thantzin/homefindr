@@ -1,7 +1,7 @@
-/// Where the data comes from. Every value here is public: it is part of any web build.
+/// Backend endpoints. Everything here ships in the web build, so treat it all as public.
 ///
-/// Row level security decides what the publishable key may read. Never put a secret key here.
-/// Override per environment with `--dart-define=SUPABASE_URL=...`.
+/// The publishable key is safe because row level security limits what it can read. Never add a
+/// secret key. Override per environment with `--dart-define=SUPABASE_URL=...`.
 abstract final class AppConfig {
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
@@ -13,16 +13,16 @@ abstract final class AppConfig {
     defaultValue: 'sb_publishable_LuI0jox56utBNGVKutONJw_RS3OpsAl',
   );
 
-  /// The public Next Key site. It serves the sample photos and takes enquiries.
+  /// The public Next Key site. Hosts the sample photos and handles enquiries.
   static const String siteUrl = String.fromEnvironment(
     'NEXTKEY_SITE_URL',
     defaultValue: 'https://nextkey-web.aptivern-admin.workers.dev',
   );
 
-  /// The streets under the results. Free to use, with no key.
+  /// Base map style. Free, no API key needed.
   static const String streetsUrl = 'https://tiles.openfreemap.org/styles/positron';
 
-  /// Serves the photos that agents upload.
+  /// Photos uploaded by agents.
   static const String photosUrl = String.fromEnvironment(
     'NEXTKEY_PHOTOS_URL',
     defaultValue: 'https://nextkey-admin.aptivern-admin.workers.dev/api/photos',

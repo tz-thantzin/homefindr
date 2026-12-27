@@ -18,31 +18,30 @@ import '../common/app_popover.dart';
 import '../common/pressable.dart';
 import '../common/select_field.dart';
 
-/// The logo, the city, the pages, the language and the account. A phone gives the pages a row of
-/// their own.
+/// Top bar with logo, city, navigation, language and account. On mobile the navigation moves to its
+/// own row.
 class SiteHeader extends ConsumerWidget {
   const SiteHeader({super.key, required this.cityId});
 
-  /// Rent, Buy and the new projects stay inside this city.
+  /// Navigation links keep this city selected.
   final String cityId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final path = context.location.path;
-    final city = {if (cityId != City.firstId) 'city': cityId};
     final hasProjects = ref.watch(projectsProvider).value?.isNotEmpty ?? false;
 
     final pages = [
       for (final (page, label) in [
-        (RoutePath.rent, words.nav_rent),
-        (RoutePath.buy, words.nav_buy),
-        if (hasProjects) (RoutePath.projects, words.nav_projects),
+        (RoutePath.rent, l10n.nav_rent),
+        (RoutePath.buy, l10n.nav_buy),
+        if (hasProjects) (RoutePath.projects, l10n.nav_projects),
       ])
         _NavLink(
           label: label,
           isCurrent: path == page,
-          onTap: () => context.go(RoutePath.withQuery(page, city)),
+          onTap: () => context.go(RoutePath.inCity(page, cityId)),
         ),
     ];
 
@@ -62,7 +61,7 @@ class SiteHeader extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: context.gutter),
             child: Row(
               children: [
-                _Logo(onTap: () => context.go(RoutePath.withQuery(RoutePath.initial, city))),
+                _Logo(onTap: () => context.go(RoutePath.home(cityId))),
                 SizedBox(
                   width: context.responsive(mobile: s4, tablet: s12, desktop: s32),
                 ),
@@ -71,8 +70,8 @@ class SiteHeader extends ConsumerWidget {
                 const Spacer(),
                 const _LanguageMenu(),
                 _NavLink(
-                  label: context.isMobile ? '' : words.nav_account,
-                  semanticLabel: words.nav_account,
+                  label: context.isMobile ? '' : l10n.nav_account,
+                  semanticLabel: l10n.nav_account,
                   isCurrent: path == RoutePath.account,
                   icon: context.isMobile ? const GlyphIcon(AppGlyph.person, height: s22) : null,
                   onTap: () => context.go(RoutePath.account),
@@ -132,12 +131,12 @@ class _NavLink extends StatelessWidget {
 
   final String label;
 
-  /// What a screen reader says where only the icon shows.
+  /// Read by screen readers when only the icon is visible.
   final String? semanticLabel;
   final VoidCallback onTap;
   final bool isCurrent;
 
-  /// Drawn before the label.
+  /// Shown before the label.
   final Widget? icon;
 
   @override
@@ -180,7 +179,7 @@ class _NavLink extends StatelessWidget {
   }
 }
 
-/// Changes the city and stays on the same kind of page.
+/// City switcher. Stays on the same page if that page exists for every city.
 class _CityMenu extends ConsumerWidget {
   const _CityMenu({required this.cityId});
 
@@ -199,8 +198,9 @@ class _CityMenu extends ConsumerWidget {
     final current = cities.where((city) => city.id == cityId).firstOrNull;
     if (current == null) return const SizedBox.shrink();
 
-    final words = context.localization;
+    final l10n = context.localization;
     final path = context.location.path;
+    final page = _pagesWithCity.contains(path) ? path : RoutePath.initial;
     final countries = <String, List<City>>{};
     for (final city in cities) {
       countries.putIfAbsent(city.country, () => []).add(city);
@@ -210,7 +210,7 @@ class _CityMenu extends ConsumerWidget {
       width: 240,
       padding: const EdgeInsets.symmetric(vertical: s12),
       anchorBuilder: (context, toggle) => Tooltip(
-        message: words.site_change_city(context.cityName(current)),
+        message: l10n.site_change_city(context.cityName(current)),
         child: _MenuButton(label: context.cityName(current), onTap: toggle),
       ),
       panelBuilder: (context, close) => ListView(
@@ -220,7 +220,7 @@ class _CityMenu extends ConsumerWidget {
           for (final MapEntry(key: country, value: inside) in countries.entries) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(s16, s4, s16, 0),
-              child: Text(words.country_name(country), style: context.smallText.muted),
+              child: Text(l10n.country_name(country), style: context.smallText.muted),
             ),
             for (final city in inside)
               OptionTile(
@@ -228,11 +228,7 @@ class _CityMenu extends ConsumerWidget {
                 isChosen: city.id == cityId,
                 onTap: () {
                   close();
-                  context.go(
-                    RoutePath.withQuery(_pagesWithCity.contains(path) ? path : RoutePath.initial, {
-                      if (city.id != City.firstId) 'city': city.id,
-                    }),
-                  );
+                  context.go(RoutePath.inCity(page, city.id));
                 },
               ),
           ],
@@ -300,7 +296,7 @@ class _LanguageMenu extends ConsumerWidget {
   }
 }
 
-/// News from the people behind the site, above everything else.
+/// Announcement banner above the header.
 class _Notice extends StatelessWidget {
   const _Notice({required this.text, required this.href});
 

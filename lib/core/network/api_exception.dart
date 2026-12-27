@@ -1,26 +1,23 @@
-/// The API could not be reached, or it answered with an error.
+/// A request that never completed, or came back with an error status.
 class ApiException implements Exception {
   const ApiException(this.path, {this.statusCode, this.code, this.message});
 
-  /// The row is there already.
+  /// Postgres unique violation.
   static const String duplicate = '23505';
 
-  /// Something else still points at the row.
-  static const String inUse = '23503';
-
-  /// A limit that Next Key sets itself, such as thirty saved searches.
+  /// Raised by our own database functions when a limit is hit, e.g. 30 saved searches.
   static const String conflict = 'PT409';
 
   final String path;
 
-  /// Null when no answer arrived at all.
+  /// Null if we never got a response.
   final int? statusCode;
 
-  /// What the database calls the error, where it named one.
+  /// Postgres error code, if there was one.
   final String? code;
   final String? message;
 
-  /// Asking again in the same way brings the same answer.
+  /// A client error that won't go away on retry. Timeouts (408) and rate limits (429) don't count.
   bool get isRefusal => switch (statusCode) {
     final status? => status >= 400 && status < 500 && status != 408 && status != 429,
     null => false,

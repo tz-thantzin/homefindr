@@ -1,15 +1,16 @@
 import '../models/session.dart';
 
-/// Signing in with a code from an email. There are no passwords.
+/// Passwordless sign-in with an emailed code.
 abstract interface class AuthRepository {
-  /// A new address gets an account, so the answer is the same for both.
-  /// Throws a [SignInRefused].
+  /// Creates the account if the address is new. The response doesn't reveal which.
+  ///
+  /// Throws [SignInRefused].
   Future<void> sendCode(String email, {required String languageCode});
 
-  /// Throws a [SignInRefused].
+  /// Throws [SignInRefused].
   Future<Session> tradeCode(String email, String code);
 
-  /// Null when the session is over. Any other trouble may pass, so it is thrown.
+  /// Returns null if the session is over. Temporary failures are thrown instead.
   Future<Session?> renew(Session session);
 
   Future<void> end(Session session);

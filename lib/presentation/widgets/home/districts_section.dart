@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/constant_colors.dart';
 import '../../../core/constants/constant_sizes.dart';
 import '../../../core/extensions/context_ex.dart';
 import '../../../core/extensions/theme_ex.dart';
@@ -17,11 +16,11 @@ import '../common/pressable.dart';
 import '../common/property_photo_view.dart';
 import '../common/section_title.dart';
 
-/// The districts with the most homes, by photo.
+/// Districts with the most homes.
 class DistrictsSection extends ConsumerWidget {
   const DistrictsSection({super.key, required this.city});
 
-  static const int _most = 15;
+  static const int _maxTiles = 15;
 
   final City city;
 
@@ -40,8 +39,8 @@ class DistrictsSection extends ConsumerWidget {
           EvenGrid(
             columns: context.responsive(mobile: 2, tablet: 3, desktop: 5),
             children: [
-              for (final tile in tiles.take(_most))
-                _Tile(
+              for (final tile in tiles.take(_maxTiles))
+                _DistrictCard(
                   tile: tile,
                   city: city,
                   onTap: () => context.go(
@@ -62,8 +61,8 @@ class DistrictsSection extends ConsumerWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({required this.tile, required this.city, required this.onTap});
+class _DistrictCard extends StatelessWidget {
+  const _DistrictCard({required this.tile, required this.city, required this.onTap});
 
   final DistrictTile tile;
   final City city;
@@ -71,7 +70,7 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = context.localization;
+    final l10n = context.localization;
     return Pressable(
       onTap: onTap,
       isLink: true,
@@ -88,15 +87,11 @@ class _Tile extends StatelessWidget {
                 children: [
                   Text(
                     context.nameOf(tile.district),
-                    style: context.strongText.copyWith(
-                      decoration: isHovered ? TextDecoration.underline : null,
-                      decorationColor: kBronze,
-                      decorationThickness: 2,
-                    ),
+                    style: context.strongText.underlinedOnHover(isHovered),
                   ),
-                  Text(words.homes_count(tile.homes), style: context.smallText.muted),
+                  Text(l10n.homes_count(tile.homes), style: context.smallText.muted),
                   Text(
-                    words.from_price(formatMoney(tile.lowestPrice, city.currency)),
+                    l10n.from_price(formatMoney(tile.lowestPrice, city.currency)),
                     style: context.smallText.muted.tabular,
                   ),
                 ],

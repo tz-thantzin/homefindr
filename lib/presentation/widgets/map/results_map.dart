@@ -25,7 +25,7 @@ import 'street_style.dart';
 
 typedef _Pin = ({Building building, int homes, String price});
 
-/// The lowest price in each building that matches, on the streets of the city.
+/// Street map with the lowest matching price per building.
 class ResultsMap extends ConsumerWidget {
   const ResultsMap({
     super.key,
@@ -40,13 +40,13 @@ class ResultsMap extends ConsumerWidget {
   final City city;
   final Map<String, BuildingMatch> matches;
 
-  /// What the search is around. The map goes there when nothing matches.
+  /// Place being searched. Used to position the map when there are no matches.
   final String? placeId;
 
-  /// Gets the id of a building.
+  /// Called with a building ID.
   final ValueChanged<String> onChoose;
 
-  MapCamera _cameraIn(Size size, List<_Pin> pins) {
+  MapCamera _cameraFor(Size size, List<_Pin> pins) {
     if (pins.isNotEmpty) return cameraFor(pins.map((pin) => pin.building.position), size);
     final place = map.positionOf(placeId);
     return place == null
@@ -78,12 +78,12 @@ class ResultsMap extends ConsumerWidget {
           const ColoredBox(color: kMapLand),
           if (style != null)
             LayoutBuilder(
-              builder: (context, constraints) => _Streets(
-                // Another city has other trains, and they are part of the drawing.
+              builder: (context, constraints) => _StreetMap(
+                // Train lines are part of the style, so a different city needs a new map.
                 key: ValueKey(city.id),
                 style: style,
                 pins: pins,
-                camera: _cameraIn(constraints.biggest, pins),
+                camera: _cameraFor(constraints.biggest, pins),
                 onChoose: onChoose,
               ),
             ),
@@ -93,9 +93,10 @@ class ResultsMap extends ConsumerWidget {
   }
 }
 
-/// The prices for a keyboard and a screen reader, which cannot reach into the drawing.
+/// Invisible buttons behind the map, one per pin. They make the pins reachable by keyboard and
+/// screen reader.
 ///
-/// They lie unseen under the map. The one with the focus lights up on it.
+/// Focusing one highlights its pin on the map.
 class _PinButtons extends ConsumerWidget {
   const _PinButtons({required this.pins, required this.onChoose});
 
@@ -126,8 +127,8 @@ class _PinButtons extends ConsumerWidget {
   }
 }
 
-class _Streets extends ConsumerStatefulWidget {
-  const _Streets({
+class _StreetMap extends ConsumerStatefulWidget {
+  const _StreetMap({
     super.key,
     required this.style,
     required this.pins,
@@ -141,74 +142,74 @@ class _Streets extends ConsumerStatefulWidget {
   final ValueChanged<String> onChoose;
 
   @override
-  ConsumerState<_Streets> createState() => _StreetsState();
+  ConsumerState<_StreetMap> createState() => _StreetMapState();
 }
 
-class _StreetsState extends ConsumerState<_Streets> {
-  static const String _source = 'prices';
-  static const String _lit = 'price-lit';
+class _StreetMapState extends ConsumerState<_StreetMap> {
+  static const String _sourceId = 'prices';
+  static const String _highlightLayerId = 'price-lit';
 
-  static final Set<Factory<OneSequenceGestureRecognizer>> _everyGesture = {
+  static final Set<Factory<OneSequenceGestureRecognizer>> _gestureRecognizers = {
     const Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
   };
 
-  MapLibreMapController? _map;
+  MapLibreMapController? _controller;
 
-  bool _hasAskedForLayers = false;
+  bool _hasRequestedLayers = false;
 
-  /// Whether the layers for the prices are on the map.
+  /// True once the price layers are on the map.
   bool _isReady = false;
 
-  /// The pictures that the map already has.
-  final Set<String> _drawn = {};
+  /// Pin images already uploaded to the map.
+  final Set<String> _addedImages = {};
 
   double get _pixelRatio => MediaQuery.devicePixelRatioOf(context).clamp(1, 3);
 
   @override
-  void didUpdateWidget(_Streets old) {
-    super.didUpdateWidget(old);
-    if (!listEquals(old.pins, widget.pins)) unawaited(_showPins());
-    if (old.camera != widget.camera) unawaited(_travel());
+  void didUpdateWidget(_StreetMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.pins, widget.pins)) unawaited(_updatePins());
+    if (oldWidget.camera != widget.camera) unawaited(_moveCamera());
   }
 
-  void _onCreated(MapLibreMapController map) {
-    _map = map;
-    map.onFeatureTapped.add((_, _, id, _, _) => widget.onChoose(id));
-    map.onFeatureHover.add((_, _, id, _, event) {
+  void _onMapCreated(MapLibreMapController controller) {
+    _controller = controller;
+    controller.onFeatureTapped.add((_, _, id, _, _) => widget.onChoose(id));
+    controller.onFeatureHover.add((_, _, id, _, event) {
       if (!mounted) return;
       final highlight = ref.read(highlightedBuildingProvider.notifier);
       event == HoverEventType.leave ? highlight.hide(id) : highlight.show(id);
     });
-    if (kIsWeb) unawaited(_addLayersEarly());
+    if (kIsWeb) unawaited(_addLayersWhenReady());
   }
 
-  /// In a browser the package calls a style loaded only once every street has come. The prices need
-  /// not wait for the streets, so this looks for the layers of the style itself.
-  Future<void> _addLayersEarly() async {
-    while (mounted && !_hasAskedForLayers) {
-      if (await _hasStyle()) return _addLayers();
+  /// On the web, the style-loaded callback only fires after all tiles have loaded. The pins don't
+  /// need to wait for that, so poll until the style itself is there.
+  Future<void> _addLayersWhenReady() async {
+    while (mounted && !_hasRequestedLayers) {
+      if (await _isStyleLoaded()) return _addLayers();
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
   }
 
-  Future<bool> _hasStyle() async {
+  Future<bool> _isStyleLoaded() async {
     try {
-      return (await _map!.getLayerIds()).contains(kTopLayer);
+      return (await _controller!.getLayerIds()).contains(kTopLayer);
     } on Object {
-      // The map library throws its own kind of error while there is no style to ask.
+      // MapLibre throws a JS error if the style isn't ready.
       return false;
     }
   }
 
   Future<void> _addLayers() async {
-    if (_hasAskedForLayers) return;
-    _hasAskedForLayers = true;
-    final map = _map!;
+    if (_hasRequestedLayers) return;
+    _hasRequestedLayers = true;
+    final controller = _controller!;
     final size = 1 / _pixelRatio;
-    await map.addGeoJsonSource(_source, _featuresOf(const []), promoteId: 'id');
-    // Where prices would cover each other, the building with fewer homes is only a dot.
-    await map.addCircleLayer(
-      _source,
+    await controller.addGeoJsonSource(_sourceId, _toGeoJson(const []), promoteId: 'id');
+    // Where pins would overlap, the building with fewer homes collapses to a dot.
+    await controller.addCircleLayer(
+      _sourceId,
       'price-dots',
       CircleLayerProperties(
         circleRadius: 6,
@@ -217,66 +218,69 @@ class _StreetsState extends ConsumerState<_Streets> {
         circleStrokeWidth: 2,
       ),
     );
-    await map.addSymbolLayer(
-      _source,
+    await controller.addSymbolLayer(
+      _sourceId,
       'price-pins',
       SymbolLayerProperties(
-        iconImage: _imageOf(isLit: false),
+        iconImage: _imageExpression(isLit: false),
         iconSize: size,
         symbolSortKey: ['get', 'order'],
       ),
     );
-    await map.addSymbolLayer(
-      _source,
-      _lit,
+    await controller.addSymbolLayer(
+      _sourceId,
+      _highlightLayerId,
       SymbolLayerProperties(
-        iconImage: _imageOf(isLit: true),
+        iconImage: _imageExpression(isLit: true),
         iconSize: size,
         iconAllowOverlap: true,
         iconIgnorePlacement: true,
       ),
-      filter: _only(ref.read(highlightedBuildingProvider)),
+      filter: _matchesBuilding(ref.read(highlightedBuildingProvider)),
       enableInteraction: false,
     );
     if (!mounted) return;
     _isReady = true;
-    await _showPins();
+    await _updatePins();
   }
 
-  /// The name of the picture of a price, worked out by the map for each building.
-  static List<Object> _imageOf({required bool isLit}) => [
+  static String _imageName(String price, {required bool isLit}) =>
+      '${isLit ? 'lit' : 'price'} $price';
+
+  /// MapLibre expression that resolves to the image name of a pin. Has to match [_imageName].
+  static List<Object> _imageExpression({required bool isLit}) => [
     'concat',
-    if (isLit) 'lit ' else 'price ',
+    _imageName('', isLit: isLit),
     ['get', 'price'],
   ];
 
-  static List<Object> _only(String? buildingId) => [
+  static List<Object> _matchesBuilding(String? buildingId) => [
     '==',
     ['get', 'id'],
     buildingId ?? '',
   ];
 
-  Future<void> _showPins() async {
-    final map = _map;
-    if (map == null || !_isReady) return;
+  Future<void> _updatePins() async {
+    final controller = _controller;
+    if (controller == null || !_isReady) return;
     final pins = widget.pins;
     final (style, pixelRatio) = (context.smallStrongText.tabular, _pixelRatio);
     await Future.wait([
       for (final price in {for (final pin in pins) pin.price})
         for (final isLit in [false, true])
-          if (_drawn.add('${isLit ? 'lit' : 'price'} $price'))
+          if (_addedImages.add(_imageName(price, isLit: isLit)))
             drawPricePin(price, style: style, pixelRatio: pixelRatio, isLit: isLit).then(
-              (picture) => map.isDisposed
+              (picture) => controller.isDisposed
                   ? null
-                  : map.addImage('${isLit ? 'lit' : 'price'} $price', picture),
+                  : controller.addImage(_imageName(price, isLit: isLit), picture),
             ),
     ]);
-    // Another search may have come in while the pictures were drawn.
+    // The search may have changed while the images were rendering.
     if (!mounted || !listEquals(pins, widget.pins)) return;
-    await map.setGeoJsonSource(_source, _featuresOf(pins));
+    await controller.setGeoJsonSource(_sourceId, _toGeoJson(pins));
   }
 
-  static Json _featuresOf(List<_Pin> pins) => {
+  static Json _toGeoJson(List<_Pin> pins) => {
     'type': 'FeatureCollection',
     'features': [
       for (final (:building, :homes, :price) in pins)
@@ -291,25 +295,27 @@ class _StreetsState extends ConsumerState<_Streets> {
     ],
   };
 
-  Future<void> _travel() async {
-    final map = _map;
-    if (map == null) return;
-    final update = CameraUpdate.newCameraPosition(_positionOf(widget.camera));
+  Future<void> _moveCamera() async {
+    final controller = _controller;
+    if (controller == null) return;
+    final update = CameraUpdate.newCameraPosition(_toCameraPosition(widget.camera));
     await (context.prefersReducedMotion
-        ? map.moveCamera(update)
-        : map.animateCamera(update, duration: kMotionTravel));
+        ? controller.moveCamera(update)
+        : controller.animateCamera(update, duration: kMotionTravel));
   }
 
-  static CameraPosition _positionOf(MapCamera camera) =>
+  static CameraPosition _toCameraPosition(MapCamera camera) =>
       CameraPosition(target: LatLng(camera.centre.lat, camera.centre.lon), zoom: camera.zoom);
 
   @override
   Widget build(BuildContext context) {
     ref.listen(highlightedBuildingProvider, (_, buildingId) {
-      if (_isReady) unawaited(_map!.setFilter(_lit, _only(buildingId)));
+      if (_isReady) {
+        unawaited(_controller!.setFilter(_highlightLayerId, _matchesBuilding(buildingId)));
+      }
     });
     return Listener(
-      // A wheel over the map zooms it, so the page must stay where it is.
+      // Claim wheel events so the page doesn't scroll while the map zooms.
       onPointerSignal: (event) =>
           GestureBinding.instance.pointerSignalResolver.register(event, (_) {}),
       child: RawGestureDetector(
@@ -322,11 +328,11 @@ class _StreetsState extends ConsumerState<_Streets> {
         child: ExcludeFocus(
           child: MapLibreMap(
             styleString: widget.style,
-            initialCameraPosition: _positionOf(widget.camera),
-            gestureRecognizers: _everyGesture,
+            initialCameraPosition: _toCameraPosition(widget.camera),
+            gestureRecognizers: _gestureRecognizers,
             compassEnabled: false,
             dragEnabled: false,
-            onMapCreated: _onCreated,
+            onMapCreated: _onMapCreated,
             onStyleLoadedCallback: () => unawaited(_addLayers()),
           ),
         ),

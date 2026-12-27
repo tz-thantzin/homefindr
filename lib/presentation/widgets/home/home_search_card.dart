@@ -13,48 +13,45 @@ import '../../view_models/home_view_model.dart';
 import '../common/app_button.dart';
 import '../common/choice.dart';
 import '../common/page_parts.dart';
+import '../common/section_title.dart';
 import '../common/select_field.dart';
 import '../search/filter_fields.dart';
 import '../search/place_picker.dart';
 
-/// The promise of the site and the quickest way to a home.
+/// Headline and quick search.
 class HomeSearchCard extends ConsumerWidget {
   const HomeSearchCard({super.key, required this.city});
 
-  static const int _mostLinks = 5;
+  static const int _maxPopularLinks = 5;
 
   final City city;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.localization;
+    final l10n = context.localization;
     final filters = ref.watch(homeSearchProvider(city.id));
     final change = ref.read(homeSearchProvider(city.id).notifier).change;
     final homes = ref.watch(buildingMatchesProvider(filters)).value?.totalHomes;
     final popular = ref.watch(popularPlacesProvider((cityId: city.id, deal: filters.deal))).value;
 
-    final place = _Labelled(
-      label: words.place,
+    final place = _LabeledField(
+      label: l10n.place,
       child: PlaceField(filters: filters, onChanged: change),
     );
     final bedrooms = SelectField<int?>(
-      label: words.bedrooms,
-      options: words.bedroomOptions,
+      label: l10n.bedrooms,
+      options: l10n.bedroomOptions,
       value: filters.bedrooms,
       onChanged: (count) => change(filters.copyWith(bedrooms: count)),
     );
     final budget = SelectField<int?>(
-      label: words.budget,
-      options: words.budgetOptions(filters, city),
+      label: l10n.budget,
+      options: l10n.budgetOptions(filters, city),
       value: filters.maxPrice,
       onChanged: (price) => change(filters.copyWith(maxPrice: price)),
     );
     final button = AppButton(
-      label: switch (homes) {
-        null => words.updating,
-        0 => words.show_nearby,
-        final homes => words.show_results(homes),
-      },
+      label: l10n.showHomes(homes),
       look: ButtonLook.bronze,
       isWide: true,
       height: kFieldHeight,
@@ -67,17 +64,14 @@ class HomeSearchCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(
-            header: true,
-            child: Text(words.home_headline(context.cityName(city)), style: context.displayText),
-          ),
+          PageTitle(l10n.home_headline(context.cityName(city))),
           const SizedBox(height: s6),
-          Text(words.home_promise, style: context.bodyText.muted),
+          Text(l10n.home_promise, style: context.bodyText.muted),
           const SizedBox(height: s20),
           SizedBox(
             width: context.isMobile ? double.infinity : 224,
             child: ChoiceBar<Deal>(
-              options: words.dealOptions,
+              options: l10n.dealOptions,
               value: filters.deal,
               onChanged: (deal) => change(filters.withDeal(deal)),
             ),
@@ -111,9 +105,9 @@ class HomeSearchCard extends ConsumerWidget {
           if (popular != null && popular.isNotEmpty) ...[
             const SizedBox(height: s12),
             PlaceLinks(
-              label: popular.first.line == null ? words.popular_districts : words.popular_stations,
+              label: popular.first.line == null ? l10n.popular_districts : l10n.popular_stations,
               options: [
-                for (final place in popular.take(_mostLinks))
+                for (final place in popular.take(_maxPopularLinks))
                   (value: place.id, label: context.nameOf(place.name)),
               ],
               onChosen: (id) =>
@@ -126,8 +120,8 @@ class HomeSearchCard extends ConsumerWidget {
   }
 }
 
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
+class _LabeledField extends StatelessWidget {
+  const _LabeledField({required this.label, required this.child});
 
   final String label;
   final Widget child;

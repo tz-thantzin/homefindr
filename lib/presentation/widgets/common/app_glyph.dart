@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/config/brand.dart';
 import '../../../core/constants/constant_colors.dart';
 
-/// The drawings made for Next Key. Material icons cover everything else.
+/// Custom icons as SVG paths. Everything else uses Material icons.
 enum AppGlyph {
   bedrooms(
     20,
@@ -35,13 +35,13 @@ enum AppGlyph {
   check(12, 10, 'm1 5 3.5 3.5L11 1.5', strokeWidth: 2),
   cross(10, 10, 'm1 1 8 8M9 1 1 9', strokeWidth: 1.7),
 
-  /// Up and down, on the knob of the lift.
+  /// Up/down handle on the lift.
   ride(12, 20, 'm1 7 5-5 5 5M1 13l5 5 5-5', strokeWidth: 2),
   heart(22, 20, _heart, strokeWidth: 1.8),
   heartFilled(22, 20, _heart, strokeWidth: 1.8, isFilled: true),
   chevron(12, 8, 'm1 1 5 5 5-5', strokeWidth: 1.8),
 
-  /// The keyhole from the logo.
+  /// Keyhole from the logo.
   keyhole(24, 48, 'M6.5 21.7a11.5 11.5 0 1 1 11 0L22 47.5H2Z', isFilled: true);
 
   const AppGlyph(this.width, this.height, this.path, {this.strokeWidth, this.isFilled = false});
@@ -62,17 +62,17 @@ class GlyphIcon extends StatelessWidget {
   final AppGlyph glyph;
   final double height;
 
-  /// The lines, and what they enclose unless there is a [fill].
+  /// Stroke color. Also fills the shape unless [fill] is set.
   final Color color;
   final Color? fill;
 
   @override
   Widget build(BuildContext context) {
     final AppGlyph(:width, height: viewHeight, :path, :strokeWidth, :isFilled) = glyph;
-    final inside = isFilled ? _hex(fill ?? color) : 'none';
+    final inside = isFilled ? hexOf(fill ?? color) : 'none';
     final line = strokeWidth == null
         ? ''
-        : 'stroke="${_hex(color)}" stroke-width="$strokeWidth" '
+        : 'stroke="${hexOf(color)}" stroke-width="$strokeWidth" '
               'stroke-linecap="round" stroke-linejoin="round"';
     return SvgPicture.string(
       '<svg viewBox="0 0 $width $viewHeight"><path d="$path" fill="$inside" $line/></svg>',
@@ -83,9 +83,7 @@ class GlyphIcon extends StatelessWidget {
   }
 }
 
-String _hex(Color color) => '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-
-/// The NK mark. Bronze on any surface.
+/// The NK monogram. Always bronze.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, required this.height});
 
@@ -99,7 +97,7 @@ class BrandMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SvgPicture.string(
-      '<svg viewBox="0 0 771 654"><path fill-rule="evenodd" fill="${_hex(kBronze)}" d="$_path"/></svg>',
+      '<svg viewBox="0 0 771 654"><path fill-rule="evenodd" fill="${hexOf(kBronze)}" d="$_path"/></svg>',
       width: height * 771 / 654,
       height: height,
       semanticsLabel: kBrandName,
@@ -122,7 +120,7 @@ class Wordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SvgPicture.string(
-      '<svg viewBox="0 0 1009 138"><path fill="${_hex(color)}" d="$_path"/></svg>',
+      '<svg viewBox="0 0 1009 138"><path fill="${hexOf(color)}" d="$_path"/></svg>',
       width: height * 1009 / 138,
       height: height,
       excludeFromSemantics: true,
@@ -130,7 +128,7 @@ class Wordmark extends StatelessWidget {
   }
 }
 
-/// Their green speech bubble, which people look for by its colour.
+/// LINE's speech bubble logo.
 class LineMark extends StatelessWidget {
   const LineMark({super.key, this.width = 24});
 
@@ -139,9 +137,9 @@ class LineMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SvgPicture.string(
-      '<svg viewBox="0 0 24 22"><path fill="${_hex(kLineGreen)}" d="M12 1C5.9 1 1 4.9 1 9.7c0 4.3 '
+      '<svg viewBox="0 0 24 22"><path fill="${hexOf(kLineGreen)}" d="M12 1C5.9 1 1 4.9 1 9.7c0 4.3 '
       '3.9 7.9 9.2 8.6-.1 1.1-.5 2.1-1.1 3 3.3-.7 6-2.3 8.3-4.5C21 15 23 12.5 23 9.7 23 4.9 18.1 1 '
-      '12 1Z"/><path d="M7.5 9.8h.01M12 9.8h.01M16.5 9.8h.01" stroke="${_hex(kPaper)}" '
+      '12 1Z"/><path d="M7.5 9.8h.01M12 9.8h.01M16.5 9.8h.01" stroke="${hexOf(kPaper)}" '
       'stroke-width="2.6" stroke-linecap="round"/></svg>',
       width: width,
       height: width * 22 / 24,

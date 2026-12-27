@@ -3,7 +3,7 @@ import 'project.dart';
 
 enum ProjectReadiness { now, later }
 
-/// Which new projects a page shows. The address holds it, like that of a search.
+/// Filters for the projects page, mirrored in the URL.
 class ProjectFilters {
   const ProjectFilters({this.cityId = City.firstId, this.kind, this.readiness});
 
@@ -17,7 +17,7 @@ class ProjectFilters {
 
   final String cityId;
 
-  /// One of [kinds], or null for all of them.
+  /// One of [kinds], or null for all.
   final String? kind;
   final ProjectReadiness? readiness;
 

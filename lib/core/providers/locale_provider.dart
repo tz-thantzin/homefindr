@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,7 +13,7 @@ const List<Locale> kSupportedLocales = [
   Locale('my'),
 ];
 
-/// Each in its own words, for someone who cannot read the page they are on.
+/// Each language in its own script, so people can find theirs from any locale.
 const Map<String, String> kLanguageNames = {
   'en': 'English',
   'th': 'ไทย',
@@ -21,20 +23,20 @@ const Map<String, String> kLanguageNames = {
 };
 
 class LocaleNotifier extends Notifier<Locale> {
-  static const String _key = 'language';
+  static const String _storageKey = 'language';
 
   @override
   Locale build() {
-    final chosen = ref.read(storageProvider).getString(_key);
+    final languageCode = ref.read(storageProvider).getString(_storageKey);
     return kSupportedLocales.firstWhere(
-      (locale) => locale.languageCode == chosen,
+      (locale) => locale.languageCode == languageCode,
       orElse: () => kSupportedLocales.first,
     );
   }
 
   void setLocale(Locale locale) {
     state = locale;
-    ref.read(storageProvider).setString(_key, locale.languageCode);
+    unawaited(ref.read(storageProvider).setString(_storageKey, locale.languageCode));
   }
 }
 

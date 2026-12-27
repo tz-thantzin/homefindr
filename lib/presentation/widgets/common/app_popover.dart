@@ -7,7 +7,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import '../../../core/constants/constant_colors.dart';
 import '../../../core/constants/constant_sizes.dart';
 
-/// A control with a panel under it. Escape or a press outside closes the panel.
+/// Anchors a dropdown panel to a control. Closes on Escape or a tap outside.
 class AppPopover extends StatefulWidget {
   const AppPopover({
     super.key,
@@ -21,7 +21,7 @@ class AppPopover extends StatefulWidget {
   final Widget Function(BuildContext context, VoidCallback toggle) anchorBuilder;
   final Widget Function(BuildContext context, VoidCallback close) panelBuilder;
 
-  /// As wide as the control when null.
+  /// Defaults to the width of the anchor.
   final double? width;
   final double maxHeight;
   final EdgeInsets padding;
@@ -48,7 +48,7 @@ class _AppPopoverState extends State<AppPopover> {
     final screen = MediaQuery.sizeOf(context);
     final anchor = box.localToGlobal(Offset.zero) & box.size;
     final width = math.min(widget.width ?? anchor.width, screen.width - _margin * 2);
-    // Starts at the left edge of the control, and moves back where the screen ends.
+    // Aligned to the anchor's leading edge, shifted back if it would run off screen.
     final overflow = math.max(0.0, anchor.left + width + _margin - screen.width);
     final below = screen.height - anchor.bottom - _gap - _margin;
     final above = anchor.top - _gap - _margin;
@@ -70,7 +70,7 @@ class _AppPopoverState extends State<AppPopover> {
             bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
             child: FocusScope(
               autofocus: true,
-              // The street map would take every press on a panel above it.
+              // Without this, the map underneath swallows clicks on the panel.
               child: PointerInterceptor(
                 child: Container(
                   constraints: BoxConstraints(maxHeight: height),

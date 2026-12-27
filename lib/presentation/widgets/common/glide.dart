@@ -5,25 +5,25 @@ import 'package:flutter/widgets.dart';
 import '../../../core/constants/constant_motion.dart';
 import '../../../core/extensions/context_ex.dart';
 
-/// Knows where each [Glide] was before their order changed.
+/// Tracks the on-screen position of each [Glide] so reorders can be animated.
 class GlideController {
-  final Map<String, RenderGlide> _shown = {};
-  Map<String, Offset>? _before;
+  final Map<String, RenderGlide> _items = {};
+  Map<String, Offset>? _previousPositions;
 
-  /// To be called when a new order is about to be built, while the old one is still on the screen.
+  /// Call right before a reordered list gets built, while the old one is still laid out.
   void noteOrderChange() {
-    _before = {
-      for (final MapEntry(key: id, value: glide) in _shown.entries)
+    _previousPositions = {
+      for (final MapEntry(key: id, value: glide) in _items.entries)
         if (glide.attached && glide.hasSize) id: glide.shownAt,
     };
-    // What a scroll brings into view later has not changed its place.
-    SchedulerBinding.instance.addPostFrameCallback((_) => _before = null);
+    // Items that scroll into view later haven't moved, so forget the snapshot.
+    SchedulerBinding.instance.addPostFrameCallback((_) => _previousPositions = null);
   }
 }
 
-/// Travels from its old place in a list to its new one, so that the eye can follow a new order.
+/// Animates its child from its previous position in a list to the new one.
 ///
-/// Something that was not in the list before fades in where it stands.
+/// Items that weren't in the list before fade in instead.
 class Glide extends StatefulWidget {
   const Glide({super.key, required this.controller, required this.id, required this.child});
 
@@ -36,15 +36,18 @@ class Glide extends StatefulWidget {
 }
 
 class _GlideState extends State<Glide> with SingleTickerProviderStateMixin {
-  late final AnimationController _travel = AnimationController(
+  late final AnimationController _animationController = AnimationController(
     vsync: this,
     duration: kMotionTravel,
     value: 1,
   );
-  late final Animation<double> _progress = CurvedAnimation(parent: _travel, curve: kMotionCurve);
+  late final Animation<double> _progress = CurvedAnimation(
+    parent: _animationController,
+    curve: kMotionCurve,
+  );
   late final Animation<double> _scale = Tween(begin: 0.96, end: 1.0).animate(_progress);
 
-  Map<String, Offset>? _answered;
+  Map<String, Offset>? _handledPositions;
   Offset? _from;
 
   bool get _isNew => _from == null;
@@ -52,40 +55,42 @@ class _GlideState extends State<Glide> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _follow();
+    _animateMove();
   }
 
   @override
-  void didUpdateWidget(Glide old) {
-    super.didUpdateWidget(old);
-    _follow();
+  void didUpdateWidget(Glide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _animateMove();
   }
 
-  void _follow() {
-    final before = widget.controller._before;
-    if (before == null || before == _answered) return;
-    _answered = before;
-    _from = before[widget.id];
-    if (!context.prefersReducedMotion) _travel.forward(from: 0);
+  void _animateMove() {
+    final positions = widget.controller._previousPositions;
+    if (positions == null || positions == _handledPositions) return;
+    _handledPositions = positions;
+    _from = positions[widget.id];
+    if (!context.prefersReducedMotion) _animationController.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _travel.dispose();
+    _animationController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    const still = AlwaysStoppedAnimation(1.0);
     return _GlideBox(
       controller: widget.controller,
       id: widget.id,
       from: _from,
       progress: _progress,
       child: FadeTransition(
-        opacity: _isNew ? _progress : still,
-        child: ScaleTransition(scale: _isNew ? _scale : still, child: widget.child),
+        opacity: _isNew ? _progress : kAlwaysCompleteAnimation,
+        child: ScaleTransition(
+          scale: _isNew ? _scale : kAlwaysCompleteAnimation,
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -121,7 +126,7 @@ class _GlideBox extends SingleChildRenderObjectWidget {
     ..screenHeight = context.screenHeight;
 }
 
-/// Draws its child on the way between two places. Where the child counts as being never changes.
+/// Paints the child with an offset while it animates. Layout and hit testing aren't affected.
 class RenderGlide extends RenderProxyBox {
   RenderGlide({
     required GlideController controller,
@@ -136,48 +141,48 @@ class RenderGlide extends RenderProxyBox {
   final GlideController _controller;
   final Animation<double> _progress;
 
-  /// Where on the screen it was before. Null when it was not there.
+  /// Previous global position. Null for new items.
   Offset? from;
 
-  /// From further away than a screen, a card would cross faster than the eye can follow.
+  /// Caps the travel distance at one screen, or cards would fly past too fast to follow.
   double screenHeight;
 
   String _id;
   set id(String value) {
     if (value == _id) return;
-    _forget();
+    _unregister();
     _id = value;
-    _controller._shown[value] = this;
+    _controller._items[value] = this;
   }
 
-  /// Where the eye sees it, which is on its way while it travels.
-  Offset get shownAt => localToGlobal(_shift);
+  /// Current global position, including the animation offset.
+  Offset get shownAt => localToGlobal(_paintOffset);
 
-  Offset get _shift {
+  Offset get _paintOffset {
     final from = this.from;
     if (from == null || _progress.isCompleted) return Offset.zero;
-    final way = globalToLocal(from);
-    return Offset(way.dx, way.dy.clamp(-screenHeight, screenHeight)) * (1 - _progress.value);
+    final delta = globalToLocal(from);
+    return Offset(delta.dx, delta.dy.clamp(-screenHeight, screenHeight)) * (1 - _progress.value);
   }
 
-  void _forget() {
-    if (_controller._shown[_id] == this) _controller._shown.remove(_id);
+  void _unregister() {
+    if (_controller._items[_id] == this) _controller._items.remove(_id);
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _controller._shown[_id] = this;
+    _controller._items[_id] = this;
     _progress.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
     _progress.removeListener(markNeedsPaint);
-    _forget();
+    _unregister();
     super.detach();
   }
 
   @override
-  void paint(PaintingContext context, Offset offset) => super.paint(context, offset + _shift);
+  void paint(PaintingContext context, Offset offset) => super.paint(context, offset + _paintOffset);
 }
